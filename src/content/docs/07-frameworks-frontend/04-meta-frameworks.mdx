@@ -4,6 +4,7 @@ description: Next.js, Nuxt, SvelteKit, Remix — SSR, SSG, ISR, RSC, edge. Compr
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -16,23 +17,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="9">
+<Scenario parcours="A" episode="7.4" title="Le blog des recettes">
 Lina veut un blog de recettes — pour le SEO local. Marie sait que <Term>SSR</Term> ou <Term>SSG</Term> est obligatoire (Google n'indexe pas bien le JS-only). Elle choisit Astro pour le blog (statique, parfait pour des recettes peu changeantes) et garde sa vitrine + panier en React. Le blog s'indexe en quelques jours sur Google.
 </Scenario>
 
-<Scenario parcours="B" episode="8">
+<Scenario parcours="B" episode="7.4" title="Yoga prénatal Lyon">
 Studio Pulse a besoin de pages SEO pour chaque cours (« Yoga prénatal Lyon »). Hugo migre tout en Next.js 16 App Router : pages SSR pour le SEO, Server Actions pour les réservations. Les espaces membres restent client-side avec authentification cookie.
 </Scenario>
 
-<Scenario parcours="C" episode="9">
+<Scenario parcours="C" episode="7.4" title="Google Shopping">
 Sami doit indexer 200 fiches produit sur Google Shopping. <Term>SSR</Term> avec ISR (revalidation toutes les 6h) sur Cloudflare Pages : ses pages se génèrent côté serveur, sont mises en cache edge, et l'index Google les digère parfaitement. Bundle initial 0 JS sur les pages catalogue (RSC).
 </Scenario>
 
-<Scenario parcours="D" episode="9">
+<Scenario parcours="D" episode="7.4" title="Installable et indexable">
 CoupDeMain doit être **installable comme PWA**. Léa choisit Next.js 16 + manifeste PWA. App Router lui permet de pré-rendre la page d'accueil (SEO), tout en gardant le feed live en client-side avec Server Components pour l'initial fetch.
 </Scenario>
 
-<Scenario parcours="E" episode="9">
+<Scenario parcours="E" episode="7.4" title="Plus besoin d’API REST">
 Yanis migre Tasky en Next.js 16 + Server Actions. Pour créer une tâche : `'use server'` sur la fonction, plus besoin d'API REST séparée. Vraiment plus simple. Il déploie sur Fly.io en multi-région.
 </Scenario>
 
@@ -154,6 +155,36 @@ SSR exécuté sur un **edge node** (Cloudflare Workers, Vercel Edge Functions) p
 | Dashboard admin perso | SSR |
 | Page de profil utilisateur | SSR ou Edge |
 | App temps réel (chat) | CSR ou hybride |
+
+<Scenario parcours="A" episode="7.4" moment="checkpoint" title="Une recette, une page, zéro serveur">
+Les recettes changent une fois par mois : inutile de les calculer à chaque visite. Marie les écrit en Markdown dans une collection de contenu, et Astro génère une page HTML par recette au moment du build.
+
+```astro
+---
+// src/pages/recettes/[slug].astro
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const recettes = await getCollection('recettes');
+  return recettes.map((recette) => ({
+    params: { slug: recette.id },
+    props: { recette },
+  }));
+}
+
+const { recette } = Astro.props;
+const { Content } = await render(recette);
+---
+
+<Layout title={recette.data.titre} description={recette.data.resume}>
+  <h1>{recette.data.titre}</h1>
+  <Content />
+</Layout>
+```
+
+Google reçoit du HTML complet, titre et description compris. La contrepartie : publier une recette demande un nouveau build. Marie l'automatisera à l'axe 14.
+</Scenario>
 
 ## Next.js — App Router
 
@@ -391,6 +422,86 @@ export async function action({ request }) {
 ```
 
 Très bien pour les apps qui doivent **marcher sans JS**. Maintenu par Shopify (ils ont absorbé Remix en 2022).
+
+<Scenario parcours="A" episode="7.4" moment="outro" title="Pain de campagne maison">
+Trois semaines après la mise en ligne, la recette du pain de campagne arrive en deuxième page de Google. Deux clientes en parlent à Lina au comptoir.
+
+Marie lance `npm run build` pour publier la quatrième recette et lit la dernière ligne du terminal : 280 Ko de JavaScript. Pour un panier.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.4"
+  path="/recettes/pain-de-campagne"
+  done={[
+    'Blog de recettes généré en statique',
+    'Une page par recette depuis des fichiers Markdown',
+    'Titre et description propres à chaque page',
+  ]}
+  todo={[
+    '280 Ko de JavaScript au build',
+  ]}
+  commit="feat: blog de recettes"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.4"
+  path="/cours/yoga-prenatal"
+  done={[
+    'Une page rendue côté serveur par cours',
+    'Réservations par Server Actions',
+    'Espace membre côté client, session par cookie',
+  ]}
+  todo={[
+    'Lighthouse mobile à 67',
+  ]}
+  commit="feat: migration Next.js"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.4"
+  path="/produits/tomates-anciennes"
+  done={[
+    '200 fiches rendues côté serveur, revalidées toutes les 6 h',
+    'Pages mises en cache en edge',
+  ]}
+  todo={[
+    'Budget de performance surveillé à la main',
+  ]}
+  commit="feat: fiches produit SSR et ISR"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.4"
+  path="/"
+  done={[
+    'Accueil pré-rendu pour le SEO',
+    'Feed en direct côté client',
+    'Manifeste PWA sous Next.js 16',
+  ]}
+  todo={[
+    'Poids du bundle sur mobile',
+  ]}
+  commit="feat: migration Next.js"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.4"
+  path="/board"
+  done={[
+    'Migration vers Next.js 16',
+    'Création de tâche par Server Action',
+    'Déploiement multi-région sur Fly.io',
+  ]}
+  todo={[
+    'Bundle à 320 Ko',
+  ]}
+  commit="feat: migration Next.js"
+/>
 
 ## Auto-évaluation
 

@@ -4,6 +4,8 @@ description: Tailwind, shadcn/ui, Radix UI, Headless UI, Storybook — la produc
 sidebar:
   order: 6
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -14,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="11">
+<Scenario parcours="A" episode="7.6" title="Trois composants partagés">
 Marie a copié-collé du CSS partout. Quand Lina lui demande « peux-tu changer la couleur principale en orange brulé ? », elle doit modifier 47 fichiers. Elle pose Tailwind v4 + 3 composants partagés (Button, Card, Input) avec tokens centralisés. Changement de couleur = 1 ligne dans `@theme`.
 </Scenario>
 
-<Scenario parcours="B" episode="10">
+<Scenario parcours="B" episode="7.6" title="Des modales accessibles">
 Hugo a besoin de modales accessibles pour la confirmation de réservation, et de menus contextuels pour le profil. Il opte pour Radix UI (headless, a11y native) + Tailwind v4 pour le style. Tout est accessible clavier + lecteur d'écran sans qu'il ait à coder les patterns ARIA.
 </Scenario>
 
-<Scenario parcours="C" episode="11">
+<Scenario parcours="C" episode="7.6" title="Le design system de GreenBox">
 Sami construit un mini-design system pour GreenBox : tokens (couleurs naturelles, espacement, typo), primitives (Button, Input, Card), composants métier (ProductCard, CartItem). Tailwind v4 + Radix UI. Storybook pour documenter — Sami peut bosser sur l'UI sans lancer l'app entière.
 </Scenario>
 
-<Scenario parcours="D" episode="11">
+<Scenario parcours="D" episode="7.6" title="Des panneaux qui gardent le focus">
 Léa pose Tailwind v4 + Radix UI + dark mode par défaut. Pour les drawers (panneau de détail d'une demande), elle prend `<Dialog.Root>` Radix : focus trap, Escape, retour focus, tout est gratuit. Mode sombre via `prefers-color-scheme`.
 </Scenario>
 
-<Scenario parcours="E" episode="11">
+<Scenario parcours="E" episode="7.6" title="Coder trois fois plus vite">
 Yanis pose Tailwind v4 + Radix UI + shadcn/ui (les composants prêts à coller). Son board kanban est cohérent visuellement, accessible, et il code 3× plus vite qu'en partant de zéro.
 </Scenario>
 
@@ -130,6 +132,30 @@ export default defineConfig({
 → Solutions :
 - **Composants encapsulés** : tu écris `<Button variant="primary">` une fois, l'utility-first est dans le composant.
 - **`@apply`** (à utiliser parcimonieusement) : créer une classe maison agrégeant des utilities.
+
+<Scenario parcours="A" episode="7.6" moment="checkpoint" title="La palette de Lina devient des tokens">
+Marie reprend les variables CSS de l'épisode 5.2 et les déclare comme thème Tailwind v4. Chaque variable `--color-*` devient une famille de classes utilitaires :
+
+```css
+/* src/styles/global.css */
+@import "tailwindcss";
+
+@theme {
+  --color-croute: #8a4b1f;
+  --color-mie: #fdf8ef;
+  --color-dore: #b7791f;
+  --color-encre: #2b2118;
+}
+```
+
+```html
+<button class="bg-croute text-white rounded-lg px-4 py-2 hover:bg-encre">
+  Ajouter au panier
+</button>
+```
+
+Plus aucune couleur n'est écrite en dur dans les composants. Le contraste validé à l'épisode 5.3 (blanc sur croûte, 6,76:1) reste garanti, puisqu'il ne vit plus qu'à un seul endroit.
+</Scenario>
 
 ## UI kits classiques (Material UI, Chakra, Mantine, Bootstrap React)
 
@@ -254,6 +280,49 @@ Composants métier qui composent des primitives :
 
 C'est le plus **spécifique** à ton produit. Mais ça reste réutilisable dans toute l'app.
 
+<Challenge id="7-6-button" title="Un bouton, trois variantes" time="20 min">
+Écris un composant `Button` réutilisable pour la boutique :
+
+1. trois variantes : `primaire` (fond croûte), `secondaire` (bordure croûte, fond transparent), `discret` (texte seul) ;
+2. deux tailles : `md` et `sm` ;
+3. il transmet tous les autres attributs (`type`, `disabled`, `onClick`, `aria-*`) au `<button>` natif ;
+4. l'état `disabled` est visible et le focus clavier reste apparent.
+
+<Fragment slot="hint">
+Garde les classes de chaque variante dans un objet, indexé par le nom de la variante. Récupère le reste des props avec `...props` et étale-les sur le `<button>`. Tailwind fournit les variantes `disabled:` et `focus-visible:`.
+</Fragment>
+
+<Fragment slot="solution">
+```jsx
+const VARIANTES = {
+  primaire: 'bg-croute text-white hover:bg-encre',
+  secondaire: 'border border-croute text-croute hover:bg-mie',
+  discret: 'text-croute underline-offset-4 hover:underline',
+};
+const TAILLES = { md: 'px-4 py-2 text-base', sm: 'px-3 py-1.5 text-sm' };
+
+export function Button({ variante = 'primaire', taille = 'md', className = '', ...props }) {
+  return (
+    <button
+      type="button"
+      className={[
+        'inline-flex items-center gap-2 rounded-lg font-medium transition-colors',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-croute',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        VARIANTES[variante],
+        TAILLES[taille],
+        className,
+      ].join(' ')}
+      {...props}
+    />
+  );
+}
+```
+
+`type="button"` par défaut évite qu'un bouton placé dans un formulaire le soumette par accident ; `{...props}` venant après, `<Button type="submit">` reste possible.
+</Fragment>
+</Challenge>
+
 ## Storybook — documenter ses composants
 
 [Storybook](https://storybook.js.org/) génère un site qui montre **tous les états** de tous tes composants, isolés.
@@ -300,6 +369,84 @@ export const Disabled: Story = {
 | Bâtis un produit avec design custom | Tailwind + Radix |
 | As un designer dédié et budget temps | Tailwind + Radix + Storybook + tokens custom |
 | Veux du CSS classique sans framework | Pico CSS, classless CSS, ou CSS modules |
+
+<Scenario parcours="A" episode="7.6" moment="outro" title="Orange brûlé, une ligne">
+Marie change `--color-croute`, relance le serveur de développement, et tout le site passe à l'orange brûlé : boutons, titres, bordures. Elle vérifie le contraste du nouveau ton avant de pousser. Lina reçoit la capture d'écran pendant le coup de feu de midi.
+
+La vitrine est terminée. Mais les commandes, elles, n'existent que dans le navigateur des clientes : Lina ne les voit pas. Pour ça, il faut un serveur. Axe 8.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.6"
+  path="/"
+  done={[
+    'Palette de Lina en tokens Tailwind v4',
+    'Composants Button, Card et Input partagés',
+    'Couleur principale changée en une ligne',
+  ]}
+  todo={[
+    'Commandes visibles par Lina (axe 8)',
+  ]}
+  commit="feat: composants partagés"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.6"
+  path="/"
+  done={[
+    'Modales et menus Radix UI, accessibles au clavier',
+    'Style Tailwind v4 aux couleurs du studio',
+  ]}
+  todo={[
+    'Données encore simulées (axe 8)',
+  ]}
+  commit="feat: composants accessibles"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.6"
+  path="/"
+  done={[
+    'Tokens, primitives et composants métier',
+    'Composants documentés dans Storybook',
+  ]}
+  todo={[
+    'API et base de données (axes 8 et 9)',
+  ]}
+  commit="feat: design system GreenBox"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.6"
+  path="/"
+  done={[
+    'Tailwind v4 et Radix UI',
+    'Panneaux de détail avec focus piégé et restitué',
+    'Mode sombre selon le système',
+  ]}
+  todo={[
+    'Backend et temps réel (axes 8 et 16)',
+  ]}
+  commit="feat: design system et mode sombre"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.6"
+  path="/board"
+  done={[
+    'Tailwind v4, Radix UI et shadcn/ui',
+    'Board cohérent et accessible',
+  ]}
+  todo={[
+    'API et base de données (axes 8 et 9)',
+  ]}
+  commit="feat: composants shadcn"
+/>
 
 ## Auto-évaluation
 

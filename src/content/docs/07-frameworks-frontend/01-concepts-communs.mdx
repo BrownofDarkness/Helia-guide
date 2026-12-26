@@ -4,6 +4,8 @@ description: Composants, état, virtual DOM vs fine-grained, cycle de vie, routi
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -18,23 +20,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="6">
+<Scenario parcours="A" episode="7.1" title="Le panier, nid à bugs">
 Marie regarde son code panier vanilla JS — 800 lignes pour gérer add/remove/update/persist/sync. Quand elle change un produit, **3 endroits du DOM** doivent être mis à jour à la main. Elle commence à voir pourquoi React, Vue, Svelte existent : ils synchronisent automatiquement état et DOM. Reste à comprendre **comment**.
 </Scenario>
 
-<Scenario parcours="B" episode="5">
+<Scenario parcours="B" episode="7.1" title="Quatre endroits pour un créneau">
 Le planning de Studio Pulse est devenu un nid à bugs : Hugo modifie l'état des créneaux à 4 endroits différents. Quand un client réserve, l'affichage du panier ne se met pas à jour. Il sait qu'il lui faut un framework — mais lequel ? Il commence par **comprendre les concepts communs** avant de choisir.
 </Scenario>
 
-<Scenario parcours="C" episode="6">
+<Scenario parcours="C" episode="7.1" title="Un framework pour trois ans">
 GreenBox grossit. Sami sait qu'il doit choisir un framework qui tienne la route 3 ans. React, Vue, Svelte — tous ont leurs forces. Il lit ce chapitre pour comprendre ce qui les distingue (virtual DOM vs compilation vs fine-grained), puis il choisira en toute conscience.
 </Scenario>
 
-<Scenario parcours="D" episode="6">
+<Scenario parcours="D" episode="7.1" title="L'état partagé devient un cauchemar">
 Léa a une app vanilla qui devient ingérable : feed live + chat + profils + filtres. L'état partagé devient un cauchemar. Elle choisit React parce que l'écosystème <Term>PWA</Term> + <Term>CRDT</Term> y est mature, mais elle veut d'abord comprendre **pourquoi** un framework l'aide.
 </Scenario>
 
-<Scenario parcours="E" episode="6">
+<Scenario parcours="E" episode="7.1" title="Quand React est de trop">
 Yanis le sait depuis le début : Tasky finira en React + Next.js, comme la plupart des apps internes en boîte. Mais avant de prendre des raccourcis, il veut comprendre les concepts généraux pour choisir avec discernement quand React est overkill (formulaire simple) ou pertinent (kanban temps quasi-réel).
 </Scenario>
 
@@ -198,6 +200,30 @@ function Parent() {
 Ne mets pas `memo` partout. Le re-rendu virtuel d'un composant simple coûte microsecondes. Optimise quand le profiler te montre un vrai problème, pas avant.
 </Aside>
 
+<Scenario parcours="A" episode="7.1" moment="checkpoint" title="Un seul état, tout le reste en découle">
+Marie imprime son `panier.ts` et surligne chaque ligne qui touche au DOM. Le même changement (ajouter un croissant) met à jour trois endroits à la main : le compteur de l'en-tête, la liste du panier, le total. Oublier l'un des trois, c'est un bug.
+
+Elle réécrit le tout autour d'une seule idée : **l'interface est une fonction de l'état**.
+
+```js
+let lignes = chargerPanier();
+
+function rendu() {
+  compteur.textContent = lignes.reduce((n, l) => n + l.quantite, 0);
+  total.textContent = formatPrix(totalPanier(lignes));
+  liste.replaceChildren(...lignes.map(ligneVersElement));
+}
+
+function modifier(nouvellesLignes) {
+  lignes = nouvellesLignes;
+  sauverPanier(lignes);
+  rendu(); // un seul chemin pour mettre l'écran à jour
+}
+```
+
+C'est mieux, mais `rendu()` reconstruit toute la liste à chaque clic, et le champ de quantité en cours de saisie perd le focus. Faire ça efficacement est exactement le travail d'un framework.
+</Scenario>
+
 ## Cycle de vie
 
 3 moments universels :
@@ -343,6 +369,36 @@ function Users() {
 }
 ```
 
+<Challenge id="7-1-etat-derive" title="État ou valeur dérivée ?" time="10 min">
+Lina veut un code promo « VOISIN10 » : 10 % de remise dès 20 € d'achat. Voici tout ce que l'écran du panier affiche :
+
+- la liste des lignes et leurs quantités ;
+- le nombre d'articles dans l'en-tête ;
+- le sous-total, la remise et le total ;
+- le code promo saisi ;
+- le message « Votre panier est vide ».
+
+Classe chaque élément : **état** (à stocker) ou **valeur dérivée** (à recalculer). Combien de variables d'état faut-il au minimum ?
+
+<Fragment slot="hint">
+Une valeur est dérivée si tu peux la recalculer à partir des autres, à tout moment, sans perte. Stocker une valeur dérivée, c'est prendre le risque qu'elle diverge de sa source.
+</Fragment>
+
+<Fragment slot="solution">
+Deux variables d'état suffisent : **les lignes** et **le code saisi**. Tout le reste se calcule :
+
+```js
+const nombre = lignes.reduce((n, l) => n + l.quantite, 0);
+const sousTotal = totalPanier(lignes);
+const remise = code === 'VOISIN10' && sousTotal >= 2000 ? Math.round(sousTotal * 0.1) : 0;
+const total = sousTotal - remise;
+const vide = lignes.length === 0;
+```
+
+Si Marie stockait `total` à part, il suffirait d'oublier de le mettre à jour une fois pour afficher un faux prix. C'est la règle que suivent React, Vue et Svelte : un état minimal, des valeurs dérivées calculées au rendu.
+</Fragment>
+</Challenge>
+
 ## Styling dans un framework
 
 3 approches majeures :
@@ -377,6 +433,81 @@ Pratique pour les composants dynamiques. Mais : runtime cost, complexité, fall 
 ```
 
 Le standard en 2026 dans la plupart des projets greenfield. Voir [7.6](/07-frameworks-frontend/06-design-systems/).
+
+<Scenario parcours="A" episode="7.1" moment="outro" title="Le problème a un nom">
+Marie sait maintenant ce qu'elle cherche : un outil qui recalcule l'écran à partir de l'état, sans tout reconstruire. Elle hésite encore entre React, Vue et Svelte, mais elle choisit de commencer par React, celui qu'elle croise dans neuf offres d'emploi sur dix.
+
+Elle garde son `panier.ts` : les fonctions `ajouter` et `totalPanier`, sans dépendance au DOM, vont passer telles quelles dans les composants.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.1"
+  path="/panier"
+  done={[
+    'État du panier réduit aux lignes',
+    'Compteur, total et liste dérivés de cet état',
+    'Un seul chemin de mise à jour de l’écran',
+  ]}
+  todo={[
+    'Rendu reconstruit en entier à chaque clic',
+  ]}
+  commit="refactor: état unique du panier"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.1"
+  path="/planning"
+  done={[
+    'État du planning cartographié : créneaux, filtres, réservation',
+    'Critères de choix du framework posés',
+  ]}
+  todo={[
+    'Places restantes désynchronisées à quatre endroits',
+  ]}
+  commit="docs: architecture de l’état"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.1"
+  path="/catalogue"
+  done={[
+    'Modèles de réactivité comparés',
+    'Critères posés : SEO, i18n, durée de vie de trois ans',
+  ]}
+  todo={[
+    'Framework à choisir',
+  ]}
+  commit="docs: notes sur la réactivité"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.1"
+  path="/demandes"
+  done={[
+    'État partagé cartographié : feed, chat, profils, filtres',
+  ]}
+  todo={[
+    'Application vanilla devenue ingérable',
+  ]}
+  commit="docs: architecture de l’état"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.1"
+  path="/board"
+  done={[
+    'Critères posés pour savoir quand un framework est superflu',
+  ]}
+  todo={[
+    'Board en JavaScript pur à migrer',
+  ]}
+  commit="docs: notes sur les frameworks"
+/>
 
 ## Auto-évaluation
 

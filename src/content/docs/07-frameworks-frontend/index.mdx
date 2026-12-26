@@ -4,12 +4,83 @@ description: React, Vue, Svelte, Astro, Next.js — choisir, comprendre et utili
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 > **Objectif global** : construire des applications web ambitieuses avec un framework moderne, en choisissant lucidement entre rendu côté client, serveur, statique et edge.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="7" moment="arc" title="Du panier vanilla au framework">
+Six épisodes attendent Marie dans cet axe :
+
+1. **7.1 · Le panier, nid à bugs.** Huit cents lignes et trois endroits du DOM à mettre à jour à chaque clic : Marie comprend ce que résout un framework.
+2. **7.2 · Migration progressive.** Le panier passe en React, avec un seul état remonté au bon endroit.
+3. **7.3 · Et Vue, et Svelte ?.** Les pages sans interaction n’ont pas besoin de React : Astro et un îlot pour le panier.
+4. **7.4 · Le blog des recettes.** Lina veut publier ses recettes : génération statique et SEO local.
+5. **7.5 · De 280 à 80 Ko.** Le bundle fond, Lighthouse remonte de 67 à 94.
+6. **7.6 · Trois composants partagés.** Tailwind v4 et des composants Button, Card et Input partagés.
+
+À la fin de l’axe, la boutique repose sur des composants, charge peu de JavaScript et change de couleur en une ligne.
+</Scenario>
+
+<Scenario parcours="B" episode="7" moment="arc" title="Studio Pulse passe à React">
+Six épisodes attendent Hugo dans cet axe :
+
+1. **7.1 · Quatre endroits pour un créneau.** Le planning modifie le même état à quatre endroits.
+2. **7.2 · Cinq compteurs à rafraîchir.** Hooks, re-rendus et places restantes affichées partout.
+3. **7.3 · Un peu jaloux de Svelte.** Vue Vapor et Svelte 5 explorés, React conservé en connaissance de cause.
+4. **7.4 · Yoga prénatal Lyon.** Une page SEO par cours avec Next.js et des Server Actions.
+5. **7.5 · Lighthouse à 67.** Imports ciblés et paiement chargé à la demande.
+6. **7.6 · Des modales accessibles.** Radix UI et Tailwind v4 pour les confirmations et les menus.
+
+À la fin de l’axe, Studio Pulse est une application Next.js rapide et accessible.
+</Scenario>
+
+<Scenario parcours="C" episode="7" moment="arc" title="GreenBox choisit ses fondations">
+Six épisodes attendent Sami dans cet axe :
+
+1. **7.1 · Un framework pour trois ans.** Virtual DOM, compilation, signaux : comprendre avant de choisir.
+2. **7.2 · 80 Ko pour 200 produits.** React 19 et Server Components pour des fiches produit sans JavaScript client.
+3. **7.3 · Trois prototypes en trois jours.** React, Vue et Svelte prototypés et mesurés.
+4. **7.4 · Google Shopping.** SSR et ISR pour 200 fiches produit indexées.
+5. **7.5 · Le budget de performance.** Lighthouse CI sur chaque pull request.
+6. **7.6 · Le design system de GreenBox.** Tokens, primitives, composants métier et Storybook.
+
+À la fin de l’axe, GreenBox a une base frontend pensée pour durer.
+</Scenario>
+
+<Scenario parcours="D" episode="7" moment="arc" title="CoupDeMain en React">
+Six épisodes attendent Léa dans cet axe :
+
+1. **7.1 · L'état partagé devient un cauchemar.** Feed, chat, profils et filtres partagent le même état.
+2. **7.2 · Un feed branché sur un store.** Un hook `useFeed()`, Radix UI et un store CRDT.
+3. **7.3 · Svelte ou React pour le mobile.** Svelte 5 est plus léger, l’écosystème React plus mûr.
+4. **7.4 · Installable et indexable.** Next.js, accueil pré-rendu et feed en direct.
+5. **7.5 · Le plus léger possible.** Découpage par route et Yjs chargé à l’ouverture du chat.
+6. **7.6 · Des panneaux qui gardent le focus.** Panneaux Radix, focus piégé et mode sombre.
+
+À la fin de l’axe, CoupDeMain est une PWA React légère, prête pour le temps réel.
+</Scenario>
+
+<Scenario parcours="E" episode="7" moment="arc" title="Tasky passe à React et Next.js">
+Six épisodes attendent Yanis dans cet axe :
+
+1. **7.1 · Quand React est de trop.** Comprendre les concepts pour savoir quand un framework est superflu.
+2. **7.2 · Le kanban en composants.** Column, Card, TaskDrawer, dnd-kit et Zustand.
+3. **7.3 · Le choix par défaut, assumé.** React pour l’association et les bénévoles qui reprendront le code.
+4. **7.4 · Plus besoin d’API REST.** Next.js 16 et des Server Actions à la place d’une API séparée.
+5. **7.5 · 320 Ko pour un kanban.** dnd-kit chargé seulement au premier déplacement.
+6. **7.6 · Coder trois fois plus vite.** Tailwind v4, Radix UI et shadcn/ui.
+
+À la fin de l’axe, Tasky ressemble à une application de scale-up.
+</Scenario>
 
 ## Prérequis
 

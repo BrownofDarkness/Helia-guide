@@ -4,6 +4,8 @@ description: Vite, esbuild, SWC, Webpack, Rollup — comprendre tree-shaking, co
 sidebar:
   order: 5
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,23 +17,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="10">
+<Scenario parcours="A" episode="7.5" title="De 280 à 80 Ko">
 Marie regarde son `npm run build` : 280 KB de JS pour un panier basique. Énorme. Elle découvre `vite-bundle-visualizer` et voit qu'elle a importé toute la lib `lodash` pour un seul `debounce`. Avec un import nommé + tree-shaking, elle passe à 80 KB.
 </Scenario>
 
-<Scenario parcours="B" episode="9">
+<Scenario parcours="B" episode="7.5" title="Lighthouse à 67">
 Hugo voit son Lighthouse perf chuter à 67 sur mobile. Cause : `react-icons` complet importé pour 3 icônes. Il switch sur des imports spécifiques + lazy load le module de paiement Stripe (qui ne sert qu'à la fin du tunnel). Score remonté à 92.
 </Scenario>
 
-<Scenario parcours="C" episode="10">
+<Scenario parcours="C" episode="7.5" title="Le budget de performance">
 GreenBox doit livrer un score Lighthouse > 90 sur mobile (cible commerciale). Sami vérifie son <Term>bundle</Term> à chaque PR via Lighthouse CI. Il découvre Vite 8 avec Rolldown — 5× plus rapide à builder. Il optimise avec `manualChunks` pour séparer vendor / app / i18n.
 </Scenario>
 
-<Scenario parcours="D" episode="10">
+<Scenario parcours="D" episode="7.5" title="Le plus léger possible">
 Léa veut une PWA installable au plus léger possible (mobile bas-de-gamme cible). Bundle audit régulier, Workbox pour le service worker, code splitting par route. Elle passe Yjs en chunk dynamique chargé seulement à l'ouverture du chat.
 </Scenario>
 
-<Scenario parcours="E" episode="10">
+<Scenario parcours="E" episode="7.5" title="320 Ko pour un kanban">
 Yanis voit son tech lead lui dire « ton bundle est à 320 KB pour un kanban, c'est trop ». Il découvre que React + dnd-kit + Zustand + Radix UI + Tailwind = 320 KB raisonnable. Mais il peut splitter dnd-kit en chunk dédié, chargé seulement quand l'utilisateur drag.
 </Scenario>
 
@@ -189,6 +191,22 @@ import debounce from 'lodash/debounce';
 import { debounce } from 'lodash-es';
 ```
 
+<Scenario parcours="A" episode="7.5" moment="checkpoint" title="Toute une bibliothèque pour une fonction">
+Le visualiseur de bundle montre un gros rectangle : `lodash`, importé en entier pour la recherche du catalogue.
+
+```js
+// Avant : tout lodash, environ 70 Ko minifiés, pour une seule fonction
+import _ from 'lodash';
+const rechercher = _.debounce(filtrer, 300);
+
+// Après : la version ES modules, dont le bundler ne garde que ce qui sert
+import { debounce } from 'lodash-es';
+const rechercher = debounce(filtrer, 300);
+```
+
+Le paquet `lodash` est en CommonJS : le bundler ne peut pas savoir quelles fonctions sont utilisées, il garde tout. `lodash-es` est en modules ES, et le tree-shaking retire le reste. Marie aurait aussi pu écrire son propre `debounce` en six lignes.
+</Scenario>
+
 ## Code-splitting — découper le bundle
 
 Plutôt qu'un seul `bundle.js` de 2 Mo, on **découpe** en chunks chargés à la demande.
@@ -220,6 +238,39 @@ L'AdminPanel et toutes ses dépendances sont **dans un chunk séparé**, téléc
 const heavy = await import('./heavy.js');
 heavy.doStuff();
 ```
+
+<Challenge id="7-5-lazy" title="Le formulaire de commande attendra" time="15 min">
+Le formulaire de validation de commande (créneau de retrait, coordonnées, conditions) pèse 40 Ko avec sa bibliothèque de dates. Il ne sert qu'au moment où la cliente clique « Commander ».
+
+Fais en sorte qu'il ne soit téléchargé qu'à ce moment-là, avec un message d'attente pendant le chargement.
+
+<Fragment slot="hint">
+`React.lazy` prend une fonction qui renvoie un `import()` dynamique. Le composant chargé doit être enveloppé dans `<Suspense fallback={...}>`. Le bundler crée un fichier séparé pour tout `import()` dynamique.
+</Fragment>
+
+<Fragment slot="solution">
+```jsx
+import { lazy, Suspense, useState } from 'react';
+
+const FormulaireCommande = lazy(() => import('./FormulaireCommande'));
+
+export function ValiderPanier({ lignes }) {
+  const [ouvert, setOuvert] = useState(false);
+
+  if (!ouvert) {
+    return <button onClick={() => setOuvert(true)}>Commander</button>;
+  }
+  return (
+    <Suspense fallback={<p role="status">Chargement du formulaire…</p>}>
+      <FormulaireCommande lignes={lignes} />
+    </Suspense>
+  );
+}
+```
+
+`FormulaireCommande` doit être l'export par défaut de son fichier. Après le build, un nouveau fichier `FormulaireCommande-[hash].js` apparaît dans `dist/assets`, absent du chargement initial.
+</Fragment>
+</Challenge>
 
 ## Inspecter ton bundle
 
@@ -301,6 +352,86 @@ Pour les CDN externes, ajoute un hash :
 ```
 
 Le navigateur refuse d'exécuter si le contenu a été altéré.
+
+<Scenario parcours="A" episode="7.5" moment="outro" title="80 Ko">
+Import ciblé, formulaire chargé à la demande, deux dépendances oubliées supprimées : le bundle initial passe de 280 à 80 Ko. Lighthouse mobile remonte de 67 à 94.
+
+Lina, ravie, demande un dernier changement : *« Tu peux mettre la couleur principale en orange brûlé, comme mon nouveau logo ? »* Marie ouvre une recherche dans le projet : 47 fichiers.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.5"
+  path="/"
+  done={[
+    'Import ciblé à la place de lodash entier',
+    'Formulaire de commande chargé à la demande',
+    'Bundle initial de 280 à 80 Ko, Lighthouse de 67 à 94',
+  ]}
+  todo={[
+    'Couleurs copiées dans 47 fichiers',
+  ]}
+  commit="perf: bundle initial de 80 Ko"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.5"
+  path="/"
+  done={[
+    'Icônes importées une par une',
+    'Paiement chargé seulement en fin de tunnel',
+    'Lighthouse mobile de 67 à 92',
+  ]}
+  todo={[
+    'Modales maison non accessibles',
+  ]}
+  commit="perf: bundle allégé"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.5"
+  path="/catalogue"
+  done={[
+    'Lighthouse CI sur chaque pull request',
+    'Dépendances séparées avec manualChunks',
+    'Build Vite 8 avec Rolldown',
+  ]}
+  todo={[
+    'Composants dupliqués entre les pages',
+  ]}
+  commit="ci: budget de performance"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.5"
+  path="/"
+  done={[
+    'Découpage du code par route',
+    'Yjs chargé à l’ouverture du chat',
+    'Service worker généré avec Workbox',
+  ]}
+  todo={[
+    'Mode sombre',
+  ]}
+  commit="perf: chargement à la demande"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.5"
+  path="/board"
+  done={[
+    'dnd-kit chargé au premier déplacement',
+    'Bundle analysé et budget fixé',
+  ]}
+  todo={[
+    'Composants visuels hétérogènes',
+  ]}
+  commit="perf: découpage du bundle"
+/>
 
 ## Auto-évaluation
 

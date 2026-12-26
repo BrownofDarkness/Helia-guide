@@ -4,6 +4,8 @@ description: Hooks, Server Components, Suspense, état global, data fetching, fo
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -16,23 +18,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="7">
+<Scenario parcours="A" episode="7.2" title="Migration progressive">
 Marie attaque le panier en React : composants `<ProductCard>`, `<Cart>`, `<CartItem>`. Premier piège : son état panier est dupliqué dans 2 endroits, les compteurs divergent. Elle découvre le **lift state up** (l'état remonte au plus proche ancêtre commun) — l'un des concepts fondateurs de React.
 </Scenario>
 
-<Scenario parcours="B" episode="6">
+<Scenario parcours="B" episode="7.2" title="Cinq compteurs à rafraîchir">
 Hugo réécrit son planning Studio Pulse en React. Il maîtrise rapidement `useState`, `useEffect`. Mais quand il veut afficher le **nombre de places restantes en temps réel** dans 5 endroits, il découvre que React re-rend tout à chaque changement d'état — il lui faut un store global (Zustand). Il apprend aussi `useOptimistic` pour la réservation instantanée.
 </Scenario>
 
-<Scenario parcours="C" episode="7">
+<Scenario parcours="C" episode="7.2" title="80 Ko pour 200 produits">
 Sami choisit React 19 + RSC pour le SEO de ses pages produit. Premier insight : ses Server Components ne shippent **aucun JS** au client → bundle initial 80 KB pour 200 produits. Côté client, il utilise TanStack Query pour le panier qui se synchronise serveur, et React Hook Form + Zod pour les formulaires de checkout.
 </Scenario>
 
-<Scenario parcours="D" episode="7">
+<Scenario parcours="D" episode="7.2" title="Un feed branché sur un store">
 Léa migre CoupDeMain en React. Le feed devient un composant qui consomme un hook `useFeed()` (Zustand + WebSocket). Les modales, drawers, menus passent en Radix UI (a11y native). Elle découvre `useSyncExternalStore` pour synchroniser avec son store Yjs CRDT plus tard.
 </Scenario>
 
-<Scenario parcours="E" episode="7">
+<Scenario parcours="E" episode="7.2" title="Le kanban en composants">
 Yanis monte le board kanban en React. Composants : `<Column>`, `<Card>`, `<TaskDrawer>`. Il pose `dnd-kit` pour le drag & drop accessible (clavier + tactile). État via Zustand, sync onglets via BroadcastChannel + Zustand subscribe.
 </Scenario>
 
@@ -360,6 +362,37 @@ function Profile({ id }) {
 
 Le linter `eslint-plugin-react-hooks` les vérifie automatiquement. Active-le.
 
+<Scenario parcours="A" episode="7.2" moment="checkpoint" title="L'état remonte d'un étage">
+Premier jet : `<EnTete>` et `<Panier>` ont chacun leur `useState`. Ajouter un croissant met à jour le panier, mais pas le compteur de l'en-tête. Deux états pour une seule vérité.
+
+Marie remonte l'état dans leur plus proche ancêtre commun, et redescend ce dont chacun a besoin :
+
+```jsx
+import { useEffect, useState } from 'react';
+import { ajouter, chargerPanier, sauverPanier } from './panier';
+
+export function Boutique({ produits }) {
+  const [lignes, setLignes] = useState(chargerPanier); // lu une seule fois
+  useEffect(() => sauverPanier(lignes), [lignes]);
+
+  const nombre = lignes.reduce((n, l) => n + l.quantite, 0);
+
+  return (
+    <>
+      <EnTete nombre={nombre} />
+      <Catalogue
+        produits={produits}
+        onAjouter={(p) => setLignes((ls) => ajouter(ls, p))}
+      />
+      <Panier lignes={lignes} />
+    </>
+  );
+}
+```
+
+Passer la fonction `chargerPanier` à `useState`, sans l'appeler, évite de relire `localStorage` à chaque rendu. Et la fonction `ajouter` de l'épisode 6.1, qui renvoyait un nouveau tableau, est exactement ce que React attend.
+</Scenario>
+
 ## Server Components (RSC) — le grand changement
 
 Depuis Next.js 13 + React 19, **par défaut**, les composants sont **Server Components** : ils s'exécutent sur le serveur, n'envoient **pas leur JS** au client.
@@ -567,6 +600,42 @@ const count = useStore((s) => s.count);
 
 Plus simple que Redux, suffisant dans 90 % des cas. Si tu hérites d'un projet Redux Toolkit, ça reste une option valide pour les très grosses équipes.
 
+<Challenge id="7-2-reducer" title="Le panier en reducer" time="20 min">
+Le panier gère maintenant quatre actions : ajouter, retirer une unité, supprimer une ligne, vider. Les `setLignes` se multiplient dans les composants.
+
+Réécris la logique avec `useReducer` : une fonction pure `panierReducer(lignes, action)` qui traite les quatre actions, et un composant qui n'appelle plus que `dispatch`.
+
+<Fragment slot="hint">
+Une action est un simple objet, par exemple `{ type: 'ajouter', produit }`. Le reducer fait un `switch` sur `action.type` et renvoie toujours un nouveau tableau, sans modifier l'ancien. Une ligne dont la quantité tombe à zéro disparaît.
+</Fragment>
+
+<Fragment slot="solution">
+```jsx
+function panierReducer(lignes, action) {
+  switch (action.type) {
+    case 'ajouter':
+      return ajouter(lignes, action.produit);
+    case 'retirer':
+      return lignes
+        .map((l) => (l.nom === action.nom ? { ...l, quantite: l.quantite - 1 } : l))
+        .filter((l) => l.quantite > 0);
+    case 'supprimer':
+      return lignes.filter((l) => l.nom !== action.nom);
+    case 'vider':
+      return [];
+    default:
+      throw new Error(`Action inconnue : ${action.type}`);
+  }
+}
+
+const [lignes, dispatch] = useReducer(panierReducer, undefined, chargerPanier);
+// <button onClick={() => dispatch({ type: 'retirer', nom: l.nom })}>−</button>
+```
+
+Le reducer ne dépend pas de React : on le teste avec trois lignes de Vitest, sans rendre un seul composant.
+</Fragment>
+</Challenge>
+
 ## Tester un composant — Vitest + Testing Library
 
 ```bash
@@ -595,6 +664,86 @@ describe('Counter', () => {
 ```
 
 **Principe** : teste le **comportement** (ce que voit l'utilisateur), pas l'implémentation (state interne, méthodes privées). Si tu refactors le composant sans changer le comportement, le test ne devrait pas casser.
+
+<Scenario parcours="A" episode="7.2" moment="outro" title="Les compteurs sont d'accord">
+L'en-tête, le panier et le total ne divergent plus : ils lisent tous le même état. Marie ajoute en vingt minutes un bouton « − » qui lui aurait pris une soirée en JavaScript pur.
+
+En regardant l'onglet Réseau, elle remarque pourtant que React est chargé sur toutes les pages, y compris « À propos » et « Horaires », qui n'ont pas un seul bouton.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.2"
+  path="/panier"
+  done={[
+    'Panier découpé en composants React',
+    'État remonté dans Boutique : compteurs toujours d’accord',
+    'Persistance via useEffect',
+  ]}
+  todo={[
+    'React chargé sur les pages sans interaction',
+  ]}
+  commit="feat: panier en React"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.2"
+  path="/planning"
+  done={[
+    'Planning réécrit en React',
+    'Places restantes calculées depuis un seul état',
+  ]}
+  todo={[
+    'Pages publiques sans SEO',
+  ]}
+  commit="feat: planning en React"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.2"
+  path="/catalogue"
+  done={[
+    'Fiches produit en Server Components, sans JavaScript client',
+    'Bundle initial de 80 Ko pour 200 produits',
+    'Panier synchronisé avec TanStack Query',
+  ]}
+  todo={[
+    'Choix à confronter à Vue et Svelte',
+  ]}
+  commit="feat: catalogue en React 19"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.2"
+  path="/demandes"
+  done={[
+    'Feed React alimenté par useFeed()',
+    'Modales et menus Radix UI',
+    'Store Yjs branché via useSyncExternalStore',
+  ]}
+  todo={[
+    'Poids du bundle sur mobile d’entrée de gamme',
+  ]}
+  commit="feat: migration React"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.2"
+  path="/board"
+  done={[
+    'Board en React : Column, Card, TaskDrawer',
+    'Drag & drop accessible avec dnd-kit',
+    'État Zustand synchronisé entre onglets',
+  ]}
+  todo={[
+    'Tâches créées via une API REST séparée',
+  ]}
+  commit="feat: board en React"
+/>
 
 ## Auto-évaluation
 
