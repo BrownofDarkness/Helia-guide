@@ -61,7 +61,7 @@ Chaque épisode ouvre un chapitre du guide. Marie y rencontre un problème réel
       episodes: [
         { id: '6.1', title: 'Le bouton qui ne fait rien', text: 'Premières fonctions, manipulation du DOM, état du panier en mémoire.', href: '/06-javascript-typescript/01-javascript/' },
         { id: '6.2', title: 'Trois secondes de silence', text: 'Le formulaire de contact part, mais rien ne le montre. fetch, await et un état de chargement.', href: '/06-javascript-typescript/02-async/' },
-        { id: '6.3', title: 'Le panier disparaît au rechargement', text: 'Persister avec localStorage, puis la géolocalisation pour suggérer la boutique.', href: '/06-javascript-typescript/03-apis-navigateur/' },
+        { id: '6.3', title: 'Le panier disparaît au rechargement', text: 'Persister le panier avec localStorage et le synchroniser entre onglets.', href: '/06-javascript-typescript/03-apis-navigateur/' },
         { id: '6.4', title: 'Un pain sans prix', text: 'Un produit sans prix passe en production. Marie ajoute des types TypeScript : plus jamais.', href: '/06-javascript-typescript/04-typescript/' },
       ],
     },
@@ -71,9 +71,9 @@ Chaque épisode ouvre un chapitre du guide. Marie y rencontre un problème réel
       href: '/07-frameworks-frontend/',
       episodes: [
         { id: '7.1', title: 'Le panier, nid à bugs', text: 'Marie comprend pourquoi les frameworks existent.', href: '/07-frameworks-frontend/01-concepts-communs/' },
-        { id: '7.2', title: 'Migration progressive', text: 'Le panier passe en React, la vitrine reste en Astro.', href: '/07-frameworks-frontend/02-react/' },
-        { id: '7.3', title: 'Et Vue, et Svelte ?', text: 'Marie compare, puis garde React : elle y a déjà investi du temps.', href: '/07-frameworks-frontend/03-alternatives/' },
-        { id: '7.4', title: 'Le blog des recettes', text: 'Lina veut publier ses recettes. Rendu serveur et SEO avec un méta-framework.', href: '/07-frameworks-frontend/04-meta-frameworks/' },
+        { id: '7.2', title: 'Migration progressive', text: 'Le panier passe en React, avec un seul état remonté au bon endroit.', href: '/07-frameworks-frontend/02-react/' },
+        { id: '7.3', title: 'Et Vue, et Svelte ?', text: 'Les pages sans interaction passent en Astro ; le panier devient un îlot React.', href: '/07-frameworks-frontend/03-alternatives/' },
+        { id: '7.4', title: 'Le blog des recettes', text: 'Lina veut publier ses recettes : génération statique et SEO local.', href: '/07-frameworks-frontend/04-meta-frameworks/' },
         { id: '7.5', title: 'De 280 à 80 Ko', text: 'Le bundle initial fond, Lighthouse remonte de 67 à 94.', href: '/07-frameworks-frontend/05-outils-build/' },
         { id: '7.6', title: 'Trois composants partagés', text: 'Tailwind v4, et des Button, Card et Input réutilisés partout.', href: '/07-frameworks-frontend/06-design-systems/' },
       ],
@@ -83,10 +83,10 @@ Chaque épisode ouvre un chapitre du guide. Marie y rencontre un problème réel
       title: 'Un vrai backend',
       href: '/08-backend/',
       episodes: [
-        { id: '8.0', title: 'Voir les commandes en direct', text: 'localStorage ne suffit plus : Lina doit recevoir les commandes.', href: '/08-backend/00-concepts-communs/' },
-        { id: '8.1', title: 'L’API des commandes', text: 'POST /orders, GET /orders/:id et la première migration de schéma.', href: '/08-backend/01-nodejs-typescript/' },
-        { id: '8.2', title: 'Comptes clients', text: 'Inscription, lien magique, cookie HttpOnly et SameSite.' },
-        { id: '8.3', title: 'L’écran de Lina', text: 'Lina se connecte sur /admin, voit ses commandes du jour et les marque « prêtes à retirer ».' },
+        { id: '8.0', title: 'Voir les commandes en direct', text: 'Routes REST, comptes clients par lien magique, cookie HttpOnly et SameSite.', href: '/08-backend/00-concepts-communs/' },
+        { id: '8.1', title: 'L’API des commandes', text: 'Hono, Zod et Drizzle : le serveur recalcule les prix, Lina suit ses commandes sur /admin.', href: '/08-backend/01-nodejs-typescript/' },
+        { id: '8.2', title: 'Et si c’était Django ?', text: 'Détour : ce que l’admin auto-généré de Django aurait apporté.', href: '/08-backend/02-python/' },
+        { id: '8.3', title: 'La pâtisserie en Laravel', text: 'Détour : Laravel, et pourquoi Marie reste en TypeScript.', href: '/08-backend/03-php/' },
       ],
     },
     {
