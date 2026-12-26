@@ -1,6 +1,6 @@
 # Canevas — Déploiement complet (taskly-api)
 
-> Tu pars de l'API `taskly-api` (axe 8.1) et tu la **livres en production** : containerisation, CI/CD avec OIDC (zéro secret long-lived), infra-as-code (OpenTofu), preview par PR, observabilité Sentry + métriques Prometheus, 2 SLO documentés avec alertes, runbooks.
+> Tu pars de l'API `taskly-api` (axe 8.1) et tu la **livres en production** : containerisation, CI/CD avec des secrets à portée minimale, infra-as-code (OpenTofu), preview par PR, observabilité Sentry + métriques Prometheus, 2 SLO documentés avec alertes, runbooks.
 >
 > C'est l'exercice qui transforme « je sais coder une API » en « je sais l'opérer ». Sans cette discipline, tout ce que tu déploies devient une ardoise tech à 6 mois.
 
@@ -18,7 +18,7 @@
 
 À la fin, tu auras vécu :
 - **Multi-stage Dockerfile** avec image runtime ~150 MB (vs ~1 GB en dev).
-- **OIDC GitHub → Fly** : pas de `FLY_API_TOKEN` long-lived qui peut fuiter.
+- **Un jeton Fly qui ne sait que déployer** : `FLY_API_TOKEN` limité à l'app, expiré en 30 jours, rangé dans un environnement protégé.
 - **`release_command` Fly** : migrations DB lancées avant l'image runtime.
 - **Multi-burn-rate alerting** : alertes calibrées sur 5 min / 1 h / 6 h pour différents niveaux de gravité.
 - **Post-mortem blameless** : structure pro qui sépare incident, root cause, action items.
@@ -29,7 +29,7 @@
 
 | Service | Pourquoi | Lien |
 |---------|----------|------|
-| GitHub | repo + Actions + OIDC | déjà ouvert |
+| GitHub | repo + Actions + environnements protégés | déjà ouvert |
 | Fly.io | déploiement API + Postgres managé | [fly.io/app/sign-up](https://fly.io/app/sign-up) |
 | Sentry | erreurs applicatives | [sentry.io/signup](https://sentry.io/signup/) |
 | Better Stack | uptime + status page | [betterstack.com](https://betterstack.com) |
@@ -113,16 +113,15 @@ permissions:
   contents: read
   packages: write          # pour push sur GHCR
   pull-requests: write     # pour commenter le preview URL
-  id-token: write          # OIDC
 
 jobs:
   lint:    # ~2 min : npm ci + npm run lint + typecheck
   test:    # ~5 min : Postgres service container + db:migrate + tests
   image:   # ~5 min : docker build + Trivy + push GHCR + SBOM Anchore
-  deploy:  # ~3 min : conditional on main, flyctl deploy avec OIDC
+  deploy:  # ~3 min : conditional on main, flyctl deploy avec un jeton limité à l'app
 ```
 
-OIDC = pas de `FLY_API_TOKEN` long-lived. Voir [doc Fly OIDC](https://fly.io/docs/reference/oidc/).
+Fly.io n'accepte pas les jetons OIDC de GitHub : crée un jeton de déploiement limité à l'app avec `fly tokens create deploy --app taskly-api --expiry 720h`, et range-le dans l'environnement `production` du dépôt. Voir [la doc Fly sur GitHub Actions](https://fly.io/docs/launch/continuous-deployment-with-github-actions/).
 
 ### 3. IaC OpenTofu (3–4 h)
 
@@ -221,7 +220,7 @@ curl https://taskly-api.fly.dev/health
 - **Trivy reporte des CRITICAL sur l'image** → la plupart viennent de packages Alpine pas patchés. Solution : `apk upgrade --no-cache` dans le builder, OU passer à `node:24-bookworm-slim` (Debian) qui patche plus fréquemment.
 - **Healthcheck Fly fail en boucle** → ton `/health` dépend probablement de la DB. Si la DB est down, le pod redémarre en boucle. Solution : `/health` répond 200 sans DB, et un `/health/db` séparé fait la vérif DB (utilisé par les SLO mais pas par le healthcheck Fly).
 - **`flyctl deploy` plante avec « image too large »** → la limite Fly est ~7 GB. Au-delà, soit tu as oublié `npm prune --omit=dev`, soit tu as inclus des fichiers de build (`coverage/`, `.next/`). Vérifie `.dockerignore`.
-- **OIDC Fly retourne 401** → vérifie que tu as configuré le **trust policy** Fly avec `repo:<owner>/<repo>:ref:refs/heads/main`. Voir [doc Fly OIDC](https://fly.io/docs/reference/oidc/).
+- **`flyctl deploy` retourne 401 en CI** → le jeton a expiré (`--expiry`), a été créé pour une autre app, ou le job ne déclare pas `environment: production` et ne voit donc pas le secret. Recrée-le avec `fly tokens create deploy --app taskly-api --expiry 720h`.
 - **Migrations qui plantent en `release_command`** → le release command tourne sur une **machine dédiée éphémère**, pas la prod. Si ta migration prend > 5 min, configure `release_command_timeout = "10m"` dans `fly.toml`.
 - **Preview app reste up après PR fermée** → ton workflow `preview.yml` n'a pas de job `destroy` sur l'event `pull_request: types: [closed]`. Coût : 0 € pour 1 app stoppée mais comptée dans ton quota. Toujours destroy.
 - **`tofu apply` modifie des secrets et redéploie** → c'est normal si le secret est en plain text dans ton tfvars. Solution : `random_password` (généré une fois, stable) ou backend chiffré.

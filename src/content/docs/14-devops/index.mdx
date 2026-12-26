@@ -114,13 +114,13 @@ Axes 4 (Docker), 8, 11.
 
 ## Projet de l'axe
 
-**Déploiement complet de `taskly-api`** — pipeline DevOps de bout en bout : Dockerfile multi-stage, CI GitHub Actions avec OIDC (zéro secret long-lived), OpenTofu pour Fly + Sentry, preview par PR, observabilité (Sentry + Prometheus + Better Stack), 2 SLO documentés avec multi-burn-rate, runbooks copy-pastables. Total free tier : ~10 €/mo.
+**Déploiement complet de `taskly-api`** — pipeline DevOps de bout en bout : Dockerfile multi-stage, CI GitHub Actions avec des secrets à portée minimale, OpenTofu pour Fly + Sentry, preview par PR, observabilité (Sentry + Prometheus + Better Stack), 2 SLO documentés avec multi-burn-rate, runbooks copy-pastables. Total free tier : ~10 €/mo.
 
 <ExerciseDownload
   axe="14-devops"
   slug="01-deploiement-complet"
   title="Déploiement complet — taskly-api en prod"
-  description="Pré-requis : compte Fly.io + Sentry + Better Stack (free tier) + flyctl + tofu. Tu transformes une API qui tourne en local en service ops-ready : containers, CI/CD avec OIDC, IaC, monitoring, SLO chiffrés, post-mortem blameless. La discipline qui distingue un dev d'un dev qui sait opérer."
+  description="Pré-requis : compte Fly.io + Sentry + Better Stack (free tier) + flyctl + tofu. Tu transformes une API qui tourne en local en service ops-ready : containers, CI/CD aux secrets limités, IaC, monitoring, SLO chiffrés, post-mortem blameless. La discipline qui distingue un dev d'un dev qui sait opérer."
 />
 
 ## Ressources clés

@@ -1,6 +1,6 @@
 # Correction — Déploiement complet (taskly-api)
 
-> Pipeline DevOps complet pour `taskly-api` : Dockerfile multi-stage, GitHub Actions OIDC vers Fly.io, OpenTofu pour Fly + Sentry, preview par PR, observabilité Sentry + Prometheus + Better Stack, **2 SLO documentés** avec multi-burn-rate, **2 runbooks** copy-pastables, template post-mortem blameless.
+> Pipeline DevOps complet pour `taskly-api` : Dockerfile multi-stage, GitHub Actions vers Fly.io avec un jeton limité à l'app, OpenTofu pour Fly + Sentry, preview par PR, observabilité Sentry + Prometheus + Better Stack, **2 SLO documentés** avec multi-burn-rate, **2 runbooks** copy-pastables, template post-mortem blameless.
 >
 > Lis-la **après ton implémentation**. La valeur de cet exercice est dans la **discipline** d'ops que tu acquiers — pas dans le résultat final.
 
@@ -124,33 +124,40 @@ permissions:
   contents: read
   packages: write          # push GHCR
   pull-requests: write     # commenter PR avec preview URL
-  id-token: write          # OIDC (Fly, Sentry)
 
 jobs:
   lint:                    # ~2 min
   test:                    # ~5 min : Postgres service container
   image:                   # ~5 min : build + Trivy + SBOM Anchore + push GHCR
     needs: [lint, test]
-  deploy-prod:             # ~3 min : Fly avec OIDC
+  deploy-prod:             # ~3 min : Fly, jeton limité à l'app
     needs: image
     if: github.ref == 'refs/heads/main'
 ```
 
-### 4.1 OIDC vs token long-lived
+### 4.1 Un jeton Fly qui ne sait que déployer
 
-```yaml
-permissions:
-  id-token: write    # ← clé de l'OIDC
+Fly.io n'accepte pas les jetons OIDC de GitHub Actions : le déploiement passe par un `FLY_API_TOKEN`. L'enjeu est donc de réduire ce que ce jeton permet, et combien de temps.
 
-# Dans le step deploy
-- run: flyctl deploy --remote-only
-  env:
-    FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}    # ← idéalement OIDC, sinon token éphémère
+```bash
+# Jeton limité à l'app taskly-api, valable 30 jours
+fly tokens create deploy --app taskly-api --expiry 720h
 ```
 
-OIDC permet au workflow de **prouver son identité** (repo + branch + workflow) à Fly, qui émet un token éphémère. Le `FLY_API_TOKEN` n'est plus un secret figé qui peut fuiter — c'est un échange JWT par run.
+```yaml
+deploy-prod:
+  environment: production   # le secret n'existe que dans cet environnement
+  steps:
+    - run: flyctl deploy --remote-only
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+```
 
-C'est aussi ce que font AWS / GCP / Azure / Cloudflare. **Pattern à généraliser**.
+- **Portée** : un jeton de déploiement ne touche qu'à une app. Volé, il ne permet ni de lire les autres apps, ni de supprimer l'organisation.
+- **Durée** : `--expiry 720h` le fait expirer en 30 jours. Note la date de renouvellement dans un runbook.
+- **Environnement protégé** : rangé dans l'environnement `production` (et non dans les secrets du dépôt), il n'est visible que par les jobs qui le déclarent, et seulement depuis `main` si tu restreins les branches autorisées.
+
+Quand l'hébergeur accepte l'OIDC de GitHub (AWS, GCP, Azure), préfère-le : aucun secret n'est stocké du tout. Voir le chapitre 14.1.
 
 ### 4.2 Trivy avec `exit-code: 1` sur CRITICAL
 
