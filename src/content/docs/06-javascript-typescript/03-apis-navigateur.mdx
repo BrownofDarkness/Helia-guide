@@ -4,6 +4,8 @@ description: DOM, fetch, Storage, Observers, Workers — manipuler la page sans 
 sidebar:
   order: 3
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -17,23 +19,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="4">
+<Scenario parcours="A" episode="6.3" title="Le panier disparaît au rechargement">
 Marie remarque que le panier se vide à chaque rechargement de page. Une cliente râle : « j'ai mis 12 articles, j'ai cliqué sur "voir CGV", retour, panier vide ». Marie découvre `localStorage` pour persister le panier dans le navigateur. Elle ajoutera plus tard la **géolocalisation** pour suggérer la boulangerie de Lina aux voisins.
 </Scenario>
 
-<Scenario parcours="B" episode="2">
+<Scenario parcours="B" episode="6.3" title="Des dates à l’américaine">
 Hugo veut afficher les **dates au bon format français** (« vendredi 12 mai 10:30 ») partout dans Studio Pulse. Il découvre `Intl.DateTimeFormat` natif — pas besoin de moment.js. Pour le rappel J-1 du cours, il branche les **Web Notifications**, avec une demande de permission contextualisée (pas au boot).
 </Scenario>
 
-<Scenario parcours="C" episode="4">
+<Scenario parcours="C" episode="6.3" title="8 Mo d’images au démarrage">
 Sami a 200 produits dans son catalogue. Charger toutes les images au démarrage = 8 MB. Il découvre **IntersectionObserver** : ne charge l'image qu'au moment où elle devient visible. Le LCP passe de 4 s à 1,2 s sur mobile bridé. Pour la **géolocalisation** des créneaux de livraison, il utilise `navigator.geolocation` avec un fallback sur l'IP.
 </Scenario>
 
-<Scenario parcours="D" episode="4">
+<Scenario parcours="D" episode="6.3" title="Le métro coupe le réseau">
 CoupDeMain doit fonctionner **hors-ligne** (réseau du métro coupé) et envoyer une **notification push** quand un voisin répond. Léa découvre les Service Workers, le manifeste de la <Term>PWA</Term>, et l'API Push Notifications. Géolocalisation aussi : elle suggère les demandes proches (≤ 1 km).
 </Scenario>
 
-<Scenario parcours="E" episode="4">
+<Scenario parcours="E" episode="6.3" title="Glisser, déposer, notifier">
 Yanis veut que le drag & drop kanban soit fluide, et qu'à l'envoi d'une tâche assignée, l'utilisateur reçoive une notification. Il branche l'**API Drag & Drop** native, et les **Notifications du navigateur**. Pour les onglets multiples (un coach sur 3 écrans), `BroadcastChannel` + `localStorage` event sync l'état.
 </Scenario>
 
@@ -240,6 +242,30 @@ const todos = await db.getAll('todos');
 
 Pour des **gros volumes** ou des **données structurées** (cache offline d'une PWA, par exemple).
 
+<Scenario parcours="A" episode="6.3" moment="checkpoint" title="Un panier qui se souvient">
+Marie range le panier dans `localStorage`, qui ne stocke que des chaînes. Elle sérialise donc en JSON, et se protège d'une donnée abîmée :
+
+```js
+const CLE = 'lina:panier';
+
+function chargerPanier() {
+  try {
+    return JSON.parse(localStorage.getItem(CLE)) ?? [];
+  } catch {
+    return []; // contenu corrompu : on repart d'un panier vide
+  }
+}
+
+function sauverPanier(lignes) {
+  localStorage.setItem(CLE, JSON.stringify(lignes));
+}
+```
+
+`getItem` renvoie `null` quand la clé n'existe pas, et `JSON.parse(null)` renvoie `null` : le `?? []` couvre la première visite. Le préfixe `lina:` évite de marcher sur les clés d'un autre script du même domaine.
+
+Elle ne range que des quantités et des identifiants, jamais de prix de confiance : n'importe qui peut modifier son `localStorage` depuis les DevTools. Le serveur recalculera le total (axe 8).
+</Scenario>
+
 ## Observers
 
 3 observers utiles pour réagir à des changements **sans polling**.
@@ -297,6 +323,28 @@ observer.observe(document.querySelector('.responsive-element'));
 ```
 
 Bien plus performant que `window.addEventListener('resize')` couplé à des calculs : ne se déclenche que pour l'élément observé, et seulement quand sa taille change.
+
+<Challenge id="6-3-onglets" title="Deux onglets, un seul panier" time="10 min">
+Ouvre la boutique dans deux onglets. Ajoute un croissant dans le premier : le compteur du second ne bouge pas tant qu'on ne recharge pas.
+
+Fais en sorte que le second onglet se mette à jour tout seul, sans minuterie ni rechargement.
+
+<Fragment slot="hint">
+Quand un onglet modifie `localStorage`, le navigateur envoie un évènement `storage` aux **autres** onglets du même site. Il porte la clé modifiée dans `event.key`.
+</Fragment>
+
+<Fragment slot="solution">
+```js
+window.addEventListener('storage', (event) => {
+  if (event.key === CLE) {
+    afficherPanier(chargerPanier());
+  }
+});
+```
+
+L'évènement ne se déclenche pas dans l'onglet qui a fait la modification : celui-là a déjà mis son affichage à jour lui-même. Pour des messages qui ne passent pas par le stockage, `BroadcastChannel` est l'outil dédié.
+</Fragment>
+</Challenge>
 
 ## Web Workers — paralléliser les calculs lourds
 
@@ -369,6 +417,86 @@ const [handle] = await window.showOpenFilePicker();
 const file = await handle.getFile();
 const text = await file.text();
 ```
+
+<Scenario parcours="A" episode="6.3" moment="outro" title="Retour, et tout est là">
+La cliente des conditions de vente réessaie : panier rempli, aller-retour, rien n'a bougé. Marie avait prévu d'ajouter la géolocalisation pour suggérer la boutique aux voisins ; elle y renonce. Un lien vers le plan suffit, et demander la position de quelqu'un qui veut juste acheter du pain serait intrusif.
+
+Savoir ne pas utiliser une API fait aussi partie du métier.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="6.3"
+  path="/panier"
+  done={[
+    'Panier conservé au rechargement et entre les visites',
+    'Compteur synchronisé entre onglets',
+    'Données corrompues gérées sans plantage',
+  ]}
+  todo={[
+    'Produits mal formés acceptés sans erreur',
+  ]}
+  commit="feat: panier persistant"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="6.3"
+  path="/planning"
+  done={[
+    'Dates en français avec Intl.DateTimeFormat',
+    'Rappel J-1 par notification, permission demandée au bon moment',
+  ]}
+  todo={[
+    'Deux élèves peuvent réserver la dernière place',
+  ]}
+  commit="feat: dates en français et rappels"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="6.3"
+  path="/catalogue"
+  done={[
+    'Images chargées à l’approche du viewport',
+    'LCP mobile passé de 4 s à 1,2 s',
+    'Créneaux de livraison selon la position, avec repli',
+  ]}
+  todo={[
+    'Code non typé',
+  ]}
+  commit="perf: chargement différé des images"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="6.3"
+  path="/"
+  done={[
+    'Application installable (PWA)',
+    'Demandes récentes consultables hors ligne',
+    'Notification push quand un voisin répond',
+  ]}
+  todo={[
+    'Types de demandes mélangés dans le code',
+  ]}
+  commit="feat: pwa et notifications"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="6.3"
+  path="/board"
+  done={[
+    'Drag & drop natif entre les colonnes',
+    'Notification à l’assignation d’une tâche',
+  ]}
+  todo={[
+    'Alternative clavier au drag & drop',
+    'Rôles stockés en chaînes libres',
+  ]}
+  commit="feat: drag and drop"
+/>
 
 ## Auto-évaluation
 

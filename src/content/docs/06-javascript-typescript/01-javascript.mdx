@@ -4,6 +4,8 @@ description: Types, scope, closures, prototypes, this, modules — les fondament
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -17,23 +19,23 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="2">
+<Scenario parcours="A" episode="6.1" title="Le bouton qui ne fait rien">
 La vitrine de Lina est en ligne. Mais quand on clique sur **« Ajouter au panier »**, il ne se passe rien — pour l'instant c'est juste un `<button>` décoratif. Marie ouvre son éditeur, crée son premier fichier `panier.js`, et apprend à écrire des fonctions. Elle va vite découvrir un piège : son panier de 3 croissants ne se met pas à jour comme prévu. Pourquoi ? Bienvenue en JavaScript.
 </Scenario>
 
-<Scenario parcours="B" episode="2">
+<Scenario parcours="B" episode="6.1" title="Trois cours, aucun filtre">
 Le planning de Studio Pulse s'affiche. Mais **personne ne peut filtrer** par type de cours. Les élèves doivent scroller jusqu'à trouver « yoga prénatal vendredi 10h ». Hugo veut ajouter des boutons « Yoga / Pilates / Méditation » qui filtrent la liste en live. C'est son entrée en JavaScript.
 </Scenario>
 
-<Scenario parcours="C" episode="2">
+<Scenario parcours="C" episode="6.1" title="Un catalogue sans recherche">
 Sami a 200 produits affichés. Mais **la recherche tapante n'existe pas**, le filtre allergènes non plus, le panier non plus. Ce sont les fondations de l'expérience GreenBox. Sami se met à JavaScript en sachant qu'il devra écrire propre dès le départ — ce code finira en prod dans 6 semaines.
 </Scenario>
 
-<Scenario parcours="D" episode="2">
+<Scenario parcours="D" episode="6.1" title="Un feed figé">
 Le feed de CoupDeMain est statique. Léa sait que pour rendre une plateforme communautaire **vivante**, il faut du JavaScript : filtres, recherche, ouverture de modale pour répondre à une demande. Elle commence par les bases, en sachant qu'elle reviendra plus tard pour le temps réel et le multi-utilisateur.
 </Scenario>
 
-<Scenario parcours="E" episode="2">
+<Scenario parcours="E" episode="6.1" title="Un kanban qui ne bouge pas">
 Yanis code le board kanban statique. Maintenant il faut que **les tâches se déplacent**, **se créent**, **se filtrent**. Il ouvre `board.js`. Il sait qu'il refera tout en React après — mais maîtriser le JavaScript de base avant le framework est non-négociable, c'est ce que son tech lead lui a martelé.
 </Scenario>
 
@@ -120,6 +122,40 @@ const copieTab = [...original];
 // Profondeur arbitraire
 const profondCopie = structuredClone(original);  // depuis Node 17 / browsers récents
 ```
+
+<Scenario parcours="A" episode="6.1" moment="checkpoint" title="Neuf croissants au lieu de trois">
+Le premier panier de Marie tient en quelques lignes :
+
+```js
+const panier = [];
+const croissant = { nom: 'Croissant', prixCentimes: 120, quantite: 1 };
+
+function ajouter(produit) {
+  panier.push(produit);
+}
+
+ajouter(croissant);
+ajouter(croissant);
+ajouter(croissant);
+croissant.quantite = 3; // elle veut corriger la quantité affichée
+```
+
+Le panier affiche trois lignes « Croissant × 3 », soit neuf croissants. Les trois cases du tableau ne contiennent pas trois copies : elles pointent vers **le même objet**. Modifier `croissant` les modifie toutes.
+
+Marie change de modèle : une seule ligne par produit, dont elle augmente la quantité, et un nouvel objet à chaque changement plutôt qu'une modification en place.
+
+```js
+function ajouter(lignes, produit) {
+  const existante = lignes.find((l) => l.nom === produit.nom);
+  if (!existante) return [...lignes, { ...produit, quantite: 1 }];
+  return lignes.map((l) =>
+    l === existante ? { ...l, quantite: l.quantite + 1 } : l
+  );
+}
+```
+
+Elle ne le sait pas encore, mais c'est exactement le style qu'exigera React à l'axe 7.
+</Scenario>
 
 ## Égalité — `==` vs `===`
 
@@ -343,6 +379,41 @@ for (const key in arr) console.log(key);      // '0', '1', '2' pour objets
 
 **Règle** : `for…of` pour itérer une valeur, `for…in` pour les clés d'un objet (rare).
 
+<Challenge id="6-1-total" title="Un total au centime près" time="15 min">
+Le panier contient des lignes `{ nom, prixCentimes, quantite }`. Écris deux fonctions :
+
+1. `totalPanier(lignes)` renvoie le total en centimes, sans boucle `for`.
+2. `formatPrix(centimes)` renvoie une chaîne lisible en français, par exemple « 6,20 € ».
+
+Pourquoi stocker les prix en centimes plutôt qu'en euros ? Essaie `0.1 + 0.2` dans la console avant de répondre.
+
+<Fragment slot="hint">
+`reduce` accumule une valeur en parcourant le tableau : pars de `0` et ajoute `prixCentimes * quantite` à chaque ligne. Pour l'affichage, `Intl.NumberFormat` connaît déjà la virgule, l'espace et le symbole de l'euro.
+</Fragment>
+
+<Fragment slot="solution">
+```js
+function totalPanier(lignes) {
+  return lignes.reduce((total, l) => total + l.prixCentimes * l.quantite, 0);
+}
+
+const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
+function formatPrix(centimes) {
+  return euros.format(centimes / 100);
+}
+
+const lignes = [
+  { nom: 'Croissant', prixCentimes: 120, quantite: 3 },
+  { nom: 'Baguette tradition', prixCentimes: 130, quantite: 2 },
+];
+formatPrix(totalPanier(lignes)); // "6,20 €"
+```
+
+Les nombres JavaScript sont des flottants binaires : `0.1 + 0.2` vaut `0.30000000000000004`. Des entiers en centimes restent exacts ; on ne divise qu'au moment d'afficher.
+</Fragment>
+</Challenge>
+
 ## Destructuration
 
 ```js
@@ -439,9 +510,88 @@ arr?.[0]                               // arr[0] si arr existe
 const name = input ?? 'Anonyme';       // 'Anonyme' SI input est null ou undefined
                                         // (différent de || qui réagit aux falsy : '', 0, false)
 
-const port = process.env.PORT ?? 3000; // 
+const port = process.env.PORT ?? 3000; // "0" reste "0"
 const port = process.env.PORT || 3000; // "0" deviendrait 3000
 ```
+
+<Scenario parcours="A" episode="6.1" moment="outro" title="Le compteur affiche 3">
+Marie clique trois fois sur « Ajouter au panier ». Le compteur dans l'en-tête passe à 3, le total à 3,60 €. Lina, qui regarde par-dessus son épaule, en commande un quatrième pour vérifier.
+
+Le panier vit pour l'instant en mémoire, et c'est très bien pour un début. Mais Lina a une autre urgence : son formulaire de contact. Les clients se plaignent qu'il « ne répond pas ».
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="6.1"
+  path="/"
+  done={[
+    'Bouton « Ajouter au panier » fonctionnel',
+    'Une ligne par produit, quantités cumulées',
+    'Total calculé en centimes, affiché en euros',
+  ]}
+  todo={[
+    'Formulaire de contact sans retour visuel',
+    'Panier perdu au rechargement',
+  ]}
+  commit="feat: panier en mémoire"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="6.1"
+  path="/planning"
+  done={[
+    'Filtres Yoga, Pilates et Méditation en direct',
+    'Places restantes affichées pour chaque cours',
+  ]}
+  todo={[
+    'Réservation reliée à une vraie API',
+  ]}
+  commit="feat: filtres du planning"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="6.1"
+  path="/catalogue"
+  done={[
+    'Recherche par nom sur 200 produits',
+    'Filtre allergènes',
+    'Panier en mémoire',
+  ]}
+  todo={[
+    'Recherche branchée sur l’API',
+  ]}
+  commit="feat: recherche et filtres"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="6.1"
+  path="/demandes"
+  done={[
+    'Filtres par catégorie et recherche',
+    'Modale pour répondre à une demande',
+  ]}
+  todo={[
+    'Création d’une demande avec photo',
+  ]}
+  commit="feat: feed interactif"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="6.1"
+  path="/board"
+  done={[
+    'Création et filtrage des tâches',
+    'Déplacement d’une colonne à l’autre',
+  ]}
+  todo={[
+    'État perdu entre deux onglets',
+  ]}
+  commit="feat: board interactif"
+/>
 
 ## Auto-évaluation
 

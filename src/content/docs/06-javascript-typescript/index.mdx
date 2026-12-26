@@ -4,6 +4,8 @@ description: Le langage du web et son sur-ensemble typé — pièges, idiomes et
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
@@ -21,6 +23,65 @@ Cet axe contient **deux phases distinctes** qui s'enchaînent souvent mal pour u
 
 Si tu enchaînes 6.1 → 6.2 → 6.3 → 6.4 d'un trait, prévois **5 à 8 semaines** à temps partiel. Le saut HTML/CSS (axe 5) → JS+TS (axe 6) est le plus violent du parcours.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="6" moment="arc" title="Le panier de la boulangerie">
+Quatre épisodes attendent Marie dans cet axe :
+
+1. **6.1 · Le bouton qui ne fait rien.** Premières fonctions, un panier en mémoire, et un piège de référence qui multiplie les croissants.
+2. **6.2 · Trois secondes de silence.** Le formulaire de contact part cinq fois : `fetch`, `await`, état de chargement et erreurs.
+3. **6.3 · Le panier disparaît au rechargement.** Persister le panier avec `localStorage` et le synchroniser entre onglets.
+4. **6.4 · Un pain sans prix.** Un `NaN €` en production ; Marie type son panier et valide le catalogue.
+
+À la fin de l'axe, le panier fonctionne, survit au rechargement et refuse les produits mal formés.
+</Scenario>
+
+<Scenario parcours="B" episode="6" moment="arc" title="Le planning interactif de Studio Pulse">
+Quatre épisodes attendent Hugo dans cet axe :
+
+1. **6.1 · Trois cours, aucun filtre.** Des boutons Yoga, Pilates et Méditation qui filtrent le planning en direct.
+2. **6.2 · L'écran figé de la réservation.** Une API lente, une requête à annuler, des appels en parallèle.
+3. **6.3 · Des dates à l'américaine.** `Intl.DateTimeFormat` et un rappel J-1 par notification.
+4. **6.4 · Deux élèves, une place.** Typer le contrat entre le planning et l'API.
+
+À la fin de l'axe, les élèves d'Inès réservent en ligne, dans un planning en français.
+</Scenario>
+
+<Scenario parcours="C" episode="6" moment="arc" title="Le catalogue vivant de GreenBox">
+Quatre épisodes attendent Sami dans cet axe :
+
+1. **6.1 · Un catalogue sans recherche.** Recherche, filtre allergènes et panier sur 200 produits.
+2. **6.2 · Cinq réponses dans le désordre.** Debounce et `AbortController` pour une recherche qui suit la frappe.
+3. **6.3 · 8 Mo d'images au démarrage.** `IntersectionObserver` et un LCP mobile divisé par trois.
+4. **6.4 · Strict dès le premier jour.** TypeScript en mode `strict` avant que le code n'atteigne la production.
+
+À la fin de l'axe, le catalogue est rapide, cherchable et typé.
+</Scenario>
+
+<Scenario parcours="D" episode="6" moment="arc" title="CoupDeMain prend vie">
+Quatre épisodes attendent Léa dans cet axe :
+
+1. **6.1 · Un feed figé.** Filtres, recherche et modale de réponse.
+2. **6.2 · Une photo, deux promesses.** Upload avec progression et géocodage en parallèle, avec `Promise.allSettled`.
+3. **6.3 · Le métro coupe le réseau.** Service Worker, PWA et notifications push.
+4. **6.4 · Trois sortes de demandes.** Des unions discriminées pour les objets, services et infos.
+
+À la fin de l'axe, CoupDeMain s'installe sur un téléphone et fonctionne hors ligne.
+</Scenario>
+
+<Scenario parcours="E" episode="6" moment="arc" title="Le kanban de Tasky">
+Quatre épisodes attendent Yanis dans cet axe :
+
+1. **6.1 · Un kanban qui ne bouge pas.** Créer, filtrer et déplacer des tâches en JavaScript pur.
+2. **6.2 · Deux onglets, une seule vérité.** Enregistrer d'abord, diffuser ensuite, avec `BroadcastChannel`.
+3. **6.3 · Glisser, déposer, notifier.** Drag & drop natif et notifications d'assignation.
+4. **6.4 · Des rôles sans fautes de frappe.** `strict`, `noImplicitAny` et des rôles en union stricte.
+
+À la fin de l'axe, Yanis maîtrise le JavaScript qu'il va confier à React à l'axe 7.
+</Scenario>
 
 ## Prérequis
 

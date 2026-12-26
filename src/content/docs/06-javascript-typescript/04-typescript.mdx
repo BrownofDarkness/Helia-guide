@@ -4,6 +4,8 @@ description: Types, génériques, utility types, discriminated unions — typer 
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -18,23 +20,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="5">
+<Scenario parcours="A" episode="6.4" title="Un pain sans prix">
 Marie a un bug en prod : un produit s'est ajouté au panier **avec un prix `undefined`**. Total : `NaN €`. Embarrassant pour Lina. Elle découvre que JavaScript laisse passer ces erreurs silencieusement. Avec TypeScript, un `Product` doit avoir `prix: number` — le bug aurait été refusé à la compilation. Marie type tout son code panier.
 </Scenario>
 
-<Scenario parcours="B" episode="4">
+<Scenario parcours="B" episode="6.4" title="Deux élèves, une place">
 Hugo a un cas vicieux : **deux clients réservent simultanément la dernière place** d'un cours. Son code accepte les deux. Catastrophe. Il sait qu'un type `Slot` strict avec `capacity` et `booked` aurait clarifié l'intention, mais surtout qu'il faut maintenant typer son contrat API pour éviter les divergences front/back. Bienvenue dans TypeScript.
 </Scenario>
 
-<Scenario parcours="C" episode="5">
+<Scenario parcours="C" episode="6.4" title="Strict dès le premier jour">
 Sami est ingénieur — il **veut un système de types strict dès le début** (pas après 6 mois de bugs). Il met `strict: true` dans tsconfig, type ses produits, son panier, ses commandes. Bonus : son IDE auto-complète tout, et le refactor « renommer `price_eur` en `priceEur` » se fait en 1 clic safe.
 </Scenario>
 
-<Scenario parcours="D" episode="5">
+<Scenario parcours="D" episode="6.4" title="Trois sortes de demandes">
 Léa veut typer son domaine CoupDeMain : `Demande` peut être de type `objet`, `service` ou `info`, chacune avec ses champs propres. Elle découvre les **discriminated unions** : `type Demande = { kind: 'objet'; ... } | { kind: 'service'; ... } | { kind: 'info'; ... }`. Le compilateur force à gérer chaque cas — fini les `if (kind === 'foo' && undefined)`.
 </Scenario>
 
-<Scenario parcours="E" episode="5">
+<Scenario parcours="E" episode="6.4" title="Des rôles sans fautes de frappe">
 Yanis sait que dans une vraie boîte, `noImplicitAny` et `strict: true` sont des prérequis. Il type son domaine : `Task`, `Project`, `User`, `Role`. Pour les rôles, il fait un type strict `'admin' | 'editor' | 'viewer'` plutôt que des strings libres. Le compilateur l'aide à oublier zéro permission.
 </Scenario>
 
@@ -132,6 +134,34 @@ const double = (x: number) => x * 2;  // retour inféré
 ```
 
 **Bonne pratique** : annoter **les paramètres** de fonction et **les types d'API publique** ; laisser TypeScript inférer le reste.
+
+<Scenario parcours="A" episode="6.4" moment="checkpoint" title="Le compilateur refuse le pain sans prix">
+Marie renomme `panier.js` en `panier.ts` et décrit ce qu'est un produit :
+
+```ts
+type Produit = {
+  id: string;
+  nom: string;
+  prixCentimes: number;
+};
+
+type LignePanier = {
+  produit: Produit;
+  quantite: number;
+};
+
+function totalPanier(lignes: LignePanier[]): number {
+  return lignes.reduce((t, l) => t + l.produit.prixCentimes * l.quantite, 0);
+}
+
+const painAuxNoix = { id: 'noix', nom: 'Pain aux noix' };
+totalPanier([{ produit: painAuxNoix, quantite: 1 }]);
+// Erreur : la propriété 'prixCentimes' est absente du type
+// '{ id: string; nom: string; }' mais obligatoire dans le type 'Produit'.
+```
+
+Le bug de production n'aurait jamais quitté son éditeur. Mais il reste une faille : le catalogue arrive d'un fichier JSON, et TypeScript ne vérifie rien à l'exécution. Pour ça, il faudra Zod, un peu plus bas.
+</Scenario>
 
 ## interface vs type
 
@@ -463,6 +493,43 @@ const user = UserSchema.parse(data);      // throw si invalide
 
 C'est le combo gagnant 2026 : Zod + TypeScript = un seul schéma pour valider et typer.
 
+<Challenge id="6-4-zod" title="Un catalogue qu'on ne croit pas sur parole" time="20 min">
+Le catalogue de Lina est chargé avec `fetch('/catalogue.json')`. Avec Zod :
+
+1. Décris un produit : `id` et `nom` non vides, `prixCentimes` entier strictement positif.
+2. Valide le tableau reçu ; en cas d'erreur, affiche « Catalogue indisponible » au lieu de planter.
+3. Déduis le type `Produit` du schéma, sans le réécrire à la main.
+
+<Fragment slot="hint">
+`z.object({...})` décrit un objet, `z.array(schema)` un tableau. `safeParse` renvoie `{ success, data }` ou `{ success, error }` sans lever d'exception. `z.infer<typeof Schema>` produit le type TypeScript.
+</Fragment>
+
+<Fragment slot="solution">
+```ts
+import { z } from 'zod';
+
+const ProduitSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().min(1),
+  prixCentimes: z.number().int().positive(),
+});
+type Produit = z.infer<typeof ProduitSchema>;
+
+async function chargerCatalogue(): Promise<Produit[] | null> {
+  const reponse = await fetch('/catalogue.json');
+  const resultat = z.array(ProduitSchema).safeParse(await reponse.json());
+  if (!resultat.success) {
+    console.error(resultat.error.issues);
+    return null; // l'appelant affiche « Catalogue indisponible »
+  }
+  return resultat.data;
+}
+```
+
+Le schéma devient la source unique de vérité : le type et la validation ne peuvent plus diverger.
+</Fragment>
+</Challenge>
+
 ## Erreurs courantes et solutions
 
 ### "Object is possibly 'undefined'"
@@ -506,6 +573,86 @@ function info(pet: Pet) {
   }
 }
 ```
+
+<Scenario parcours="A" episode="6.4" moment="outro" title="Plus jamais NaN €">
+Le pain aux noix retrouve son prix, et le site affiche « Catalogue indisponible » plutôt qu'un total absurde si le fichier est abîmé. Marie a maintenant un panier qui marche, persiste et se défend.
+
+Elle a aussi 400 lignes de JavaScript où chaque clic met à jour cinq endroits du DOM à la main. Ajouter une page « Mes commandes » lui fait peur. C'est le problème que résolvent les frameworks : axe 7.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="6.4"
+  path="/panier"
+  done={[
+    'Panier écrit en TypeScript strict',
+    'Catalogue validé par Zod au chargement',
+    'Type Produit déduit du schéma',
+  ]}
+  todo={[
+    'Mises à jour du DOM écrites à la main',
+    'Commandes réelles côté serveur',
+  ]}
+  commit="refactor: panier en TypeScript"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="6.4"
+  path="/planning"
+  done={[
+    'Types Slot et Booking partagés entre le front et l’API',
+    'Capacité restante calculée et typée',
+  ]}
+  todo={[
+    'Verrou serveur contre la double réservation (axe 8)',
+  ]}
+  commit="refactor: typage du planning"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="6.4"
+  path="/catalogue"
+  done={[
+    'strict: true sur tout le projet',
+    'Produits, panier et commandes typés',
+    'Renommages sûrs depuis l’IDE',
+  ]}
+  todo={[
+    'Validation des réponses de l’API à l’exécution',
+  ]}
+  commit="chore: TypeScript strict"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="6.4"
+  path="/demandes"
+  done={[
+    'Union discriminée objet, service et info',
+    'Chaque type de demande traité, vérifié par le compilateur',
+  ]}
+  todo={[
+    'Échanges en temps réel entre voisins (axe 16)',
+  ]}
+  commit="refactor: domaine typé"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="6.4"
+  path="/board"
+  done={[
+    'strict et noImplicitAny activés',
+    'Rôles admin, editor et viewer en union stricte',
+    'Task, Project et User typés',
+  ]}
+  todo={[
+    'Réécriture des vues en React (axe 7)',
+  ]}
+  commit="chore: typage strict du domaine"
+/>
 
 ## Auto-évaluation
 

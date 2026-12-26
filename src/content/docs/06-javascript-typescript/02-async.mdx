@@ -4,6 +4,8 @@ description: Event loop, Promises, async/await, AbortController — manier l'asy
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -19,23 +21,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="3">
+<Scenario parcours="A" episode="6.2" title="Trois secondes de silence">
 Le formulaire de contact de Lina envoie un email. Quand un client clique « envoyer », **rien ne se passe pendant 3 secondes**, puis ça part. Pendant ces 3 secondes, l'utilisateur clique 5 fois et envoie 5 emails. Marie découvre qu'il faut **gérer le temps d'attente** : afficher un spinner, désactiver le bouton, gérer l'erreur réseau. Bienvenue dans le monde des <Term>Promise</Term> et de <Term>async</Term>/await.
 </Scenario>
 
-<Scenario parcours="B" episode="3">
+<Scenario parcours="B" episode="6.2" title="L'écran figé de la réservation">
 Hugo branche son formulaire de réservation de cours sur une vraie API. Premier essai : l'API met 800 ms à répondre, l'utilisateur voit l'écran figé. Pire : si Inès change un cours pendant ce temps, le formulaire envoie une réservation pour un cours qui n'existe plus. Hugo apprend `fetch` + `await`, l'**AbortController** pour annuler une requête, et Promise.all pour paralléliser.
 </Scenario>
 
-<Scenario parcours="C" episode="3">
+<Scenario parcours="C" episode="6.2" title="Cinq réponses dans le désordre">
 Sami implémente la **recherche tapante** dans le catalogue : à chaque lettre tapée, on appelle l'API. Premier test : il tape « tomate », il reçoit 5 réponses simultanées dans le désordre, l'UI saute. Il découvre qu'il faut **annuler la requête précédente** avant chaque nouvelle (AbortController) et **debounce** à 300 ms.
 </Scenario>
 
-<Scenario parcours="D" episode="3">
+<Scenario parcours="D" episode="6.2" title="Une photo, deux promesses">
 Léa code la création d'une demande sur CoupDeMain : photo + titre + description. L'upload de la photo prend du temps, et son upload doit montrer une **barre de progression**. En parallèle, elle appelle un service de géocodage pour suggérer le quartier. Deux Promises en parallèle, une qui peut échouer sans casser l'autre — elle découvre `Promise.allSettled`.
 </Scenario>
 
-<Scenario parcours="E" episode="3">
+<Scenario parcours="E" episode="6.2" title="Deux onglets, une seule vérité">
 Yanis ajoute la sync entre onglets de Tasky : si tu ouvres deux onglets, créer une tâche dans l'un doit la faire apparaître dans l'autre **sans recharger**. Il découvre `BroadcastChannel`, mais aussi qu'il doit **enregistrer en backend** d'abord (await), puis broadcaster localement. La séquence importe.
 </Scenario>
 
@@ -330,6 +332,38 @@ if (result.ok) {
 
 Ressemble à `Result<T, E>` en Rust. Pratique quand l'erreur est "normale" plutôt qu'exceptionnelle.
 
+<Scenario parcours="A" episode="6.2" moment="checkpoint" title="Un seul message, et une réponse">
+Marie réécrit l'envoi du formulaire de contact. Trois règles : on ne peut pas envoyer deux fois, on voit que ça travaille, et on sait si ça a échoué.
+
+```js
+const form = document.querySelector('#contact');
+const bouton = form.querySelector('button[type="submit"]');
+const statut = document.querySelector('#contact-statut'); // <p role="status">
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  bouton.disabled = true;
+  statut.textContent = 'Envoi en cours…';
+
+  try {
+    const reponse = await fetch('/api/contact', {
+      method: 'POST',
+      body: new FormData(form),
+    });
+    if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+    statut.textContent = 'Message envoyé. Lina vous répond sous 24 h.';
+    form.reset();
+  } catch {
+    statut.textContent = "L'envoi a échoué. Réessayez, ou appelez le 01 43 00 00 00.";
+  } finally {
+    bouton.disabled = false;
+  }
+});
+```
+
+Deux détails lui ont coûté une soirée. `fetch` ne rejette **pas** sa promesse sur une erreur 500 : sans le test `reponse.ok`, le message « envoyé » s'affichait même quand le serveur plantait. Et `role="status"` fait lire le message aux lecteurs d'écran, ce que Madame Dupond appréciera (épisode 5.3).
+</Scenario>
+
 ## AbortController — annuler
 
 Quand l'utilisateur quitte une page, ferme un modal, ou tape une nouvelle recherche, **annule la requête en cours**.
@@ -384,6 +418,38 @@ setTimeout(() => c.abort(), 5000);
 fetch('/api', { signal: c.signal });
 ```
 
+<Challenge id="6-2-timeout" title="Abandonner après 8 secondes" time="15 min">
+Le Wi-Fi de la boulangerie est capricieux : une requête peut rester pendante une minute. Modifie l'envoi du formulaire pour :
+
+1. abandonner la requête au bout de 8 secondes ;
+2. afficher un message différent selon le cas : délai dépassé, ou erreur du serveur.
+
+<Fragment slot="hint">
+Pas besoin de créer ton propre `AbortController` : `AbortSignal.timeout(ms)` fournit un signal qui s'abandonne tout seul. Dans le `catch`, regarde la propriété `name` de l'erreur.
+</Fragment>
+
+<Fragment slot="solution">
+```js
+try {
+  const reponse = await fetch('/api/contact', {
+    method: 'POST',
+    body: new FormData(form),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+  statut.textContent = 'Message envoyé.';
+} catch (erreur) {
+  statut.textContent =
+    erreur.name === 'TimeoutError'
+      ? 'Le réseau est lent. Réessayez dans un instant.'
+      : "L'envoi a échoué. Appelez-nous au 01 43 00 00 00.";
+}
+```
+
+À l'expiration, `fetch` rejette avec une `DOMException` nommée `TimeoutError`. Un abandon manuel via `controller.abort()` produirait une `AbortError` : distinguer les deux permet de ne pas afficher d'erreur quand c'est l'utilisateur qui a annulé.
+</Fragment>
+</Challenge>
+
 ## Generators et async iterators (avancé, optionnel)
 
 ```js
@@ -403,6 +469,84 @@ for await (const item of lirePagination('/api/items')) {
 ```
 
 Permet d'**itérer paresseusement** sur des données paginées, des streams, etc.
+
+<Scenario parcours="A" episode="6.2" moment="outro" title="Fini les cinq e-mails">
+Lina reçoit un seul message par demande, et les clients voient « Envoi en cours… » au lieu d'un écran muet. Marie a compris quelque chose de plus large : en JavaScript, tout ce qui touche au réseau prend du temps, et l'interface doit le dire.
+
+Le lendemain, une cliente appelle : elle avait rempli son panier, cliqué sur les conditions de vente, puis « retour »… et tout avait disparu.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="6.2"
+  path="/contact"
+  done={[
+    'Formulaire envoyé une seule fois, bouton désactivé pendant l’envoi',
+    'Message de succès ou d’échec annoncé aux lecteurs d’écran',
+    'Erreurs serveur détectées avec response.ok',
+  ]}
+  todo={[
+    'Panier perdu au rechargement',
+  ]}
+  commit="feat: formulaire de contact asynchrone"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="6.2"
+  path="/reserver"
+  done={[
+    'Réservation envoyée à l’API avec un indicateur de chargement',
+    'Requête annulée si l’élève change de cours',
+    'Planning et profs chargés en parallèle',
+  ]}
+  todo={[
+    'Dates affichées au format américain',
+  ]}
+  commit="feat: réservation asynchrone"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="6.2"
+  path="/catalogue"
+  done={[
+    'Recherche lancée 300 ms après la dernière frappe',
+    'Requête précédente annulée par AbortController',
+  ]}
+  todo={[
+    '8 Mo d’images chargées au démarrage',
+  ]}
+  commit="perf: recherche annulable"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="6.2"
+  path="/demandes/nouvelle"
+  done={[
+    'Upload de la photo avec barre de progression',
+    'Suggestion de quartier en parallèle, qui peut échouer sans bloquer',
+  ]}
+  todo={[
+    'Application inutilisable hors ligne',
+  ]}
+  commit="feat: création de demande"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="6.2"
+  path="/board"
+  done={[
+    'Tâche enregistrée en backend avant d’être diffusée',
+    'Synchronisation entre onglets par BroadcastChannel',
+  ]}
+  todo={[
+    'Déplacement des tâches à la souris',
+  ]}
+  commit="feat: synchronisation multi-onglets"
+/>
 
 ## Auto-évaluation
 
