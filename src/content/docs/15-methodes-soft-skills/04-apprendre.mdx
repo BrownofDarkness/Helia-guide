@@ -4,11 +4,23 @@ description: Méthode Feynman, espacement, lecture de doc / code source, veille 
 sidebar:
   order: 4
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="C" episode="15.4" title="Apprendre vite, à 35 ans">
+Sami a passé douze ans dans les réseaux télécoms. En six mois, il doit absorber React, Next.js, Postgres et Stripe. Il commence par enchaîner les tutoriels vidéo, quatre heures par soir. Trois semaines plus tard, il a tout vu et ne sait rien refaire seul. Il change de méthode : moins regarder, plus se tester.
+</Scenario>
+
+<Scenario parcours="D" episode="15.4" title="Apprendre en public">
+Léa prend des notes pour tout ce qu'elle apprend, dans des fichiers que personne ne lit. Une enseignante lui suggère de les publier. Elle hésite : « tout le monde sait déjà ça ». En réalité, l'étudiante qui découvre `useSyncExternalStore` la semaine prochaine ne le sait pas, et les recruteurs des stages qu'elle vise non plus ne savent pas qu'elle le sait.
+</Scenario>
 
 > **Objectif** : ne plus paniquer à chaque nouveau framework. Construire une méthode personnelle pour apprendre vite, retenir longtemps, et faire le tri dans le bruit ambiant — IA incluse.
 
@@ -104,6 +116,22 @@ Le *spacing effect* (Ebbinghaus) : revoir à intervalles croissants (J+1, J+3, J
 Anki applique ça automatiquement.
 
 ---
+
+<Scenario parcours="C" episode="15.4" moment="checkpoint" title="Des fiches qui reviennent">
+Sami remplace les vidéos par des fiches de révision, qu'il écrit lui-même après chaque séance, sous forme de question. Il relie chaque nouveau concept à ce qu'il connaît déjà :
+
+```md
+Q : Pourquoi Next.js revalide-t-il une page au lieu de la recalculer
+    à chaque visite ?
+R : C'est un cache avec durée de vie, comme le cache DNS : on sert
+    la réponse gardée tant qu'elle est fraîche, et on la renouvelle
+    en arrière-plan. revalidatePath = vider l'entrée à la main.
+```
+
+Il les révise dans Anki, qui espace les répétitions selon ses réponses : le lendemain, puis trois jours après, une semaine, trois semaines. Il tente de répondre de tête **avant** de retourner la fiche ; c'est cet effort de rappel qui fixe le souvenir, pas la relecture.
+
+Il garde une heure de tutoriel par semaine au maximum, et passe le reste à construire GreenBox : chaque fiche vient d'un problème réel. Au bout de deux mois, il a 340 fiches, dix minutes de révision par jour, et il code sans rouvrir la documentation pour les bases.
+</Scenario>
 
 ## Lecture de doc officielle — la compétence sous-cotée
 
@@ -204,6 +232,30 @@ Ouvre un compte **Feedbin** / **Inoreader** / **Miniflux**. Abonne-toi aux blogs
 Avantage : un blog que tu suis depuis 5 ans donnera plus de valeur que 5 ans de Twitter.
 
 ---
+
+<Scenario parcours="D" episode="15.4" moment="checkpoint" title="Un TIL par semaine">
+Léa publie un billet court chaque dimanche, sur ce qu'elle a appris de plus utile dans la semaine : un « TIL », pour *today I learned*. Toujours la même structure, pour tenir le rythme sans y passer sa soirée :
+
+```md
+# React boucle à l'infini avec useSyncExternalStore
+
+**Le problème.** Mon feed branché sur Yjs faisait planter l'onglet
+au premier rendu.
+
+**Ce qui n'a pas marché.** Ajouter un useMemo autour du hook.
+
+**La cause.** Ma fonction de lecture renvoyait demandes.toArray() :
+un nouveau tableau à chaque appel. React croit que l'état change
+sans arrêt, et redessine sans fin.
+
+**La solution.** Garder un instantané, et ne le remplacer que dans
+l'écouteur de changement. (Code : 12 lignes, dans le billet.)
+
+**Source.** La section « Caveats » de la doc de useSyncExternalStore.
+```
+
+Un billet fait trois cents mots et prend une demi-heure. Six mois plus tard, elle en a vingt-quatre. Deux sont cités sur un forum, et un recruteur lui en parle en entretien de stage. Écrire l'oblige aussi à vérifier qu'elle a vraiment compris : la méthode Feynman, avec des lecteurs.
+</Scenario>
 
 ## Usage raisonné de l'IA
 

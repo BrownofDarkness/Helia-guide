@@ -4,11 +4,23 @@ description: Linear, Jira, GitHub Projects, Notion, Confluence — choisir, conf
 sidebar:
   order: 2
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="C" episode="15.2" title="Les outils avant les recrues">
+Le backlog de GreenBox existe, mais dans la tête de Sami et dans l'application Notes de son téléphone. Dans deux mois, il embauche son premier développeur. Le premier lundi, cette personne devra trouver quoi faire, pourquoi, et ce qui a déjà été décidé, sans interrompre Sami toutes les dix minutes. Il veut que les outils soient prêts avant la recrue.
+</Scenario>
+
+<Scenario parcours="E" episode="15.2" title="Les tickets de Tasky">
+Au travail, Yanis vit dans Linear. Pour Tasky, il hésite à reprendre le même outil. Mais les coachs du club, qui signalent les bugs, n'auront jamais de compte Linear, et ses bénévoles ont déjà tous un compte GitHub. Il choisit l'outil selon l'équipe, pas selon ses habitudes.
+</Scenario>
 
 > **Objectif** : choisir un outil de gestion de tickets adapté au contexte, écrire des tickets que les devs peuvent commencer **sans rien demander**, et tenir la base de connaissances vivante.
 
@@ -185,6 +197,35 @@ Lien vers tickets liés, doc, prior art.
 
 ---
 
+<Scenario parcours="C" episode="15.2" moment="checkpoint" title="Un ticket qu’un inconnu peut prendre">
+Sami réécrit ses notes en tickets. Il se fixe un test : la recrue doit pouvoir commencer sans lui poser une seule question.
+
+```md
+# Proposer le retrait en point relais au moment de la commande
+
+## Contexte
+42 % des clientes du 20ᵉ arrondissement ne sont pas chez elles aux heures de livraison.
+Trois épiceries partenaires acceptent de servir de point relais (liste dans Notion).
+
+## Critères d'acceptation
+- Étant donné une adresse à moins de 2 km d'un point relais,
+  quand la cliente arrive à l'étape « Livraison »,
+  alors elle voit le ou les points relais proches, avec leurs horaires.
+- Le retrait en point relais est gratuit.
+- Le bilan carbone affiché utilise le mode « relais ».
+
+## Hors périmètre
+- La notification « votre colis est arrivé » (ticket séparé).
+- Les points relais hors du 20ᵉ arrondissement.
+
+## Liens
+- Maquette Figma : écran « Livraison v3 »
+- ADR 007 : pourquoi pas une API de transporteur
+```
+
+La section « hors périmètre » est celle qu'il oubliait toujours. C'est pourtant elle qui évite à la recrue de passer deux jours sur une notification que personne n'a demandée.
+</Scenario>
+
 ## Définir DoR / DoD pour ton équipe
 
 Voir 15.1, mais à instancier dans l'outil :
@@ -236,6 +277,42 @@ Anti-patterns labels :
 > Une fois par trimestre, **purge** les labels inutilisés. Sinon ils s'empilent.
 
 ---
+
+<Scenario parcours="E" episode="15.2" moment="checkpoint" title="Un formulaire de bug pour les coachs">
+Les coachs signalaient les bugs par message vocal. Yanis leur donne un formulaire GitHub, qui pose les bonnes questions à leur place :
+
+```yaml
+# .github/ISSUE_TEMPLATE/bug.yml
+name: Signaler un problème
+description: Quelque chose ne marche pas dans Tasky
+labels: [bug, à-trier]
+body:
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que s'est-il passé ?
+      placeholder: J'ai cliqué sur… et il s'est passé…
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: À quoi vous attendiez-vous ?
+  - type: dropdown
+    id: appareil
+    attributes:
+      label: Sur quel appareil ?
+      options: [Téléphone, Ordinateur, Tablette]
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture d'écran (facultatif)
+```
+
+Chaque nouveau ticket arrive avec le label `à-trier`. Un champ du tableau GitHub Projects (« Statut ») et une vue filtrée sur ce label lui suffisent pour faire le tri le dimanche soir. Les coachs n'ont pas à apprendre ce qu'est une issue : ils remplissent un formulaire.
+</Scenario>
 
 ## Doc — Notion, Confluence, ou MDX en repo ?
 

@@ -4,11 +4,31 @@ description: RFC, ADR, post-mortem, code review, pair / mob programming, feedbac
 sidebar:
   order: 3
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="15.3" title="Expliquer à Lina">
+Lundi matin, Lina appelle : un concurrent livre à domicile, elle veut la même chose « pour la semaine prochaine ». Marie sait que c'est impossible. Elle sait aussi que si elle répond juste « non », sa sœur l'entendra comme « je ne veux pas ». Elle doit dire « pas cette semaine » sans se fâcher, et proposer autre chose.
+</Scenario>
+
+<Scenario parcours="B" episode="15.3" title="Négocier le périmètre">
+À un mois du lancement, Inès ajoute trois demandes : une application mobile, un programme de parrainage et une boutique de tapis. Hugo a passé dix ans à vendre ; il sait qu'un client n'achète pas une liste de fonctionnalités, mais un résultat. Ses réflexes de commercial servent enfin dans son nouveau métier.
+</Scenario>
+
+<Scenario parcours="D" episode="15.3" title="Écrire pour les voisins">
+Samedi soir, le chat de CoupDeMain tombe pendant deux heures. Léa publie dans l'application : « Incident sur le serveur WebSocket, erreur 502, investigation en cours ». Personne ne comprend. Une voisine de 74 ans pense que son téléphone est cassé. Léa doit apprendre à écrire pour des gens qui ne savent pas ce qu'est un serveur, et n'ont pas à le savoir.
+</Scenario>
+
+<Scenario parcours="E" episode="15.3" title="La revue de code bienveillante">
+Karim, coach de handball et bénévole, ouvre sa première pull request sur Tasky : l'export des présences en tableur. Le code fonctionne, mais Yanis compte vingt-trois choses qu'il aurait faites autrement. S'il les écrit toutes, Karim n'ouvrira jamais de deuxième pull request.
+</Scenario>
 
 > **Objectif** : devenir le coéquipier que les autres veulent dans leur équipe. Communiquer en async par défaut, écrire pour être lu, donner du feedback qui aide, dire non quand c'est nécessaire — sans abîmer la relation.
 
@@ -175,6 +195,25 @@ Couvert en détail dans [14.6 Fiabilité](/14-devops/06-fiabilite/). Trois pilie
 
 ---
 
+<Scenario parcours="D" episode="15.3" moment="checkpoint" title="Le message de panne">
+Léa réécrit son annonce avec quatre questions que se pose une voisine : que se passe-t-il, qu'est-ce qui marche encore, que dois-je faire, quand saurai-je la suite ?
+
+```md
+Les messages ne fonctionnent plus depuis 20 h 10.
+
+Vous pouvez toujours voir les demandes et en publier.
+Vos messages déjà envoyés ne sont pas perdus.
+
+Rien à faire de votre côté : votre téléphone n'y est pour rien.
+Si c'est urgent, le numéro de la conciergerie est en bas de la page.
+
+Prochaine nouvelle ici avant 22 h.
+— Léa
+```
+
+Le lendemain, elle publie trois phrases de plus : ce qui s'est passé (« le serveur des messages a manqué de mémoire »), ce qui a été fait (« il redémarre seul s'il recommence ») et des excuses. Le post-mortem détaillé, avec les graphiques, reste dans le dépôt, pour les contributeurs. Deux textes pour deux publics, sur le même incident.
+</Scenario>
+
 ## Code review — l'art de relire
 
 ### Pourquoi c'est critique
@@ -258,6 +297,27 @@ Plus la PR est **expliquée**, plus la review est rapide et bonne.
 
 ---
 
+<Scenario parcours="E" episode="15.3" moment="checkpoint" title="Trois commentaires au lieu de vingt-trois">
+Yanis trie ses vingt-trois remarques. Seules deux empêchent vraiment la fusion. Il les signale clairement, en garde une comme suggestion, et laisse tomber le reste. Il préfixe chaque commentaire pour que Karim sache tout de suite ce qui est obligatoire :
+
+```md
+**bravo :** l'export fonctionne du premier coup sur mon téléphone,
+et le nom du fichier avec la date du jour est une super idée.
+
+**bloquant :** la route renvoie les présences de toutes les équipes.
+Il faut filtrer sur l'équipe du coach connecté, sinon un coach voit
+les autres. Tu peux reprendre le `exiger('assigner')` de `taches.ts`.
+
+**bloquant :** un nom avec une virgule casse la colonne dans le tableur.
+Entourer chaque valeur de guillemets suffit ; je t'ai mis un test qui échoue.
+
+**suggestion (non bloquant) :** la fonction `exporter` fait 80 lignes.
+Si tu as envie, on peut la découper ensemble en appel jeudi.
+```
+
+Les dix-neuf remarques restantes étaient des préférences de style. Il ajoute Prettier au projet le lendemain : la machine fera ces remarques-là, à sa place et pour tout le monde. Karim corrige les deux points bloquants dans la soirée, et ouvre sa deuxième pull request la semaine suivante.
+</Scenario>
+
 ## Pair programming
 
 Deux dev sur un clavier. Pas une heure perdue — un investissement.
@@ -291,6 +351,18 @@ Deux dev sur un clavier. Pas une heure perdue — un investissement.
 Coût élevé (3 personnes × 2h = 6h/personne). À doser.
 
 ---
+
+<Scenario parcours="B" episode="15.3" moment="checkpoint" title="Maintenant, plus tard, ou non">
+Hugo ne répond pas « non » à Inès. Il lui montre ce que chaque demande coûte et rapporte, et lui laisse la décision :
+
+| Demande | Coût estimé | Ce que ça rapporte | Proposition |
+|---|---|---|---|
+| Parrainage | 3 jours | Des élèves en plus, dès le lancement | **Maintenant** : une version simple, un code par élève |
+| Application mobile | 6 à 8 semaines | Le site installé sur l'écran d'accueil fait déjà l'essentiel | **Plus tard** : on en reparle après trois mois de chiffres |
+| Boutique de tapis | 2 semaines, plus les stocks et les retours | Une vingtaine de ventes par an | **Non** : un lien vers le fournisseur, avec un code promo |
+
+Il garde la date de lancement fixe, et c'est le périmètre qui bouge : une nouvelle demande dans « Maintenant » en fait sortir une autre. Inès choisit elle-même de repousser la vidéo d'accueil pour garder le parrainage. Elle ne l'a pas vécu comme un refus : elle a arbitré.
+</Scenario>
 
 ## Feedback — donner et recevoir
 
@@ -327,6 +399,27 @@ Distinct du feedback de manager. Plus fréquent, plus opérationnel :
 Direct, court, sans filtre. Ça rend l'équipe forte.
 
 ---
+
+<Scenario parcours="A" episode="15.3" moment="checkpoint" title="Pas cette semaine, mais voici quand">
+Marie prend une heure avant de répondre. Elle reformule d'abord ce que veut vraiment Lina, puis elle explique, estime et propose :
+
+```md
+Si je comprends bien, tu as peur de perdre les clientes qui ne peuvent pas
+passer à la boutique. C'est une vraie raison.
+
+La livraison, ce n'est pas qu'un bouton : il faut des zones, des créneaux,
+des frais, et quelqu'un pour livrer. Je l'estime à trois semaines de mon
+temps, et il faudrait que tu trouves un livreur.
+
+Ce que je peux faire cette semaine : ouvrir le retrait le dimanche matin,
+et prévenir par e-mail les clientes qui ont commandé ce mois-ci.
+
+Si dans un mois tu veux toujours la livraison, on la met en tête de la liste
+et je te donne une date. On en parle vendredi ?
+```
+
+Elle ne dit jamais « impossible ». Elle donne un coût, une alternative qui répond à la même peur, et un rendez-vous pour en reparler. Lina choisit le retrait du dimanche. Un mois plus tard, elle ne parle plus de livraison.
+</Scenario>
 
 ## Réunions — quand justifiées, comment productives
 
