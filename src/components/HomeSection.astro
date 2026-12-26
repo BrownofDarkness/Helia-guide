@@ -4,13 +4,14 @@
  *   stats     — le guide en chiffres
  *   method    — comment se déroule un chapitre
  *   audience  — trois façons de lire le guide
- *   resources — glossaire, pièges, exercices, préambule
+ *   resources — glossaire, pièges, conventions, à propos
+ *   closing   — appel final : commencer ou reprendre, choisir un personnage
  */
 import Icon from './Icon.astro';
 import { STATS as COUNTS } from '../data/stats';
 
 interface Props {
-  variant: 'stats' | 'method' | 'audience' | 'resources';
+  variant: 'stats' | 'method' | 'audience' | 'resources' | 'closing';
 }
 const { variant } = Astro.props;
 
@@ -25,7 +26,7 @@ const STATS = [
 const STEPS = [
   { icon: 'book-open', title: 'Un épisode ouvre le chapitre', text: 'Ton personnage rencontre un problème concret dans son projet. Tu sais pourquoi tu apprends, avant d’apprendre.' },
   { icon: 'layers', title: 'Le cours, sans raccourci', text: 'Les notions expliquées avec des exemples de 2026 : schémas, code commenté, pièges à éviter.' },
-  { icon: 'swords', title: 'Tu mets les mains dedans', text: 'Des défis courts à faire dans ton éditeur, avec un indice et une solution si tu bloques.' },
+  { icon: 'code-xml', title: 'Tu mets les mains dedans', text: 'Des défis courts à faire dans ton éditeur, avec un indice et une solution si tu bloques.' },
   { icon: 'git-commit-horizontal', title: 'Le projet avance', text: 'Un quiz pour vérifier, puis l’état du projet : ce qui marche, ce qui reste, et le commit du jour.' },
 ];
 
@@ -38,8 +39,8 @@ const AUDIENCES = [
 const RESOURCES = [
   { icon: 'library-big', title: 'Glossaire', text: `${COUNTS.termes} termes expliqués en une phrase, accessibles d’un survol depuis n’importe quelle page.`, href: '/glossaire/' },
   { icon: 'triangle-exclamation-point', title: 'Pièges réels', text: `${COUNTS.pieges} vrais bugs rencontrés en construisant ce guide, pour t’épargner des heures de débogage.`, href: '/pieges/' },
-  { icon: 'users-round', title: 'Les cinq parcours', text: 'Compare Marie, Hugo, Sami, Léa et Yanis : leur projet, leur stack, les axes couverts.', href: '/fil-rouge/' },
   { icon: 'signpost', title: 'Comment lire ce guide', text: 'Niveaux, épisodes, défis, glossaire : les conventions du guide en deux minutes.', href: '/00-preambule/conventions/' },
+  { icon: 'info', title: 'À propos', text: 'Pourquoi ce guide existe, comment il est tenu à jour, et l’origine du nom.', href: '/a-propos/' },
 ];
 ---
 
@@ -115,8 +116,25 @@ const RESOURCES = [
         </a>
       ))}
     </div>
-    <p class="hs-closing">
-      <Icon name="git-branch" size={16} />
+  </section>
+)}
+
+{variant === 'closing' && (
+  <section class="hs hs-final not-content" aria-labelledby="hs-final-title">
+    <h2 id="hs-final-title">Le premier épisode t’attend</h2>
+    <p>
+      Une heure suffit pour lire le préambule et choisir ton personnage. Ensuite, chaque chapitre fait avancer son projet,
+      et le tien.
+    </p>
+    <div class="hs-final-actions">
+      <a class="h-btn h-btn-primary" href="/00-preambule/" data-resume-cta data-href="/00-preambule/" data-label="Commencer le guide">
+        <span data-resume-label>Commencer le guide</span>
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="h-btn h-btn-ghost" href="#picker-title">Choisir un personnage</a>
+    </div>
+    <p class="hs-final-note">
+      <Icon name="git-branch" size={15} />
       <span><strong>Construis en public.</strong> Pousse ton code sur GitHub dès l’axe 4 : ton portfolio se construit pendant l’apprentissage, pas après.</span>
     </p>
   </section>
@@ -131,7 +149,7 @@ const RESOURCES = [
   .hs-stats { margin: 0 0 1rem; }
   .hs-stats dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0;
     border-block: 1px solid var(--h-border);
   }
@@ -141,9 +159,13 @@ const RESOURCES = [
   .hs-stat-value { font-size: 2rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--h-ink); font-variant-numeric: tabular-nums; }
   .hs-stat-label { font-weight: 600; color: var(--h-ink-2); }
   .hs-stats dd { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--h-ink-3); }
+  /* Mobile : deux colonnes, le dernier chiffre prend toute la largeur */
   @media (max-width: 40rem) {
+    .hs-stats dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hs-stats dl > div { padding: 1rem 0.75rem 1rem 0; border-bottom: 1px solid var(--h-border); }
     .hs-stats dl > div + div { border-inline-start: 0; padding-inline-start: 0; }
-    .hs-stats dl > div { border-bottom: 1px solid var(--h-border); }
+    .hs-stats dl > div:nth-child(even) { padding-inline-start: 1rem; border-inline-start: 1px solid var(--h-border); }
+    .hs-stats dl > div:last-child { grid-column: 1 / -1; border-bottom: 0; }
   }
 
   /* Méthode */
@@ -239,17 +261,29 @@ const RESOURCES = [
   .hs-res :global(.hs-res-arrow) { color: var(--h-ink-3); transition: color var(--h-dur-fast) ease, transform var(--h-dur-fast) ease; }
   .hs-res:hover :global(.hs-res-arrow) { color: var(--h-accent); transform: translateX(3px); }
 
-  .hs-closing {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    margin: 2.5rem 0 0;
-    padding: 1.1rem 1.3rem;
+  /* Clôture */
+  .hs-final {
+    margin-bottom: 2rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    border: 1px solid var(--h-border);
     border-radius: var(--h-radius-lg);
-    background: var(--h-surface-2);
-    font-size: 0.92rem;
-    color: var(--h-ink-2);
+    background: linear-gradient(180deg, var(--h-accent-soft), var(--h-surface) 70%);
+    text-align: center;
   }
-  .hs-closing :global(.icon) { color: var(--h-accent); margin-top: 0.2rem; }
-  .hs-closing strong { color: var(--h-ink); }
+  .hs-final h2 { margin-top: 0; }
+  .hs-final > p:first-of-type { margin: 0 auto; max-width: 34rem; color: var(--h-ink-2); }
+  .hs-final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.75rem; }
+  .hs-final-actions .h-btn { min-height: 46px; padding: 0.6rem 1.2rem; }
+  .hs-final-note {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.75rem auto 0;
+    max-width: 36rem;
+    font-size: 0.85rem;
+    color: var(--h-ink-3);
+    text-align: start;
+  }
+  .hs-final-note :global(.icon) { flex-shrink: 0; margin-top: 0.15rem; color: var(--h-accent); }
+  .hs-final-note strong { color: var(--h-ink-2); }
 </style>
