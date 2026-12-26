@@ -90,6 +90,24 @@ app.get('/orders/:id', async (req, res) => {
 });
 ```
 
+<Scenario parcours="D" episode="12.1" moment="checkpoint" title="Personne n’est propriétaire d’une URL">
+Le voisin qui changeait l'identifiant dans l'URL ne voit plus rien depuis l'épisode 8.0 : la requête filtre sur l'expéditeur et le destinataire. Léa vérifie maintenant **toutes** les routes qui prennent un identifiant, avec un test par route :
+
+```ts
+test.each([
+  ['GET',    '/messages/:id'],
+  ['DELETE', '/demandes/:id'],
+  ['PATCH',  '/demandes/:id'],
+])('%s %s refuse la ressource d’un autre voisin', async (methode, chemin) => {
+  const ressource = await creerPour(fatou, chemin);
+  const reponse = await requete(methode, chemin.replace(':id', ressource.id), { en: karim });
+  expect(reponse.status).toBe(404);
+});
+```
+
+Elle répond `404` plutôt que `403` : un `403` confirmerait au curieux que le message existe. Et les identifiants en UUID ne la protègent pas : ils sont difficiles à deviner, mais ils fuient dans les liens partagés et les captures d'écran. La seule protection est la vérification côté serveur.
+</Scenario>
+
 ## A02 — Cryptographic Failures
 
 **Problème** : données sensibles non chiffrées ou mal chiffrées.
@@ -160,6 +178,27 @@ exec(`convert ${req.body.filename} output.png`);
 - **Rate-limit** systématique sur les endpoints sensibles.
 - Penser **abuse cases**, pas juste use cases.
 
+<Scenario parcours="B" episode="12.1" moment="checkpoint" title="L’annulation tardive, vérifiée côté serveur">
+La règle d'Inès : une annulation est gratuite jusqu'à 24 h avant le cours, ensuite la séance est décomptée du carnet. Hugo cachait le bouton « Annuler » passé ce délai. Mais un bouton caché n'est pas une règle : n'importe qui peut envoyer la requête à la main. C'est une faille de **conception** (A04).
+
+```ts
+app.delete('/reservations/:creneauId', async (c) => {
+  const eleveId = c.get('user').id;
+  const creneau = await trouverCreneau(c.req.param('creneauId'));
+  if (!creneau) return c.notFound();
+
+  const tardive = creneau.debut.getTime() - Date.now() < 24 * 60 * 60 * 1000;
+
+  await annulerReservation(creneau.id, eleveId, {
+    rembourserSeance: !tardive, // la règle vit ici, pas dans l'interface
+  });
+  return c.json({ annulee: true, seanceRemboursee: !tardive });
+});
+```
+
+L'interface affiche toujours l'avertissement, pour être claire avec l'élève. Mais c'est le serveur qui décide. Hugo relit chaque règle métier d'Inès (cours d'essai unique, carnet expiré) avec la même question : « est-ce vérifié côté serveur ? »
+</Scenario>
+
 ## A05 — Security Misconfiguration
 
 **Problème** : config par défaut non sécurisée, headers manquants, debug mode en prod.
@@ -222,6 +261,32 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 - Lock-file commit : versions exactes en prod.
 - **Supprimer** les deps non utilisées (chaque dep est une surface d'attaque).
 
+<Scenario parcours="C" episode="12.1" moment="checkpoint" title="Les dépendances surveillées">
+GreenBox dépend de plus de 600 paquets npm, en comptant les dépendances indirectes. Sami confie leur surveillance à deux outils.
+
+Dependabot ouvre une pull request groupée chaque semaine :
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      mineures:
+        update-types: [minor, patch]
+```
+
+Et la CI échoue si une vulnérabilité grave touche une dépendance de production :
+
+```bash
+npm audit --omit=dev --audit-level=high
+```
+
+Pour les données de paiement, il a choisi le plus sûr : ne jamais les voir. Stripe Checkout héberge le formulaire de carte, et le numéro ne transite pas par les serveurs de GreenBox. Son questionnaire de conformité PCI DSS se réduit ainsi au plus court, le SAQ A.
+</Scenario>
+
 ## A07 — Identification and Authentication Failures
 
 **Problème** : auth mal implémentée.
@@ -282,6 +347,29 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 - **Pas** de données sensibles dans les logs (caviarder mot de passe, token, CB).
 - Alerting sur patterns : 100 logins KO depuis une IP → bloquer.
 
+<Scenario parcours="E" episode="12.1" moment="checkpoint" title="Des refus qui laissent une trace">
+Pour A09, Yanis se demande : « si quelqu'un essaie toutes les routes avec un compte de bénévole, est-ce que je le saurai ? » Pas encore. Il journalise chaque refus d'autorisation dans le middleware de l'épisode 8.0 :
+
+```ts
+if (!peut(user.role, action)) {
+  logger.warn(
+    {
+      evenement: 'autorisation_refusee',
+      userId: user.id,
+      role: user.role,
+      action,
+      route: c.req.routePath,
+      ip: c.req.header('cf-connecting-ip'),
+    },
+    'action refusée'
+  );
+  return c.json({ erreur: 'Action non autorisée' }, 403);
+}
+```
+
+Jamais de mot de passe, de jeton ni de contenu de tâche dans ces logs : seulement qui, quoi et où. Dans Better Stack, il crée une alerte : plus de 20 refus pour le même utilisateur en 5 minutes. Un bénévole qui se trompe de bouton déclenche un refus, pas vingt.
+</Scenario>
+
 ## A10 — Server-Side Request Forgery (SSRF)
 
 **Problème** : ton serveur fait des requêtes à des URLs **fournies par l'utilisateur**, qui peuvent être internes.
@@ -302,6 +390,31 @@ app.get('/pdf', async (req, res) => {
 - **Bloquer les IP privées** (10.x, 192.168.x, 172.16-31.x, 127.x, 169.254.x).
 - Lib dédiée : `ssrf-req-filter` (Node), équivalents par langage.
 - Ne pas suivre les redirects automatiquement vers des IPs internes.
+
+<Scenario parcours="D" episode="12.1" moment="checkpoint" title="Les aperçus de liens, sans SSRF">
+Quand une voisine colle un lien dans une demande, CoupDeMain affiche un aperçu : le serveur va chercher la page. Un voisin malveillant pourrait coller `http://169.254.169.254/` pour faire lire au serveur ses propres secrets d'hébergement. Léa refuse les adresses internes **après** résolution DNS :
+
+```ts
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
+
+const interdites = new BlockList();
+for (const [reseau, prefixe] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['127.0.0.0', 8], ['169.254.0.0', 16], ['0.0.0.0', 8]]) {
+  interdites.addSubnet(reseau, prefixe, 'ipv4');
+}
+interdites.addSubnet('fc00::', 7, 'ipv6');
+interdites.addAddress('::1', 'ipv6');
+
+export async function urlAutorisee(brute: string) {
+  const url = new URL(brute);
+  if (url.protocol !== 'https:') return false;
+  const { address, family } = await lookup(url.hostname);
+  return isIP(address) !== 0 && !interdites.check(address, family === 6 ? 'ipv6' : 'ipv4');
+}
+```
+
+Elle refuse aussi les redirections (`redirect: 'manual'`), qui pourraient renvoyer vers une adresse interne après la vérification, et limite la requête à 3 secondes et 1 Mo. Le service d'aperçu tourne dans un conteneur séparé, sans accès à la base.
+</Scenario>
 
 ## Mémo synthétique
 

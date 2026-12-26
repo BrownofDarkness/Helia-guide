@@ -317,6 +317,57 @@ const commande = await db.transaction(async (tx) => {
 Si la seconde insertion échoue, Drizzle annule la transaction et Postgres efface la première. Lina ne verra jamais de commande vide.
 </Scenario>
 
+<Scenario parcours="B" episode="9.1" moment="checkpoint" title="La base refuse la surréservation">
+La requête atomique de l'épisode 8.1 protège la dernière place. Hugo ajoute un second filet, dans le schéma lui-même : même un script d'administration mal écrit ne pourra pas casser ces règles.
+
+```sql
+CREATE TABLE creneaux (
+  id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  cours_id  uuid NOT NULL REFERENCES cours (id),
+  debut     timestamptz NOT NULL,
+  capacite  integer NOT NULL CHECK (capacite > 0),
+  reservees integer NOT NULL DEFAULT 0,
+  CHECK (reservees BETWEEN 0 AND capacite)
+);
+
+CREATE TABLE reservations (
+  creneau_id uuid NOT NULL REFERENCES creneaux (id) ON DELETE CASCADE,
+  eleve_id   uuid NOT NULL REFERENCES eleves (id),
+  creee_le   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (creneau_id, eleve_id) -- une élève, une place par créneau
+);
+```
+
+La clé primaire composée joue le rôle de la contrainte `UNIQUE` : une seconde réservation de la même élève sur le même créneau échoue avec une erreur `23505`, que l'API traduit en « Vous êtes déjà inscrite ». Le `CHECK` fait échouer toute mise à jour qui dépasserait la capacité.
+</Scenario>
+
+<Scenario parcours="D" episode="9.1" moment="checkpoint" title="Une politique RLS sur les messages">
+Léa active la sécurité au niveau des lignes : Postgres filtre lui-même les messages, quelle que soit la requête envoyée par le code.
+
+```sql
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY lire_ses_messages ON messages
+  FOR SELECT
+  USING (current_setting('app.user_id')::uuid IN (expediteur_id, destinataire_id));
+
+CREATE POLICY envoyer_en_son_nom ON messages
+  FOR INSERT
+  WITH CHECK (expediteur_id = current_setting('app.user_id')::uuid);
+```
+
+L'API déclare l'utilisateur au début de chaque transaction :
+
+```sql
+BEGIN;
+SET LOCAL app.user_id = '7f3c…'; -- l'identifiant tiré de la session
+SELECT * FROM messages;         -- ne renvoie que ses messages
+COMMIT;
+```
+
+Deux pièges qu'elle a rencontrés. Le propriétaire de la table contourne les politiques : l'application se connecte donc avec un rôle distinct, sans droit de propriété. Et `SET LOCAL` ne vaut que pour la transaction en cours, ce qui évite qu'une connexion réutilisée par le pool garde l'identité du voisin précédent.
+</Scenario>
+
 ## Indexes — la clé de la performance
 
 Sans index, une requête `WHERE email = '...'` fait un **scan séquentiel** de toute la table. Avec un index B-tree, c'est `O(log n)`.
@@ -495,6 +546,49 @@ Execution Time: 0.073 ms
 | **Merge Join** | Quand les deux côtés sont déjà triés |
 
 Site indispensable : [explain.dalibo.com](https://explain.dalibo.com/) — colle le plan, il te le visualise et te dit où ça coince.
+
+<Scenario parcours="C" episode="9.1" moment="checkpoint" title="Des index pour les deux requêtes chaudes">
+Sami indexe les deux requêtes qui reviennent le plus : la recherche dans le catalogue, et la liste des commandes à préparer.
+
+```sql
+-- Recherche plein texte en français (« lentille » trouve « lentilles »)
+CREATE INDEX produits_recherche_idx ON produits
+  USING gin (to_tsvector('french', nom || ' ' || description));
+
+SELECT nom FROM produits
+WHERE to_tsvector('french', nom || ' ' || description)
+      @@ websearch_to_tsquery('french', 'lentilles vertes');
+
+-- Index partiel : seules les commandes en attente, une petite fraction de la table
+CREATE INDEX commandes_en_attente_idx ON commandes (creee_le)
+  WHERE statut = 'pending';
+```
+
+Pour que Postgres utilise l'index GIN, la requête doit répéter **exactement** la même expression que l'index. Sami vérifie chaque cas avec `EXPLAIN ANALYZE` : il cherche `Bitmap Index Scan` ou `Index Scan`, et non `Seq Scan`. L'index partiel reste minuscule, même avec des dizaines de milliers de commandes livrées.
+</Scenario>
+
+<Scenario parcours="E" episode="9.1" moment="checkpoint" title="Le tableau de bord en une lecture">
+Le tableau de bord du président agrège toutes les tâches de la semaine. Calculé à chaque visite, il ralentissait tout le board. Yanis le précalcule dans une vue matérialisée :
+
+```sql
+CREATE MATERIALIZED VIEW stats_semaine AS
+SELECT
+  projet_id,
+  date_trunc('week', termine_le) AS semaine,
+  count(*)                       AS terminees,
+  count(DISTINCT assigne_id)     AS benevoles_actifs
+FROM taches
+WHERE termine_le IS NOT NULL
+GROUP BY projet_id, date_trunc('week', termine_le);
+
+CREATE UNIQUE INDEX ON stats_semaine (projet_id, semaine);
+
+-- Chaque nuit, sans bloquer les lectures
+REFRESH MATERIALIZED VIEW CONCURRENTLY stats_semaine;
+```
+
+`CONCURRENTLY` laisse le tableau de bord lisible pendant le recalcul, mais exige un index unique sur la vue : sans lui, la commande échoue. Les chiffres ont jusqu'à un jour de retard, ce que Yanis écrit en toutes lettres sous le graphique.
+</Scenario>
 
 ## Migrations — versionner le schéma
 

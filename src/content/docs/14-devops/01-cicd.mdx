@@ -24,16 +24,16 @@ Marie pousse sur main → en 4 minutes, son site Lina est mis à jour sur Vercel
 Hugo configure une CI 4 jobs : lint, typecheck, tests, deploy. La PR de la nouvelle feature « offerings de cours d'essai » casse 2 tests — la CI bloque le merge. Sans la CI, ces 2 tests cassés seraient passés en prod.
 </Scenario>
 
-<Scenario parcours="C" episode="14.1" title="Zéro secret longue durée">
-Sami pose GitHub Actions avec **<Term>OIDC</Term>** vers Cloudflare (zéro secret long-lived). Pipeline : lint, test, build, scan Trivy, deploy. Si Lighthouse perf < 90, la PR échoue. Cible commerciale tenue automatiquement.
+<Scenario parcours="C" episode="14.1" title="Un jeton qui ne sait que déployer">
+Sami pose GitHub Actions. Il aurait voulu de l'<Term>OIDC</Term>, mais Cloudflare n'accepte pas encore ces jetons : il déploie avec un jeton d'API limité au seul Worker de GreenBox. Pipeline : lint, test, build, scan Trivy, deploy. Si Lighthouse perf < 90, la PR échoue. Cible commerciale tenue automatiquement.
 </Scenario>
 
 <Scenario parcours="D" episode="14.1" title="Une URL par pull request">
-Léa a un environnement de **preview par PR** : chaque PR ouvre une URL `pr-42.coupdemain.fr` que les bêta-testeurs voisins peuvent tester. À la fermeture de la PR, l'env est détruit.
+Léa a un environnement de **preview par PR** : chaque PR ouvre une URL `coupdemain-pr-42.fly.dev` que les bêta-testeurs voisins peuvent tester. À la fermeture de la PR, l'env est détruit.
 </Scenario>
 
 <Scenario parcours="E" episode="14.1" title="Une CI de scale-up">
-Yanis suit l'exo `14.1 Déploiement complet` du guide à la lettre : OIDC vers Fly.io, Trivy, SBOM, Sentry release, preview app par PR. Sa CI est aussi sérieuse que celle de sa boîte.
+Yanis suit l'exo `14.1 Déploiement complet` du guide : jeton de déploiement Fly.io limité à l'app, Trivy, SBOM, Sentry release, preview app par PR. Sa CI est aussi sérieuse que celle de sa boîte.
 </Scenario>
 
 > **Objectif** : qu'un push sur `main` déclenche tout — typecheck, lint, tests, build, scan sécu, déploiement — sans intervention humaine. Et qu'une PR génère un environnement de preview pour relire visuellement.
@@ -252,6 +252,44 @@ jobs:
 Dans les réglages du dépôt, elle protège `main` : le job `verifier` doit réussir avant tout merge. Le déploiement, lui, est confié à l'intégration Git de Vercel, qui publie chaque commit de `main` et une preview pour chaque pull request.
 </Scenario>
 
+<Scenario parcours="B" episode="14.1" moment="checkpoint" title="Quatre jobs et une règle de branche">
+Hugo découpe sa CI en jobs indépendants, qui tournent en parallèle. Le déploiement attend que tous réussissent :
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+  typecheck:
+    # mêmes étapes, puis : npm run typecheck
+  tests:
+    # mêmes étapes, puis : npm test
+  deploy:
+    needs: [lint, typecheck, tests]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx vercel deploy --prod --token "$VERCEL_TOKEN"
+        env: { VERCEL_TOKEN: '${{ secrets.VERCEL_TOKEN }}' }
+```
+
+La CI ne bloque rien toute seule : c'est la **règle de protection** de la branche `main`, dans les réglages du dépôt, qui exige que `lint`, `typecheck` et `tests` réussissent avant un merge. Sans elle, le bouton « Merge » reste cliquable même en rouge.
+</Scenario>
+
 ## Cache — le plus gros levier
 
 Sans cache, chaque run réinstalle tout = 1-3 min perdues. Avec cache :
@@ -314,7 +352,7 @@ Avantages :
 - **Credentials éphémères** (impossible à exfiltrer durablement).
 - **Restriction par branche** côté IAM (rôle utilisable seulement depuis `main`).
 
-Disponible sur **AWS, GCP, Azure, HashiCorp Vault, Cloudflare**. À privilégier en 2026.
+Disponible sur **AWS, GCP, Azure et HashiCorp Vault**. À privilégier quand l'hébergeur le permet. Certains (Cloudflare, Fly.io) n'acceptent pas encore les jetons OIDC de GitHub : on y déploie avec un jeton à portée minimale, rangé dans un environnement protégé.
 
 <Aside type="caution" title="Secrets — règles d'or">
 - **Jamais** de secrets dans le code.
@@ -325,6 +363,37 @@ Disponible sur **AWS, GCP, Azure, HashiCorp Vault, Cloudflare**. À privilégier
 </Aside>
 
 ---
+
+<Scenario parcours="C" episode="14.1" moment="checkpoint" title="Un jeton à portée minimale">
+Faute d'OIDC chez Cloudflare, Sami réduit au maximum ce que son jeton permet. Il le crée dans le tableau de bord avec une seule permission (« Workers Scripts : Modifier », sur le seul compte GreenBox) et le range dans un environnement GitHub protégé :
+
+```yaml
+  deploy:
+    needs: [tests, scan]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production # secret accessible seulement à ce job, après validation
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+```
+
+L'environnement `production` n'expose le secret qu'aux jobs qui le déclarent, et seulement depuis `main` si Sami restreint les branches autorisées. Un jeton volé ne permettrait que de déployer un Worker, pas de toucher au DNS ni à la facturation. Il note un rappel pour le renouveler tous les 90 jours.
+</Scenario>
 
 ## Environnements éphémères par PR
 
@@ -355,6 +424,42 @@ Plus complexe : un job CI déploie un namespace dédié `pr-42`, post-déploieme
 À la fermeture de la PR, un workflow `closed` détruit le namespace.
 
 ---
+
+<Scenario parcours="D" episode="14.1" moment="checkpoint" title="Créée à l’ouverture, détruite à la fermeture">
+Le même workflow crée l'application de preview à chaque ouverture ou mise à jour d'une pull request, et la détruit à sa fermeture :
+
+```yaml
+# .github/workflows/preview.yml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency: preview-${{ github.event.number }}
+
+env:
+  APP: coupdemain-pr-${{ github.event.number }}
+  FLY_API_TOKEN: ${{ secrets.FLY_PREVIEW_TOKEN }}
+
+jobs:
+  deployer:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl apps create "$APP" --org coupdemain-preview || true
+      - run: flyctl deploy --app "$APP" --remote-only
+
+  detruire:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl apps destroy "$APP" --yes
+```
+
+Le jeton ne vaut que pour une organisation Fly dédiée aux previews : il ne peut pas toucher à la production. Chaque preview utilise une base remplie de faux voisins, jamais les vraies données. `concurrency` évite que deux pushs rapprochés déploient la même app en même temps. Et les pull requests venues d'un fork ne reçoivent pas les secrets : pas de preview pour elles, ce qui est voulu.
+</Scenario>
 
 ## Reusable workflows et composite actions
 
@@ -403,6 +508,40 @@ on:
 Pour aller plus loin, **Turborepo Remote Cache** partage les artefacts entre devs et CI : si un build a déjà tourné quelque part, on télécharge le résultat plutôt que de le rejouer.
 
 ---
+
+<Scenario parcours="E" episode="14.1" moment="checkpoint" title="SBOM et release Sentry">
+Après le déploiement, Yanis produit deux traces : la liste exacte de ce qui tourne en production, et une release Sentry qui relie chaque erreur au commit qui l'a introduite.
+
+```yaml
+  deploy:
+    needs: [tests, scan]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # Sentry lit l'historique pour lier les commits
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env: { FLY_API_TOKEN: '${{ secrets.FLY_DEPLOY_TOKEN }}' }
+
+      - uses: anchore/sbom-action@v0
+        with:
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - uses: getsentry/action-release@v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: tasky
+          SENTRY_PROJECT: tasky-api
+        with:
+          environment: production
+          release: ${{ github.sha }}
+```
+
+Le jeton Fly a été créé avec `fly tokens create deploy --app tasky-api --expiry 720h` : il ne vaut que pour cette application, et expire au bout de 30 jours. Quand une faille est annoncée dans une bibliothèque, le SBOM répond en une recherche à la question « est-ce qu'on l'utilise en production ? ».
+</Scenario>
 
 ## Sécurité du pipeline
 
@@ -474,13 +613,13 @@ La semaine suivante, la CI refuse une pull request : un test du panier échoue. 
   step="14.1"
   path="/"
   done={[
-    'Déploiement Cloudflare par OIDC, sans secret longue durée',
+    'Déploiement Cloudflare avec un jeton à portée minimale',
     'Scan Trivy et seuil Lighthouse',
   ]}
   todo={[
     'Hébergement edge',
   ]}
-  commit="ci: déploiement OIDC"
+  commit="ci: déploiement Cloudflare"
 />
 
 <ProjectSnapshot
@@ -502,7 +641,7 @@ La semaine suivante, la CI refuse une pull request : un test du panier échoue. 
   step="14.1"
   path="/"
   done={[
-    'OIDC vers Fly.io, Trivy et SBOM',
+    'Jeton Fly.io limité à l’app, Trivy et SBOM',
     'Release Sentry et preview par pull request',
   ]}
   todo={[
@@ -534,7 +673,7 @@ La semaine suivante, la CI refuse une pull request : un test du panier échoue. 
     'Hardcoder le rôle dans le code applicatif'
   ]}
   answerIndex={1}
-  explanation="OIDC élimine le secret long-lived. Un compromis du repo ou d'un fork ne donne plus accès à des credentials persistants. AWS, GCP, Azure et Cloudflare supportent tous OIDC GitHub Actions en 2026 — c'est le défaut recommandé."
+  explanation="OIDC élimine le secret long-lived. Un compromis du repo ou d'un fork ne donne plus accès à des credentials persistants. AWS, GCP et Azure acceptent tous les jetons OIDC de GitHub Actions en 2026 — c'est le défaut recommandé."
 />
 
 <Quiz

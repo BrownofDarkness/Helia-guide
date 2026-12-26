@@ -257,6 +257,24 @@ Les **opportunités** Lighthouse les plus actionnables :
 
 ---
 
+<Scenario parcours="B" episode="13.1" moment="checkpoint" title="80 Ko remplacés par un champ natif">
+Hugo ouvre la vue « Treemap » du rapport Lighthouse : le sélecteur de date pèse 80 Ko, plus que tout le reste du planning. Avant de le charger à la demande, il se demande s'il en a vraiment besoin. Pour choisir le jour de début d'un carnet, le champ natif suffit :
+
+```html
+<label for="debut">Premier cours</label>
+<input
+  id="debut"
+  name="debut"
+  type="date"
+  min="2026-05-04"
+  max="2026-07-31"
+  required
+/>
+```
+
+Le navigateur fournit le calendrier, en français, adapté au téléphone, accessible au clavier et au lecteur d'écran, pour zéro octet de JavaScript. Le score remonte à 94. Il garde une seule leçon : la ressource la plus rapide est celle qu'on ne charge pas du tout.
+</Scenario>
+
 ## Profiler avec Chrome DevTools Performance
 
 Workflow standard pour traquer un problème :
@@ -277,6 +295,88 @@ Sinon tu vois 8 ms partout et ton site est inutilisable sur un Android d'entrée
 </Aside>
 
 ---
+
+<Scenario parcours="C" episode="13.1" moment="checkpoint" title="Les vraies mesures des vraies clientes">
+Lighthouse mesure un téléphone simulé. Pour savoir ce que vivent les clientes de GreenBox, Sami collecte les Core Web Vitals dans leur navigateur :
+
+```js
+import { onCLS, onINP, onLCP } from 'web-vitals/attribution';
+
+function envoyer(metrique) {
+  const donnees = JSON.stringify({
+    nom: metrique.name,
+    valeur: metrique.value,
+    note: metrique.rating, // good, needs-improvement, poor
+    page: location.pathname,
+    cible: metrique.attribution?.target ?? metrique.attribution?.interactionTarget,
+  });
+  navigator.sendBeacon('/api/vitals', donnees);
+}
+
+onLCP(envoyer);
+onINP(envoyer);
+onCLS(envoyer);
+```
+
+`sendBeacon` envoie les données même quand la cliente ferme l'onglet, ce qui est justement le moment où l'INP et le CLS sont définitifs. La version `attribution` dit **quel élément** a posé problème. Sur son tableau de bord, il suit le 75e percentile par page, la valeur qu'utilise Google : la moyenne cacherait les téléphones les plus lents.
+</Scenario>
+
+<Scenario parcours="D" episode="13.1" moment="checkpoint" title="Un feed de 2 000 demandes, 20 dans le DOM">
+Avec 6× de ralentissement CPU, le profil de performance montre des milliers de nœuds dans le DOM du feed. Léa n'affiche plus que les demandes visibles, avec TanStack Virtual :
+
+```jsx
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { useRef } from 'react';
+
+export function Feed({ demandes }) {
+  const conteneur = useRef(null);
+  const virtualiseur = useVirtualizer({
+    count: demandes.length,
+    getScrollElement: () => conteneur.current,
+    estimateSize: () => 120, // hauteur estimée d'une carte, en px
+    overscan: 5,
+  });
+
+  return (
+    <div ref={conteneur} style={{ height: '100dvh', overflowY: 'auto' }}>
+      <ul style={{ height: virtualiseur.getTotalSize(), position: 'relative' }}>
+        {virtualiseur.getVirtualItems().map((ligne) => (
+          <li
+            key={demandes[ligne.index].id}
+            data-index={ligne.index}
+            ref={virtualiseur.measureElement}
+            style={{ position: 'absolute', top: 0, width: '100%', transform: `translateY(${ligne.start}px)` }}
+          >
+            <CarteDemande demande={demandes[ligne.index]} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+`measureElement` mesure la vraie hauteur de chaque carte, puisque toutes n'ont pas la même longueur de texte. Revers à connaître : la recherche dans la page du navigateur (Ctrl+F) ne trouve plus que les demandes affichées. Léa ajoute donc un champ de recherche dans le feed.
+</Scenario>
+
+<Scenario parcours="E" episode="13.1" moment="checkpoint" title="Rendre la main pendant le dépôt">
+Le profil de performance montre une tâche longue de 280 ms quand on dépose une carte : Yanis recalcule toutes les statistiques du board avant que l'écran se mette à jour. L'INP de cette interaction est mauvais. Il découpe le travail :
+
+```js
+const cederLaMain = () =>
+  globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0));
+
+async function surDepot(id, colonne) {
+  deplacerTache(id, colonne); // l'utilisateur voit la carte bouger tout de suite
+  await cederLaMain();        // le navigateur peint avant la suite
+  recalculerStatistiques();
+  await cederLaMain();
+  enregistrerSurServeur(id, colonne);
+}
+```
+
+Le navigateur peut afficher le résultat du dépôt entre deux morceaux. L'INP de cette interaction passe sous 100 ms. Lighthouse ne mesure pas l'INP, qui demande une vraie interaction : Yanis le suit dans les données de terrain, et dans l'onglet Performance des DevTools, qui l'affiche en direct.
+</Scenario>
 
 ## Mettre la perf en CI
 
