@@ -31,7 +31,7 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
             <p>{phase.summary}</p>
           </div>
         </div>
-        <ul class="rm-grid" style={`--cols: ${phase.axes.length}`}>
+        <ul class="rm-grid">
           {phase.axes.map((axe) => (
             <li>
               <a class="rm-axe" href={`/${axe.slug}/`} data-axe={String(axe.num)} data-total={String(axe.total)}>
@@ -79,7 +79,7 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.6rem;
   }
   .rm-grid > li { margin: 0; }
