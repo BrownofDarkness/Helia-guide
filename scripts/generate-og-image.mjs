@@ -60,7 +60,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" widt
     <text x="510" y="290" font-size="34" font-weight="400" fill="#a3a3a3">Guide francophone du développeur web</text>
 
     <!-- Stats — séparateurs middle dot -->
-    <text x="510" y="362" font-size="24" font-weight="500" fill="#737373" letter-spacing="0.5">17 axes  ·  5 parcours  ·  280 termes  ·  32 pièges</text>
+    <text x="510" y="362" font-size="24" font-weight="500" fill="#737373" letter-spacing="0.5">17 axes  ·  5 parcours  ·  100+ termes  ·  30+ pièges</text>
 
     <!-- 5 dots des personas + noms juste en dessous -->
     <g>

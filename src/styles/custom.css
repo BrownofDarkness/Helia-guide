@@ -231,6 +231,16 @@ header.header {
   border-bottom: 1px solid var(--h-border);
 }
 
+/* Accueil : pas de barre latérale, donc pas de menu mobile. On garde
+   le dépôt et le choix du thème visibles dans l'en-tête. */
+@media (max-width: 50rem) {
+  :root[data-has-hero] header .right-group { display: flex !important; gap: 0.5rem; }
+  :root[data-has-hero] header .social-icons::after { display: none; }
+}
+
+/* Titres des sections hors contenu Markdown (accueil, composants) */
+.not-content :is(h2, h3) { color: var(--h-ink); }
+
 .site-title {
   font-weight: 700;
   letter-spacing: -0.02em;

@@ -3,12 +3,16 @@
  * HomeHero — remplace le Hero Starlight (utilisé uniquement par les pages
  * qui déclarent `hero` dans leur frontmatter, c'est-à-dire l'accueil).
  *
- * Lit title / tagline / actions depuis le frontmatter, et ajoute un aperçu
- * concret de l'expérience : un épisode du fil rouge et l'état du projet.
+ * - Lit title / tagline / actions depuis le frontmatter. Les deux premières
+ *   actions sont des boutons, les suivantes des liens texte.
+ * - L'aperçu de droite suit le personnage choisi (attribut data-parcours de <html>).
+ * - Pour un lecteur qui revient, le bouton principal devient « Reprendre ma lecture »
+ *   et un bandeau rappelle la dernière page lue et la progression.
  */
 import Icon from './Icon.astro';
 import PersonaAvatar from './PersonaAvatar.astro';
 import { PERSONA_LIST } from '../data/personas';
+import { STATS } from '../data/stats';
 
 const { data } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
@@ -18,6 +22,10 @@ const ICONS: Record<string, string> = {
   'open-book': 'book-open',
   information: 'info',
 };
+
+const buttons = actions.slice(0, 2);
+const links = actions.slice(2);
+const primary = buttons[0];
 ---
 
 <section class="home-hero not-content">
@@ -27,16 +35,38 @@ const ICONS: Record<string, string> = {
     {tagline && <p class="hh-tagline" set:html={tagline} />}
 
     <div class="hh-actions">
-      {actions.map((a: any, i: number) => (
-        <a
-          href={a.link}
-          class:list={['h-btn', i === 0 ? 'h-btn-primary hh-cta' : 'h-btn-ghost', a.variant === 'minimal' && 'hh-minimal']}
-          {...a.attrs}
-        >
-          {a.text}
-          {a.icon && i === 0 && <Icon name={ICONS[a.icon] ?? 'arrow-right'} size={16} />}
-        </a>
-      ))}
+      {buttons.map((a: any, i: number) =>
+        i === 0 ? (
+          <a href={a.link} class="h-btn h-btn-primary hh-cta" data-href={a.link} data-label={a.text} {...a.attrs}>
+            <span class="hh-cta-label">{a.text}</span>
+            <Icon name={ICONS[a.icon] ?? 'arrow-right'} size={16} />
+          </a>
+        ) : (
+          <a href={a.link} class="h-btn h-btn-ghost" {...a.attrs}>{a.text}</a>
+        )
+      )}
+    </div>
+
+    {links.length > 0 && (
+      <p class="hh-links">
+        {links.map((a: any) => (
+          <a href={a.link} {...a.attrs}>{a.text} <Icon name="arrow-right" size={14} /></a>
+        ))}
+      </p>
+    )}
+
+    <div class="hh-resume" hidden data-total={String(STATS.pages)} data-axes={String(STATS.axes)}>
+      <p class="hh-resume-last">
+        <Icon name="bookmark" size={15} />
+        <span>Dernière page : <a class="hh-resume-link" href={primary?.link ?? '/'}></a></span>
+      </p>
+      <div class="hh-resume-bar" role="progressbar" aria-label="Progression dans le guide" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="hh-resume-fill"></span>
+      </div>
+      <p class="hh-resume-meta">
+        <span class="hh-resume-stats"></span>
+        <button type="button" class="hh-resume-reset">Réinitialiser</button>
+      </p>
     </div>
 
     <div class="hh-cast">
@@ -49,40 +79,106 @@ const ICONS: Record<string, string> = {
     </div>
   </div>
 
-  <div class="hh-visual" aria-hidden="true">
-    <div class="hh-card hh-episode">
-      <div class="hh-ep-head">
-        <PersonaAvatar parcours="A" size={40} decorative />
-        <div>
-          <span class="hh-ep-meta"><Icon name="wheat" size={12} /> La Boulangerie de Lina · Épisode 5.1</span>
-          <span class="hh-ep-title">Lina ne trouve pas son propre numéro</span>
+  <div class="hh-visuals" aria-hidden="true">
+    {PERSONA_LIST.map((p) => (
+      <div class="hh-visual" data-p={p.id} style={`--persona: var(--h-persona-${p.id})`}>
+        <div class="hh-card hh-episode">
+          <div class="hh-ep-head">
+            <PersonaAvatar parcours={p.id} size={40} decorative />
+            <div>
+              <span class="hh-ep-meta"><Icon name={p.icon} size={12} /> {p.project} · Épisode {p.teaser.episode}</span>
+              <span class="hh-ep-title">{p.teaser.title}</span>
+            </div>
+          </div>
+          <p class="hh-ep-text" set:html={p.teaser.text} />
+        </div>
+
+        <div class="hh-card hh-snap">
+          <div class="hh-snap-bar">
+            <span class="hh-snap-dots"><i></i><i></i><i></i></span>
+            <span class="hh-snap-url">{p.domain}</span>
+          </div>
+          <ul>
+            {p.teaser.done.map((item) => <li class="ok"><Icon name="circle-check" size={15} /> <span set:html={item} /></li>)}
+            {p.teaser.todo.map((item) => <li><Icon name="circle-dashed" size={15} /> <span set:html={item} /></li>)}
+          </ul>
+          <div class="hh-snap-commit"><Icon name="git-commit-horizontal" size={14} /> {p.teaser.commit}</div>
         </div>
       </div>
-      <p class="hh-ep-text">
-        Sa page d'accueil n'est qu'une pile de <code>&lt;div&gt;</code>. Marie va la restructurer avec les bonnes balises — et
-        gagner l'accessibilité et le SEO au passage.
-      </p>
-    </div>
-
-    <div class="hh-card hh-snap">
-      <div class="hh-snap-bar">
-        <span class="hh-snap-dots"><i></i><i></i><i></i></span>
-        <span class="hh-snap-url">boulangerie-lina.fr</span>
-      </div>
-      <ul>
-        <li class="ok"><Icon name="circle-check" size={15} /> Page d'accueil sémantique</li>
-        <li class="ok"><Icon name="circle-check" size={15} /> Horaires et téléphone lisibles</li>
-        <li><Icon name="circle-dashed" size={15} /> Mise en page des cartes produits</li>
-      </ul>
-      <div class="hh-snap-commit"><Icon name="git-commit-horizontal" size={14} /> feat: accueil sémantique</div>
-    </div>
-
-    <div class="hh-card hh-quiz">
-      <Icon name="circle-question-mark" size={15} />
-      <span>Quelle balise pour un bouton qui ouvre une modale&nbsp;?</span>
-    </div>
+    ))}
   </div>
 </section>
+
+<script>
+  const LAST = 'guideLastPage';
+  const PROGRESS = 'guideProgress';
+
+  function read<T>(key: string, fallback: T): T {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function render() {
+    const hero = document.querySelector<HTMLElement>('.home-hero');
+    if (!hero) return;
+    const cta = hero.querySelector<HTMLAnchorElement>('.hh-cta');
+    const label = hero.querySelector<HTMLElement>('.hh-cta-label');
+    const panel = hero.querySelector<HTMLElement>('.hh-resume');
+    if (!cta || !label || !panel) return;
+
+    const last = read<{ path?: string; title?: string } | null>(LAST, null);
+    const visited = read<string[]>(PROGRESS, []).filter((p) => /^\/\d{2}-/.test(p));
+
+    if (!last?.path) {
+      cta.href = cta.dataset.href ?? '/';
+      label.textContent = cta.dataset.label ?? '';
+      panel.hidden = true;
+      return;
+    }
+
+    const total = Number(panel.dataset.total) || 1;
+    const axesTotal = Number(panel.dataset.axes) || 17;
+    const axes = new Set(visited.map((p) => p.slice(1, 3)));
+    const percent = Math.min(100, Math.round((visited.length / total) * 100));
+
+    cta.href = last.path;
+    label.textContent = 'Reprendre ma lecture';
+
+    const link = panel.querySelector<HTMLAnchorElement>('.hh-resume-link')!;
+    link.href = last.path;
+    link.textContent = last.title || last.path;
+    panel.querySelector<HTMLElement>('.hh-resume-stats')!.textContent =
+      `${visited.length} pages lues sur ${total} · ${axes.size} axe${axes.size > 1 ? 's' : ''} commencé${axes.size > 1 ? 's' : ''} sur ${axesTotal}`;
+    panel.querySelector<HTMLElement>('.hh-resume-fill')!.style.width = `${percent}%`;
+    panel.querySelector('[role="progressbar"]')!.setAttribute('aria-valuenow', String(percent));
+    panel.hidden = false;
+  }
+
+  function bind() {
+    const reset = document.querySelector<HTMLButtonElement>('.hh-resume-reset');
+    if (reset && !reset.dataset.bound) {
+      reset.dataset.bound = '1';
+      reset.addEventListener('click', () => {
+        if (!confirm('Réinitialiser ta progression ? Cette action est irréversible.')) return;
+        try {
+          localStorage.removeItem(PROGRESS);
+          localStorage.removeItem(LAST);
+        } catch {}
+        document.dispatchEvent(new CustomEvent('guide-progress-update'));
+        document.querySelector<HTMLElement>('.hh-cta')?.focus();
+      });
+    }
+    render();
+  }
+
+  bind();
+  document.addEventListener('astro:page-load', bind);
+  document.addEventListener('guide-progress-update', render);
+</script>
 
 <style>
   .home-hero {
@@ -130,8 +226,48 @@ const ICONS: Record<string, string> = {
 
   .hh-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
   .hh-actions .h-btn { min-height: 46px; padding: 0.6rem 1.2rem; font-size: 0.95rem; }
-  .hh-minimal { border-color: transparent; color: var(--h-ink-3); }
-  .hh-minimal:hover { color: var(--h-ink); border-color: transparent; }
+
+  .hh-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 1rem 0 0; font-size: 0.9rem; }
+  .hh-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 24px;
+    color: var(--h-ink-2);
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-color: var(--h-border-strong);
+    text-underline-offset: 0.25em;
+  }
+  .hh-links a:hover { color: var(--h-ink); text-decoration-color: currentColor; }
+
+  /* Reprise de lecture (lecteur qui revient) */
+  .hh-resume {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+  }
+  .hh-resume[hidden] { display: none; }
+  .hh-resume-last { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9rem; color: var(--h-ink-2); }
+  .hh-resume-last :global(.icon) { flex-shrink: 0; color: var(--h-accent); }
+  .hh-resume-link { font-weight: 600; color: var(--h-ink); }
+  .hh-resume-bar { height: 4px; margin: 0.75rem 0 0.5rem; border-radius: 99px; background: var(--h-surface-2); overflow: hidden; }
+  .hh-resume-fill { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--h-accent); transition: width 500ms var(--h-ease-out); }
+  .hh-resume-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin: 0; font-size: 0.8rem; color: var(--h-ink-3); }
+  .hh-resume-reset {
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-sm);
+    background: transparent;
+    color: var(--h-ink-3);
+    font: inherit;
+    cursor: pointer;
+  }
+  .hh-resume-reset:hover { color: var(--h-ink); border-color: var(--h-border-strong); }
 
   .hh-cast { display: flex; align-items: center; gap: 0.9rem; margin-top: 2.25rem; }
   .hh-avatars { display: inline-flex; }
@@ -140,8 +276,18 @@ const ICONS: Record<string, string> = {
   .hh-cast-text { font-size: 0.9rem; line-height: 1.45; color: var(--h-ink-3); max-width: 24rem; }
   .hh-cast-text strong { color: var(--h-ink-2); font-weight: 600; }
 
-  /* Visuel : trois cartes qui montrent l'expérience réelle */
-  .hh-visual { position: relative; display: grid; gap: 0.9rem; }
+  /* Aperçu : un par personnage, seul celui du parcours choisi est visible (Marie par défaut) */
+  .hh-visual { display: none; gap: 0.9rem; }
+  .hh-visual[data-p='A'] { display: grid; }
+  :global(:root[data-parcours='B']) .hh-visual[data-p='A'],
+  :global(:root[data-parcours='C']) .hh-visual[data-p='A'],
+  :global(:root[data-parcours='D']) .hh-visual[data-p='A'],
+  :global(:root[data-parcours='E']) .hh-visual[data-p='A'] { display: none; }
+  :global(:root[data-parcours='B']) .hh-visual[data-p='B'],
+  :global(:root[data-parcours='C']) .hh-visual[data-p='C'],
+  :global(:root[data-parcours='D']) .hh-visual[data-p='D'],
+  :global(:root[data-parcours='E']) .hh-visual[data-p='E'] { display: grid; }
+
   .hh-card {
     border: 1px solid var(--h-border);
     border-radius: var(--h-radius-lg);
@@ -149,7 +295,6 @@ const ICONS: Record<string, string> = {
     box-shadow: var(--h-shadow-lg);
   }
   .hh-episode {
-    --persona: var(--h-persona-A);
     padding: 1.1rem 1.2rem;
     background: linear-gradient(180deg, color-mix(in oklab, var(--persona) 10%, var(--h-surface)), var(--h-surface));
     border-color: color-mix(in oklab, var(--persona) 30%, var(--h-border));
@@ -168,7 +313,7 @@ const ICONS: Record<string, string> = {
   }
   .hh-ep-title { font-weight: 650; color: var(--h-ink); }
   .hh-ep-text { margin: 0.7rem 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--h-ink-2); }
-  .hh-ep-text code {
+  .hh-visual :global(code) {
     font-family: var(--h-font-mono);
     font-size: 0.85em;
     padding: 0.05em 0.3em;
@@ -198,6 +343,7 @@ const ICONS: Record<string, string> = {
   }
   .hh-snap ul { list-style: none; margin: 0; padding: 0.8rem 1rem; display: grid; gap: 0.4rem; }
   .hh-snap li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--h-ink-3); }
+  .hh-snap li :global(.icon) { flex-shrink: 0; }
   .hh-snap li.ok { color: var(--h-ink-2); }
   .hh-snap li.ok :global(.icon) { color: var(--h-success); }
   .hh-snap-commit {
@@ -211,22 +357,9 @@ const ICONS: Record<string, string> = {
     color: var(--h-ink-3);
   }
 
-  .hh-quiz {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    justify-self: start;
-    padding: 0.65rem 1rem;
-    border-radius: var(--h-radius-full);
-    font-size: 0.84rem;
-    color: var(--h-ink-2);
-  }
-  .hh-quiz :global(.icon) { color: var(--h-accent); }
-
   @media (prefers-reduced-motion: no-preference) {
-    .hh-card { animation: h-rise 600ms var(--h-ease-out) both; }
-    .hh-snap { animation-delay: 120ms; }
-    .hh-quiz { animation-delay: 240ms; }
+    .hh-card { animation: h-rise 500ms var(--h-ease-out) both; }
+    .hh-snap { animation-delay: 100ms; }
   }
 
   @media (max-width: 60rem) {

@@ -8,7 +8,7 @@
 [![Langue](https://img.shields.io/badge/langue-Français-blue)](#)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/BrownofDarkness/Helia-guide/pulls)
 
-**Helia** est un site statique pédagogique en français qui couvre l'ensemble du développement web moderne — des fondations informatiques jusqu'à la mise en production et la carrière. **17 axes**, **5 parcours fil-rouge** narratifs, **280 termes** au glossaire, **32 pièges réels** documentés. Construit avec **Astro + Starlight**.
+**Helia** est un site statique pédagogique en français qui couvre l'ensemble du développement web moderne — des fondations informatiques jusqu'à la mise en production et la carrière. **17 axes**, **5 parcours fil-rouge** narratifs, un glossaire de **plus de 100 termes**, **32 pièges réels** documentés. Construit avec **Astro + Starlight**.
 
 ## Démarrage rapide
 

@@ -9,13 +9,14 @@
  */
 import Icon from './Icon.astro';
 import { AXES as AXES_DATA } from '../data/axes';
+import { STATS } from '../data/stats';
 
 const SHORTCUTS = [
   { id: 'home',      icon: 'house',       label: 'Accueil',      hint: "Page d'accueil",        href: '/' },
   { id: 'preamble',  icon: 'book-open',   label: 'Préambule',    hint: 'Comment lire ce guide', href: '/00-preambule/' },
   { id: 'fil',       icon: 'users-round', label: 'Fil rouge',    hint: '5 parcours immersifs',  href: '/fil-rouge/' },
-  { id: 'glossaire', icon: 'library-big', label: 'Glossaire',    hint: '280 termes techniques', href: '/glossaire/' },
-  { id: 'pieges',    icon: 'triangle-exclamation-point', label: 'Pièges réels', hint: '32 bugs à éviter', href: '/pieges/' },
+  { id: 'glossaire', icon: 'library-big', label: 'Glossaire',    hint: `${STATS.termes} termes techniques`, href: '/glossaire/' },
+  { id: 'pieges',    icon: 'triangle-exclamation-point', label: 'Pièges réels', hint: `${STATS.pieges} bugs à éviter`, href: '/pieges/' },
 ];
 
 const AXES = AXES_DATA.map((a) => ({ num: a.num, icon: a.icon, title: a.title, href: `/${a.slug}/` }));
@@ -61,7 +62,7 @@ const ICON_NAMES = [
     is:inline
     type="application/json"
     id="cmdk-data"
-    set:html={JSON.stringify({ shortcuts: SHORTCUTS, axes: AXES, actions: ACTIONS })}
+    set:html={JSON.stringify({ shortcuts: SHORTCUTS, axes: AXES, actions: ACTIONS, counts: { termes: STATS.termes, pieges: STATS.pieges } })}
   />
   {ICON_NAMES.map((name) => (
     <template data-cmdk-icon={name}><Icon name={name} size={17} /></template>
@@ -366,7 +367,7 @@ const ICON_NAMES = [
   type CmdkAction = { id: string; icon: string; label: string; hint?: string };
   type CmdkShortcut = { id: string; icon: string; label: string; hint: string; href: string };
   type CmdkAxe = { num: number; icon: string; title: string; href: string };
-  type CmdkData = { shortcuts: CmdkShortcut[]; axes: CmdkAxe[]; actions: CmdkAction[] };
+  type CmdkData = { shortcuts: CmdkShortcut[]; axes: CmdkAxe[]; actions: CmdkAction[]; counts?: { termes: number; pieges: number } };
 
   type CmdkItem = {
     id: string;
@@ -609,10 +610,10 @@ const ICON_NAMES = [
   // === Renderer principal ===
   let currentSearchToken = 0;
 
-  function appendBrowseHint(container: HTMLElement, axesCount: number) {
+  function appendBrowseHint(container: HTMLElement, data: CmdkData) {
     const hint = document.createElement('div');
     hint.className = 'cmdk-browse-hint';
-    hint.innerHTML = `<span class="cmdk-browse-hint-icon">↓</span> Tape pour chercher dans les ${axesCount} axes, 280 termes et 32 pièges`;
+    hint.innerHTML = `<span class="cmdk-browse-hint-icon">↓</span> Tape pour chercher dans les ${data.axes.length} axes, ${data.counts?.termes ?? ''} termes et ${data.counts?.pieges ?? ''} pièges`;
     container.appendChild(hint);
   }
 
@@ -638,7 +639,7 @@ const ICON_NAMES = [
       for (const k of ORDER) if (grouped[k]) ordered[k] = grouped[k];
 
       renderItems(container, ordered, statusEl);
-      appendBrowseHint(container, data.axes.length);
+      appendBrowseHint(container, data);
       currentSearchToken++;
       return;
     }
@@ -696,6 +697,7 @@ const ICON_NAMES = [
     } else if (id === 'reset-progress') {
       if (confirm('Réinitialiser ta progression ? Cette action est irréversible.')) {
         localStorage.removeItem('guideProgress');
+        localStorage.removeItem('guideLastPage');
         document.dispatchEvent(new CustomEvent('guide-progress-update'));
       }
     } else if (id === 'copy-url') {

@@ -14,7 +14,7 @@ export default defineConfig({
     starlight({
       title: 'Helia',
       description:
-        'Apprends le développement web avec Helia : guide francophone gratuit, de zéro à dev compétent. 17 axes, 5 parcours immersifs, 280 termes.',
+        'Apprends le développement web avec Helia : guide francophone gratuit, de zéro à dev compétent. 17 axes, 5 parcours immersifs, un glossaire de plus de 100 termes.',
       locales: {
         root: { label: 'Français', lang: 'fr' },
       },
@@ -64,6 +64,7 @@ export default defineConfig({
         ThemeSelect: './src/components/ThemeSelect.astro',
         Footer: './src/components/StarlightFooter.astro',
         Hero: './src/components/HomeHero.astro',
+        SocialIcons: './src/components/HeaderLinks.astro',
       },
       sidebar: [
         {
