@@ -7,6 +7,7 @@
  *   resources — glossaire, pièges, exercices, préambule
  */
 import Icon from './Icon.astro';
+import { STATS as COUNTS } from '../data/stats';
 
 interface Props {
   variant: 'stats' | 'method' | 'audience' | 'resources';
@@ -14,11 +15,11 @@ interface Props {
 const { variant } = Astro.props;
 
 const STATS = [
-  { value: '17', label: 'axes', hint: 'de la machine à la carrière' },
-  { value: '5', label: 'parcours', hint: 'un projet réel chacun' },
-  { value: '280', label: 'termes', hint: 'au glossaire, d’un survol' },
-  { value: '18', label: 'exercices', hint: 'canevas + correction' },
-  { value: '32', label: 'pièges réels', hint: 'symptôme, cause, fix' },
+  { value: String(COUNTS.axes), label: 'axes', hint: 'de la machine à la carrière' },
+  { value: String(COUNTS.parcours), label: 'parcours', hint: 'un projet réel chacun' },
+  { value: String(COUNTS.termes), label: 'termes', hint: 'au glossaire, d’un survol' },
+  { value: String(COUNTS.exercices), label: 'exercices', hint: 'canevas + correction' },
+  { value: String(COUNTS.pieges), label: 'pièges réels', hint: 'symptôme, cause, fix' },
 ];
 
 const STEPS = [
@@ -35,8 +36,8 @@ const AUDIENCES = [
 ];
 
 const RESOURCES = [
-  { icon: 'library-big', title: 'Glossaire', text: '280 termes expliqués en une phrase, accessibles d’un survol depuis n’importe quelle page.', href: '/glossaire/' },
-  { icon: 'triangle-exclamation-point', title: 'Pièges réels', text: '32 vrais bugs rencontrés en construisant ce guide, pour t’épargner des heures de débogage.', href: '/pieges/' },
+  { icon: 'library-big', title: 'Glossaire', text: `${COUNTS.termes} termes expliqués en une phrase, accessibles d’un survol depuis n’importe quelle page.`, href: '/glossaire/' },
+  { icon: 'triangle-exclamation-point', title: 'Pièges réels', text: `${COUNTS.pieges} vrais bugs rencontrés en construisant ce guide, pour t’épargner des heures de débogage.`, href: '/pieges/' },
   { icon: 'users-round', title: 'Les cinq parcours', text: 'Compare Marie, Hugo, Sami, Léa et Yanis : leur projet, leur stack, les axes couverts.', href: '/fil-rouge/' },
   { icon: 'signpost', title: 'Comment lire ce guide', text: 'Niveaux, épisodes, défis, glossaire : les conventions du guide en deux minutes.', href: '/00-preambule/conventions/' },
 ];
@@ -110,7 +111,7 @@ const RESOURCES = [
             <strong>{r.title}</strong>
             <span>{r.text}</span>
           </span>
-          <Icon name="arrow-up-right" size={16} class="hs-res-arrow" />
+          <Icon name="arrow-right" size={16} class="hs-res-arrow" />
         </a>
       ))}
     </div>
@@ -236,7 +237,7 @@ const RESOURCES = [
   .hs-res-text strong { font-size: 0.98rem; color: var(--h-ink); }
   .hs-res-text span { font-size: 0.86rem; line-height: 1.5; color: var(--h-ink-3); }
   .hs-res :global(.hs-res-arrow) { color: var(--h-ink-3); transition: color var(--h-dur-fast) ease, transform var(--h-dur-fast) ease; }
-  .hs-res:hover :global(.hs-res-arrow) { color: var(--h-accent); transform: translate(2px, -2px); }
+  .hs-res:hover :global(.hs-res-arrow) { color: var(--h-accent); transform: translateX(3px); }
 
   .hs-closing {
     display: flex;

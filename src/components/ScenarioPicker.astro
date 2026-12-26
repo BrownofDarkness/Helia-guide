@@ -28,16 +28,25 @@ const {
 
   <div class="picker-grid">
     {PERSONA_LIST.map((p) => (
-      <button type="button" class="picker-card" data-parcours={p.id} aria-pressed="false">
+      <button
+        type="button"
+        class="picker-card"
+        data-parcours={p.id}
+        aria-pressed="false"
+        aria-labelledby={`picker-name-${p.id}`}
+        aria-describedby={`picker-desc-${p.id}`}
+      >
         <span class="picker-top">
           <PersonaAvatar parcours={p.id} size={52} decorative />
           <span class="picker-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>
         </span>
-        <span class="picker-name">{p.name}</span>
-        <span class="picker-who">{p.who}</span>
-        <span class="picker-project"><Icon name={p.icon} size={14} /> {p.project}</span>
-        <span class="picker-pitch">{p.pitch}</span>
-        <span class="picker-cover">{p.coverage}</span>
+        <span class="picker-name" id={`picker-name-${p.id}`}>{p.name}</span>
+        <span class="picker-desc" id={`picker-desc-${p.id}`}>
+          <span class="picker-who">{p.who}.</span>
+          <span class="picker-project"><Icon name={p.icon} size={14} /> {p.project}</span>
+          <span class="picker-pitch">{p.pitch}</span>
+          <span class="picker-stack"><span class="sr-only">Technologies : </span>{p.stack}</span>
+        </span>
       </button>
     ))}
   </div>
@@ -114,6 +123,7 @@ const {
 
   .picker-name { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.015em; color: var(--h-ink); }
   .picker-who { font-size: 0.8rem; color: var(--h-ink-3); line-height: 1.35; }
+  .picker-who::first-letter { text-transform: uppercase; }
   .picker-project {
     display: inline-flex;
     align-items: center;
@@ -124,12 +134,15 @@ const {
     color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
   }
   .picker-pitch { font-size: 0.86rem; line-height: 1.45; color: var(--h-ink-2); flex: 1; }
-  .picker-cover {
+  .picker-desc { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; flex: 1; width: 100%; }
+  .picker-stack {
     margin-top: 0.5rem;
+    padding-top: 0.6rem;
+    width: 100%;
+    border-top: 1px solid var(--h-border);
+    font-family: var(--h-font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    line-height: 1.5;
     color: var(--h-ink-3);
   }
 
