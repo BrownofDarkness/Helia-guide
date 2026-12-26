@@ -18,7 +18,7 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
   <header class="rm-head">
     <p class="h-eyebrow"><Icon name="map" size={14} /> Le programme</p>
     <h2 id="roadmap-title">17 axes, 5 étapes</h2>
-    <p>De la machine à la carrière. Chaque axe se lit dans l'ordre ou à la carte ; la barre indique ce que tu as déjà parcouru.</p>
+    <p>De la machine à la carrière. Chaque axe se lit dans l'ordre ou à la carte. Dès ta première page lue, chaque carte affiche ta progression.</p>
   </header>
 
   <ol class="rm-phases">
@@ -43,8 +43,8 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
                 <span class="rm-axe-title">{axe.title}</span>
                 <span class="rm-axe-summary">{axe.summary}</span>
                 <span class="rm-axe-progress">
-                  <span class="rm-bar"><span class="rm-fill"></span></span>
-                  <span class="rm-label">0 / {axe.total}</span>
+                  <span class="rm-bar" aria-hidden="true"><span class="rm-fill"></span></span>
+                  <span class="rm-label" data-default={`${axe.total} pages`}>{axe.total} pages</span>
                 </span>
               </a>
             </li>
@@ -124,6 +124,7 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
   .rm-axe-summary { font-size: 0.8rem; line-height: 1.45; color: var(--h-ink-3); flex: 1; }
 
   .rm-axe-progress { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .roadmap:not([data-progress]) .rm-bar { display: none; }
   .rm-bar { flex: 1; height: 3px; border-radius: 99px; background: var(--h-surface-2); overflow: hidden; }
   .rm-fill { display: block; height: 100%; width: 0; background: var(--h-accent); border-radius: 99px; transition: width 500ms var(--h-ease-out); }
   .rm-label { font-size: 0.7rem; font-variant-numeric: tabular-nums; color: var(--h-ink-3); }
@@ -140,13 +141,20 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
         visited = new Set();
       }
       var byAxe = {};
+      var any = false;
       visited.forEach(function (path) {
         var m = path.match(/^\/(\d{2})-/);
         if (m) {
           var n = String(Number(m[1]));
           byAxe[n] = (byAxe[n] || 0) + 1;
+          any = true;
         }
       });
+      var section = document.querySelector('.roadmap');
+      if (section) {
+        if (any) section.setAttribute('data-progress', '');
+        else section.removeAttribute('data-progress');
+      }
       document.querySelectorAll('.rm-axe').forEach(function (el) {
         var total = Number(el.dataset.total);
         var count = Math.min(byAxe[el.dataset.axe] || 0, total);
@@ -154,7 +162,7 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
         var fill = el.querySelector('.rm-fill');
         if (fill) fill.style.width = pct + '%';
         var label = el.querySelector('.rm-label');
-        if (label) label.textContent = count + ' / ' + total;
+        if (label) label.textContent = any ? count + ' / ' + total + ' pages' : label.dataset.default;
         var done = el.querySelector('.rm-axe-done');
         if (done) done.hidden = pct < 100;
       });

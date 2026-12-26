@@ -57,10 +57,21 @@
       teardown();
     }
 
+    /** Mémorise la dernière page de cours ouverte, pour « Reprendre ma lecture » sur l'accueil. */
+    function rememberLastPage(key) {
+      if (!/^\/(\d{2}-|00-preambule)/.test(key)) return;
+      const heading = document.querySelector('h1#_top');
+      const title = (heading ? heading.textContent : document.title.split('|')[0]).trim();
+      try {
+        localStorage.setItem('guideLastPage', JSON.stringify({ path: key + '/', title: title }));
+      } catch {}
+    }
+
     function init() {
       teardown();
       const key = pageKey();
       if (!key) return;
+      rememberLastPage(key);
       const visited = loadVisited();
       if (visited.has(key)) return;
 
