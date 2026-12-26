@@ -1,0 +1,157 @@
+---
+/**
+ * ExercisesIndex — tous les exercices du guide sur une page, filtrables par difficulté.
+ * Données : src/data/exercices.ts (lues au build depuis les chapitres et les README).
+ * Sans JavaScript, la liste complète reste affichée ; le filtre n'est qu'un raccourci.
+ */
+import Icon from './Icon.astro';
+import { EXERCICES } from '../data/exercices';
+
+const LEVELS = [
+  { id: 'facile', label: 'Facile' },
+  { id: 'intermédiaire', label: 'Intermédiaire' },
+  { id: 'avancé', label: 'Avancé' },
+] as const;
+
+const counts = Object.fromEntries(LEVELS.map((l) => [l.id, EXERCICES.filter((e) => e.difficulte === l.id).length]));
+---
+
+<section class="exi not-content" aria-label="Liste des exercices">
+  <div class="exi-filters" role="group" aria-label="Filtrer par difficulté" hidden>
+    <button type="button" class="exi-chip" data-level="" aria-pressed="true">Tous <span>{EXERCICES.length}</span></button>
+    {LEVELS.filter((l) => counts[l.id] > 0).map((l) => (
+      <button type="button" class="exi-chip" data-level={l.id} aria-pressed="false">{l.label} <span>{counts[l.id]}</span></button>
+    ))}
+  </div>
+  <p class="exi-status" role="status" aria-live="polite"></p>
+
+  <ol class="exi-list">
+    {EXERCICES.map((ex) => (
+      <li class="exi-item" data-level={ex.difficulte ?? ''}>
+        <div class="exi-head">
+          <span class="exi-num">{ex.num}</span>
+          <div class="exi-heading">
+            <h2>{ex.title}</h2>
+            <p class="exi-meta">
+              <a href={ex.href}>Axe {ex.axeNum} · {ex.axeTitle}</a>
+              {ex.difficulte && (
+                <span class={`exi-level exi-level-${ex.difficulte === 'intermédiaire' ? 'mid' : ex.difficulte === 'avancé' ? 'hard' : 'easy'}`}>
+                  <span class="exi-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  {ex.difficulte}
+                </span>
+              )}
+              {ex.duree && <span class="exi-duree"><Icon name="clock" size={13} /> {ex.duree}</span>}
+            </p>
+          </div>
+        </div>
+        {ex.description && <p class="exi-desc">{ex.description}</p>}
+        <div class="exi-actions">
+          <a class="h-btn h-btn-primary exi-btn" href={ex.canevas} download>
+            <Icon name="download" size={15} /> Canevas<span class="sr-only"> de l'exercice {ex.num}</span>
+          </a>
+          <a class="h-btn h-btn-ghost exi-btn" href={ex.correction} download>
+            <Icon name="package-check" size={15} /> Correction<span class="sr-only"> de l'exercice {ex.num}</span>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script is:inline>
+  (function () {
+    function init() {
+      var root = document.querySelector('.exi');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+      var bar = root.querySelector('.exi-filters');
+      var status = root.querySelector('.exi-status');
+      var items = root.querySelectorAll('.exi-item');
+      bar.hidden = false;
+      bar.addEventListener('click', function (e) {
+        var chip = e.target.closest('.exi-chip');
+        if (!chip) return;
+        var level = chip.dataset.level;
+        bar.querySelectorAll('.exi-chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+        var shown = 0;
+        items.forEach(function (it) {
+          var on = !level || it.dataset.level === level;
+          it.hidden = !on;
+          if (on) shown++;
+        });
+        status.textContent = shown + ' exercice' + (shown > 1 ? 's' : '') + ' affiché' + (shown > 1 ? 's' : '');
+      });
+    }
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>
+
+<style>
+  .exi { margin-top: 1.5rem; }
+
+  .exi-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .exi-filters[hidden] { display: none; }
+  .exi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-full);
+    background: var(--h-surface);
+    color: var(--h-ink-2);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .exi-chip span { font-variant-numeric: tabular-nums; color: var(--h-ink-3); }
+  .exi-chip:hover { border-color: var(--h-border-strong); color: var(--h-ink); }
+  .exi-chip[aria-pressed='true'] { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-bg); }
+  .exi-chip[aria-pressed='true'] span { color: inherit; opacity: 0.7; }
+  .exi-status { min-height: 1.2em; margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--h-ink-3); }
+
+  .exi-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+  .exi-item {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+  }
+  .exi-item[hidden] { display: none; }
+
+  .exi-head { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .exi-num {
+    flex-shrink: 0;
+    min-width: 2.6rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--h-radius-sm);
+    background: var(--h-accent-soft);
+    color: var(--h-accent);
+    font-family: var(--h-font-mono);
+    font-size: 0.8rem;
+    font-weight: 650;
+    text-align: center;
+  }
+  .exi-heading { min-width: 0; }
+  .exi-heading h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; letter-spacing: -0.01em; color: var(--h-ink); }
+  .exi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--h-ink-3); }
+  .exi-meta a { color: var(--h-ink-2); font-weight: 550; }
+  .exi-meta a:hover { color: var(--h-accent); }
+  .exi-level, .exi-duree { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .exi-level::first-letter { text-transform: uppercase; }
+
+  /* Difficulté : trois points, le texte reste la source de l'information */
+  .exi-dots { display: inline-flex; gap: 2px; }
+  .exi-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--h-border-strong); }
+  .exi-level-easy .exi-dots i:nth-child(1),
+  .exi-level-mid .exi-dots i:nth-child(-n + 2),
+  .exi-level-hard .exi-dots i { background: var(--h-accent); }
+
+  .exi-desc { margin: 0.75rem 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--h-ink-2); }
+  .exi-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  .exi-btn { min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.85rem; }
+</style>

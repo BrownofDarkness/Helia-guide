@@ -4,11 +4,12 @@
  *   stats     — le guide en chiffres
  *   method    — comment se déroule un chapitre
  *   audience  — trois façons de lire le guide
- *   resources — glossaire, pièges, conventions, à propos
+ *   resources — exercices, glossaire, pièges, conventions
  *   closing   — appel final : commencer ou reprendre, choisir un personnage
  */
 import Icon from './Icon.astro';
 import { STATS as COUNTS } from '../data/stats';
+import { PERSONA_LIST } from '../data/personas';
 
 interface Props {
   variant: 'stats' | 'method' | 'audience' | 'resources' | 'closing';
@@ -37,10 +38,10 @@ const AUDIENCES = [
 ];
 
 const RESOURCES = [
+  { icon: 'folder-code', title: 'Exercices', text: `${COUNTS.exercices} projets à faire sur ta machine, chacun avec son canevas et sa correction commentée.`, href: '/exercices/' },
   { icon: 'library-big', title: 'Glossaire', text: `${COUNTS.termes} termes expliqués en une phrase, accessibles d’un survol depuis n’importe quelle page.`, href: '/glossaire/' },
   { icon: 'triangle-exclamation-point', title: 'Pièges réels', text: `${COUNTS.pieges} vrais bugs rencontrés en construisant ce guide, pour t’épargner des heures de débogage.`, href: '/pieges/' },
   { icon: 'signpost', title: 'Comment lire ce guide', text: 'Niveaux, épisodes, défis, glossaire : les conventions du guide en deux minutes.', href: '/00-preambule/conventions/' },
-  { icon: 'info', title: 'À propos', text: 'Pourquoi ce guide existe, comment il est tenu à jour, et l’origine du nom.', href: '/a-propos/' },
 ];
 ---
 
@@ -128,7 +129,7 @@ const RESOURCES = [
     </p>
     <div class="hs-final-actions">
       <a class="h-btn h-btn-primary" href="/00-preambule/" data-resume-cta data-href="/00-preambule/" data-label="Commencer le guide">
-        <span data-resume-label>Commencer le guide</span>
+        <span data-resume-label>Commencer avec {PERSONA_LIST.map((p) => <span class="hs-final-who" data-p={p.id}>{p.name}</span>)}</span>
         <Icon name="arrow-right" size={16} />
       </a>
       <a class="h-btn h-btn-ghost" href="#picker-title">Choisir un personnage</a>
@@ -274,6 +275,17 @@ const RESOURCES = [
   .hs-final > p:first-of-type { margin: 0 auto; max-width: 34rem; color: var(--h-ink-2); }
   .hs-final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.75rem; }
   .hs-final-actions .h-btn { min-height: 46px; padding: 0.6rem 1.2rem; }
+  /* Un prénom par personnage, celui du parcours choisi est visible (Marie par défaut) */
+  .hs-final-who { display: none; }
+  .hs-final-who[data-p='A'] { display: inline; }
+  :global(:root[data-parcours='B']) .hs-final-who[data-p='A'],
+  :global(:root[data-parcours='C']) .hs-final-who[data-p='A'],
+  :global(:root[data-parcours='D']) .hs-final-who[data-p='A'],
+  :global(:root[data-parcours='E']) .hs-final-who[data-p='A'] { display: none; }
+  :global(:root[data-parcours='B']) .hs-final-who[data-p='B'],
+  :global(:root[data-parcours='C']) .hs-final-who[data-p='C'],
+  :global(:root[data-parcours='D']) .hs-final-who[data-p='D'],
+  :global(:root[data-parcours='E']) .hs-final-who[data-p='E'] { display: inline; }
   .hs-final-note {
     display: flex;
     justify-content: center;
