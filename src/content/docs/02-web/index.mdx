@@ -4,12 +4,64 @@ description: Du nom de domaine au pixel affiché — le voyage complet d'une req
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 > **Objectif global** : pouvoir expliquer ce qui se passe quand on tape une URL et appuie sur Entrée.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="2" moment="arc" title="Comment le site de Lina arrive chez les clients">
+Trois épisodes attendent Marie dans cet axe :
+
+1. **2.1 · Taper boulangerie-lina.fr.** DNS, IP et TCP : tout ce qui se passe avant la première ligne de HTML.
+2. **2.2 · Lire une requête.** Méthodes, codes de statut, en-têtes et cookies : le vocabulaire de l’axe 8.
+3. **2.3 · Le cadenas.** Pourquoi le site de Lina doit être en HTTPS, même sans paiement.
+
+À la fin de l’axe, Marie sait ce qu’il y a entre le téléphone d’une cliente et le site.
+</Scenario>
+
+<Scenario parcours="B" episode="2" moment="arc" title="Le réseau sous Studio Pulse">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **2.2 · Les cookies d’une réservation.** Comment le site reconnaît une élève d’une page à l’autre.
+2. **2.4 · Du HTML à l’écran.** Ce que fait le navigateur, et pourquoi le planning clignote.
+
+À la fin de l’axe, Hugo comprend les bugs qu’il devra corriger plus tard.
+</Scenario>
+
+<Scenario parcours="C" episode="2" moment="arc" title="Son ancien métier, vu du web">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **2.1 · TCP, QUIC et la latence.** Sami retrouve son terrain : pourquoi HTTP/3 change la donne sur mobile.
+2. **2.3 · TLS 1.3.** Le chiffrement qu’il exigera de chaque fournisseur de GreenBox.
+
+À la fin de l’axe, Sami sait où se cachent les millisecondes.
+</Scenario>
+
+<Scenario parcours="D" episode="2" moment="arc" title="Le web d’un quartier">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **2.2 · CORS, enfin compris.** La première erreur rouge de sa console, expliquée.
+2. **2.4 · Le rendu sur un vieux téléphone.** Pourquoi CoupDeMain doit rester léger pour les voisins mal équipés.
+
+À la fin de l’axe, Léa sait ce que coûte chaque requête sur un réseau lent.
+</Scenario>
+
+<Scenario parcours="E" episode="2" moment="arc" title="Ce qu’on suppose acquis en entreprise">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **2.2 · Lire l’onglet Réseau.** Statuts, en-têtes, cache : l’outil de débogage de tous les jours.
+2. **2.3 · Les certificats.** Ce que fait Let’s Encrypt quand Tasky passera en production.
+
+À la fin de l’axe, Yanis débogue une requête sans demander d’aide.
+</Scenario>
 
 ## Prérequis
 
