@@ -229,6 +229,32 @@ function handle(result: Result<User>) {
 
 Le compilateur **affine** (narrowing) le type selon le `ok` — tu ne peux pas faire d'erreur.
 
+<Scenario parcours="B" episode="6.4" moment="checkpoint" title="Le contrat de la réservation">
+Hugo écrit les types partagés par le planning et l'API. Le résultat d'une réservation est une union : soit elle a réussi, soit elle a échoué pour une raison connue.
+
+```ts
+type Creneau = {
+  id: string;
+  debut: Date;
+  capacite: number;
+  reservees: number;
+};
+
+const placesRestantes = (c: Creneau) => c.capacite - c.reservees;
+
+type ResultatReservation =
+  | { ok: true; reservationId: string }
+  | { ok: false; raison: 'complet' | 'deja-inscrit' | 'annule' };
+
+function message(r: ResultatReservation) {
+  if (r.ok) return 'Réservation confirmée.';
+  return r.raison === 'complet' ? 'Plus de place sur ce cours.' : 'Vous êtes déjà inscrite.';
+}
+```
+
+Le compilateur l'oblige à traiter l'échec avant d'accéder à `reservationId`. Mais aucun type n'empêche deux requêtes simultanées de prendre la dernière place : ce verrou-là se pose dans la base, à l'axe 8.
+</Scenario>
+
 ## Génériques
 
 Une fonction qui marche pour **n'importe quel type**, sans perdre l'information :
@@ -360,6 +386,34 @@ if (isUser(data)) {
 
 `v is User` est une **type predicate** : la valeur de retour de la fonction renseigne le compilateur.
 
+<Scenario parcours="D" episode="6.4" moment="checkpoint" title="Aucun type de demande oublié">
+Léa décrit les trois sortes de demandes, et une fonction qui les résume pour le feed. Le `default` vérifie que tous les cas sont couverts :
+
+```ts
+type Demande =
+  | { kind: 'objet'; objet: string; retourLe: Date }
+  | { kind: 'service'; dureeHeures: number }
+  | { kind: 'info'; question: string };
+
+function resume(d: Demande): string {
+  switch (d.kind) {
+    case 'objet':
+      return `Prêt : ${d.objet}`;
+    case 'service':
+      return `Coup de main, ${d.dureeHeures} h`;
+    case 'info':
+      return d.question;
+    default: {
+      const jamais: never = d; // erreur si un cas manque
+      return jamais;
+    }
+  }
+}
+```
+
+Quand elle ajoute le type `{ kind: 'don'; … }` deux mois plus tard, le compilateur signale chaque `switch` qui ne le traite pas encore. Dans chaque branche, TypeScript sait quels champs existent : `d.objet` n'est accessible que dans le cas `'objet'`.
+</Scenario>
+
 ## `satisfies` — typer sans perdre l'inférence
 
 Opérateur introduit en **TS 4.9** (2022), devenu standard. Résout un problème courant : tu veux contraindre un objet à un type **sans perdre l'inférence des littéraux**.
@@ -436,6 +490,32 @@ const schema = {
 
 **Règle 2026** : utilise `satisfies` quand tu écris une **valeur littérale** que tu veux contraindre. Réserve l'annotation `:` aux **paramètres de fonction** et aux types de retour.
 
+<Scenario parcours="E" episode="6.4" moment="checkpoint" title="Des permissions vérifiées à la compilation">
+Yanis déclare les rôles une seule fois, et en déduit le type. La table des permissions doit couvrir chaque rôle, sans perdre le détail de ses valeurs :
+
+```ts
+const ROLES = ['admin', 'editor', 'viewer'] as const;
+type Role = (typeof ROLES)[number]; // 'admin' | 'editor' | 'viewer'
+
+type Action = 'creer' | 'assigner' | 'supprimer';
+
+const PERMISSIONS = {
+  admin: ['creer', 'assigner', 'supprimer'],
+  editor: ['creer', 'assigner'],
+  viewer: [],
+} satisfies Record<Role, readonly Action[]>;
+
+function peut(role: Role, action: Action): boolean {
+  return (PERMISSIONS[role] as readonly Action[]).includes(action);
+}
+
+peut('editor', 'supprimer'); // false
+peut('editeur', 'creer');    // erreur : 'editeur' n'est pas un Role
+```
+
+Avec `satisfies`, oublier `viewer` dans la table ou écrire `'suprimer'` est une erreur de compilation. Le tableau `ROLES` sert aussi au formulaire d'invitation : la liste déroulante et le type ne peuvent plus diverger.
+</Scenario>
+
 ## Types branchés (branded types)
 
 Pour distinguer 2 types qui ont la même forme structurelle :
@@ -454,6 +534,26 @@ findUser(productId);  // À éviter : erreur même si c'est techniquement une st
 ```
 
 Permet d'éviter qu'on passe un ID de produit à une fonction qui attend un ID utilisateur.
+
+<Scenario parcours="C" episode="6.4" moment="checkpoint" title="Des centimes qui ne se mélangent pas">
+Sami a déjà eu le bug classique : un prix en euros additionné à un prix en centimes. Les deux sont des `number`, TypeScript ne voit rien. Il crée un type « marqué » :
+
+```ts
+type Centimes = number & { readonly __marque: 'Centimes' };
+
+const centimes = (n: number) => Math.round(n) as Centimes;
+
+function total(lignes: { prix: Centimes; quantite: number }[]): Centimes {
+  return centimes(lignes.reduce((t, l) => t + l.prix * l.quantite, 0));
+}
+
+total([{ prix: centimes(390), quantite: 2 }]); // 780
+total([{ prix: 3.9, quantite: 2 }]);
+// Erreur : 'number' n'est pas assignable au type 'Centimes'.
+```
+
+À l'exécution, un `Centimes` reste un simple nombre : la marque n'existe que pour le compilateur. La seule façon d'en fabriquer un est la fonction `centimes`, qui arrondit au passage. Dans son `tsconfig.json`, il active aussi `noUncheckedIndexedAccess`, qui fait de `produits[i]` un `Produit | undefined`.
+</Scenario>
 
 ## any vs unknown
 

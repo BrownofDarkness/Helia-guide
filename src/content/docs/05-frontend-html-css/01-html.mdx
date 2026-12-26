@@ -25,19 +25,19 @@ Dimanche soir, Lina appelle sa sœur : *« Une cliente m'a dit qu'elle n'avait p
 Elle pourrait grossir la police et passer à autre chose. Mais elle a lu que le HTML **décrit** une page avant de la décorer : si la structure est juste, le navigateur, Google et les lecteurs d'écran comprennent tout seuls où est l'essentiel. Ce soir, elle ne touche pas au CSS. Elle restructure.
 </Scenario>
 
-<Scenario parcours="B" episode="5.1">
+<Scenario parcours="B" episode="5.1" title="La page du studio">
 **Hugo** doit livrer la vitrine de Studio Pulse à Inès cette semaine. Sa cousine veut une page qui présente le studio, les profs, les types de cours. Hugo connaît `<div>` et `<span>`. Il aimerait aller plus vite que ça — et surtout, il sait qu'Inès tient à ce que les personnes malvoyantes puissent lire la page. Il découvre HTML sémantique.
 </Scenario>
 
-<Scenario parcours="C" episode="5.1">
+<Scenario parcours="C" episode="5.1" title="200 produits invisibles">
 **Sami** lance GreenBox dans 3 mois. Pour le SEO, il sait qu'il faut que Google comprenne **vraiment** sa page produit (titre, prix, disponibilité, image). HTML sémantique + données structurées schema.org sont son point d'entrée — sans ça, ses 200 produits resteront invisibles dans la recherche.
 </Scenario>
 
-<Scenario parcours="D" episode="5.1">
+<Scenario parcours="D" episode="5.1" title="Une structure pour tous les voisins">
 **Léa** maquette CoupDeMain. Elle sait que beaucoup de ses futurs voisins utilisent un lecteur d'écran ou n'ont qu'un mobile bas-de-gamme. Elle veut que la **structure** de la page soit limpide pour le navigateur, le SEO **et** les technologies d'assistance. C'est là où HTML sémantique change tout.
 </Scenario>
 
-<Scenario parcours="E" episode="5.1">
+<Scenario parcours="E" episode="5.1" title="Un board sans div cliquable">
 **Yanis** code la page de connexion + le tableau du board kanban en HTML pur avant de passer à React. Il sait que côté pro, un dev qui pose un `<button>` à la place d'un `<div onclick>` n'aura pas à corriger 30 bugs d'accessibilité plus tard. Il commence proprement dès le premier commit.
 </Scenario>
 
@@ -249,6 +249,65 @@ Le logo n'est pas un `<h1>` : le titre principal de cette page, c'est « Pains d
 </Fragment>
 </Challenge>
 
+<Scenario parcours="B" episode="5.1" moment="checkpoint" title="Les profs en articles">
+Hugo découpe la page d'Inès en régions que les lecteurs d'écran annoncent. Chaque prof est un `<article>` : un contenu qui aurait du sens seul, sorti de la page.
+
+```html
+<main>
+  <h1>Studio Pulse</h1>
+
+  <section aria-labelledby="titre-profs">
+    <h2 id="titre-profs">Les profs</h2>
+    <article>
+      <h3>Inès</h3>
+      <p>Vinyasa et yoga prénatal, douze ans de pratique.</p>
+    </article>
+    <article>
+      <h3>Malik</h3>
+      <p>Pilates au sol et sur machine.</p>
+    </article>
+  </section>
+
+  <section aria-labelledby="titre-cours">
+    <h2 id="titre-cours">Les cours</h2>
+    <!-- planning à venir à l'épisode 5.2 -->
+  </section>
+</main>
+```
+
+Une `<section>` qui porte un nom accessible (ici via `aria-labelledby`) devient un repère de navigation : une élève malvoyante saute directement à « Les profs » depuis la liste des régions de son lecteur d'écran.
+</Scenario>
+
+<Scenario parcours="E" episode="5.1" moment="checkpoint" title="Des colonnes, des cartes, des boutons">
+Yanis écrit le board avant tout JavaScript. Chaque colonne est une section titrée, chaque tâche une carte, et chaque action un vrai `<button>` :
+
+```html
+<main>
+  <h1>Tâches du club</h1>
+
+  <section aria-labelledby="col-a-faire">
+    <h2 id="col-a-faire">À faire</h2>
+    <ul>
+      <li>
+        <article>
+          <h3>Acheter des plots</h3>
+          <p>Assignée à : Karim · avant samedi</p>
+          <button type="button">Passer en « En cours »</button>
+        </article>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="col-en-cours">
+    <h2 id="col-en-cours">En cours</h2>
+    <ul></ul>
+  </section>
+</main>
+```
+
+Un `<div onclick>` ne reçoit pas le focus, ne réagit pas à Entrée ni à Espace, et n'est annoncé comme rien. Le bouton fait tout cela gratuitement. Le glisser-déposer viendra à l'épisode 6.3, **en plus** de ces boutons, pas à leur place.
+</Scenario>
+
 ## Formulaires accessibles
 
 ### Le pattern de base
@@ -379,6 +438,31 @@ Il te faut `type="tel"`, `type="date"` avec un attribut `min`, les valeurs `auto
 En vrai, la valeur de `min` est calculée côté serveur ou en JavaScript (axe 6) pour toujours valoir « aujourd'hui ».
 </Fragment>
 </Challenge>
+
+<Scenario parcours="D" episode="5.1" moment="checkpoint" title="Publier une demande, au clavier">
+Le premier formulaire de CoupDeMain sert à publier une demande. Léa groupe le choix du type dans un `<fieldset>` : le lecteur d'écran annonce la question (« Type de demande ») avant chaque option.
+
+```html
+<form action="/demandes" method="post">
+  <fieldset>
+    <legend>Type de demande</legend>
+    <label><input type="radio" name="type" value="objet" required> Prêt d'objet</label>
+    <label><input type="radio" name="type" value="service"> Coup de main</label>
+    <label><input type="radio" name="type" value="info"> Information</label>
+  </fieldset>
+
+  <label for="titre">Titre</label>
+  <input id="titre" name="titre" required maxlength="80" />
+
+  <label for="details">Détails</label>
+  <textarea id="details" name="details" rows="4"></textarea>
+
+  <button type="submit">Publier la demande</button>
+</form>
+```
+
+Chaque `<label>` est relié à son champ : cliquer sur le texte coche la case, ce qui agrandit la zone tactile pour les voisins qui tapent mal sur un petit écran. `required` sur un seul bouton radio rend tout le groupe obligatoire.
+</Scenario>
 
 ## Images responsive
 
@@ -543,6 +627,30 @@ Sitemap: https://example.com/sitemap.xml
 ```
 
 La plupart des frameworks (Next.js, Astro, etc.) génèrent ça automatiquement.
+
+<Scenario parcours="C" episode="5.1" moment="checkpoint" title="Une fiche produit que Google comprend">
+Le HTML sémantique dit à Google qu'il y a un titre et un paragraphe. Pour qu'il sache que c'est un **produit**, avec un prix et un stock, Sami ajoute des données structurées schema.org à chaque fiche :
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Lentilles vertes du Puy, 500 g",
+  "image": "https://greenbox.shop/img/lentilles-vertes.avif",
+  "description": "Lentilles AOP, en vrac, conditionnées en bocal consigné.",
+  "offers": {
+    "@type": "Offer",
+    "price": "3.90",
+    "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+```
+
+Il valide une fiche avec le test des résultats enrichis de Google avant de générer les 199 autres. Les données structurées doivent décrire ce qui est **visible** sur la page : un prix affiché à 3,90 € et déclaré à 2,90 € serait considéré comme trompeur.
+</Scenario>
 
 <Scenario parcours="A" episode="5.1" moment="outro" title="Une page laide, mais juste">
 La page de Lina n'a toujours aucun style. Pourtant, Marie lance l'audit Lighthouse de Chrome par curiosité : **SEO 92, accessibilité 88**, sans une ligne de CSS. Le mode lecture de son téléphone affiche enfin le titre, les pains du jour et le numéro, dans le bon ordre.

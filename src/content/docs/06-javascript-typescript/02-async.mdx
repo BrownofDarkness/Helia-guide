@@ -276,6 +276,55 @@ await Promise.all(items.map(item => db.execute(...)));
 **Leçon** : `forEach` n'est jamais le bon choix avec `async`. Si tu vois `forEach(async ...)` dans une PR, c'est presque toujours un bug. Linter ESLint : règle `no-misleading-character-class` détecte certains cas.
 </Pitfall>
 
+<Scenario parcours="B" episode="6.2" moment="checkpoint" title="Deux requêtes en même temps">
+Le planning et la liste des profs viennent de deux routes différentes. Hugo les chargeait l'une après l'autre : 800 ms, puis 600 ms. En parallèle, l'attente se réduit à la plus lente des deux.
+
+```js
+async function chargerPlanning() {
+  etat.textContent = 'Chargement du planning…';
+  const [planning, profs] = await Promise.all([
+    fetch('/api/planning').then((r) => r.json()),
+    fetch('/api/profs').then((r) => r.json()),
+  ]);
+  afficher(planning, profs);
+  etat.textContent = '';
+}
+```
+
+Les deux requêtes partent au même moment, car les `fetch` sont lancés avant le `await`. Si l'une échoue, `Promise.all` rejette tout de suite : c'est le comportement voulu ici, un planning sans profs n'aurait pas de sens.
+</Scenario>
+
+<Scenario parcours="D" episode="6.2" moment="checkpoint" title="La photo d’abord, le quartier si possible">
+L'envoi de la photo est indispensable ; la suggestion de quartier est un bonus. Léa lance les deux en parallèle avec `Promise.allSettled`, qui attend tout le monde sans s'arrêter au premier échec.
+
+```js
+const [upload, quartier] = await Promise.allSettled([
+  envoyerPhoto(fichier),
+  geocoder(adresse),
+]);
+
+if (upload.status === 'rejected') {
+  return afficherErreur("La photo n'a pas pu être envoyée.");
+}
+const suggestion = quartier.status === 'fulfilled' ? quartier.value : null;
+```
+
+Pour la barre de progression, `fetch` ne sait pas suivre l'envoi : Léa enveloppe un `XMLHttpRequest` dans une promesse.
+
+```js
+function envoyerPhoto(fichier) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = (e) => { barre.value = e.loaded / e.total; }; // <progress>
+    xhr.onload = () => (xhr.status < 300 ? resolve(JSON.parse(xhr.responseText)) : reject(new Error(String(xhr.status))));
+    xhr.onerror = () => reject(new Error('Réseau'));
+    xhr.open('POST', '/api/photos');
+    xhr.send(fichier);
+  });
+}
+```
+</Scenario>
+
 ## Gestion d'erreur
 
 ### try/catch autour d'await
@@ -364,6 +413,33 @@ form.addEventListener('submit', async (event) => {
 Deux détails lui ont coûté une soirée. `fetch` ne rejette **pas** sa promesse sur une erreur 500 : sans le test `reponse.ok`, le message « envoyé » s'affichait même quand le serveur plantait. Et `role="status"` fait lire le message aux lecteurs d'écran, ce que Madame Dupond appréciera (épisode 5.3).
 </Scenario>
 
+<Scenario parcours="E" episode="6.2" moment="checkpoint" title="Enregistrer, puis prévenir">
+L'ordre compte : si Yanis diffusait la tâche aux autres onglets avant que le serveur l'accepte, un refus laisserait des onglets avec une tâche fantôme.
+
+```js
+const canal = new BroadcastChannel('tasky');
+
+async function creerTache(tache) {
+  const reponse = await fetch('/api/taches', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(tache),
+  });
+  if (!reponse.ok) throw new Error('Création refusée');
+
+  const creee = await reponse.json(); // avec l'identifiant du serveur
+  canal.postMessage({ type: 'tache-creee', tache: creee });
+  return creee;
+}
+
+canal.onmessage = ({ data }) => {
+  if (data.type === 'tache-creee') ajouterAuBoard(data.tache);
+};
+```
+
+`BroadcastChannel` ne renvoie pas le message à l'onglet qui l'émet : celui-ci ajoute la tâche lui-même, avec la valeur renvoyée par `creerTache`. Les autres onglets du même site la reçoivent.
+</Scenario>
+
 ## AbortController — annuler
 
 Quand l'utilisateur quitte une page, ferme un modal, ou tape une nouvelle recherche, **annule la requête en cours**.
@@ -449,6 +525,38 @@ try {
 À l'expiration, `fetch` rejette avec une `DOMException` nommée `TimeoutError`. Un abandon manuel via `controller.abort()` produirait une `AbortError` : distinguer les deux permet de ne pas afficher d'erreur quand c'est l'utilisateur qui a annulé.
 </Fragment>
 </Challenge>
+
+<Scenario parcours="C" episode="6.2" moment="checkpoint" title="Une recherche qui suit la frappe">
+Pour « tomate », Sami envoyait six requêtes, dont les réponses arrivaient dans le désordre. Il attend 300 ms de calme avant de chercher, et annule la requête précédente si une nouvelle part.
+
+```js
+function debounce(fn, ms) {
+  let minuteur;
+  return (...args) => {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => fn(...args), ms);
+  };
+}
+
+let controleur;
+const rechercher = debounce(async (texte) => {
+  controleur?.abort();
+  controleur = new AbortController();
+  try {
+    const reponse = await fetch(`/api/produits?q=${encodeURIComponent(texte)}`, {
+      signal: controleur.signal,
+    });
+    afficher(await reponse.json());
+  } catch (erreur) {
+    if (erreur.name !== 'AbortError') afficherErreur();
+  }
+}, 300);
+
+champ.addEventListener('input', () => rechercher(champ.value));
+```
+
+Le debounce réduit le nombre de requêtes ; l'annulation garantit que seule la dernière s'affiche, même si le réseau inverse l'ordre des réponses. Une requête annulée rejette avec `AbortError`, qu'il ne faut pas montrer comme une erreur.
+</Scenario>
 
 ## Generators et async iterators (avancé, optionnel)
 

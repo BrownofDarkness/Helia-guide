@@ -346,6 +346,51 @@ L'évènement ne se déclenche pas dans l'onglet qui a fait la modification : ce
 </Fragment>
 </Challenge>
 
+<Scenario parcours="C" episode="6.3" moment="checkpoint" title="Charger la suite avant qu’on l’atteigne">
+Pour les images, Sami découvre qu'il n'a besoin d'aucun script : `loading="lazy"` sur chaque `<img>` hors écran suffit. Il garde `IntersectionObserver` pour ce que le HTML ne sait pas faire : charger la page suivante du catalogue.
+
+```js
+let page = 1;
+const sentinelle = document.querySelector('#suite-catalogue');
+
+const observateur = new IntersectionObserver(
+  async ([entree]) => {
+    if (!entree.isIntersecting) return;
+    const suite = await chargerProduits(++page);
+    if (suite.length === 0) observateur.disconnect();
+    else afficher(suite);
+  },
+  { rootMargin: '600px' } // déclenche 600 px avant d'atteindre le bas
+);
+observateur.observe(sentinelle);
+```
+
+Il garde aussi un bouton « Voir plus de produits » sous la liste : le défilement infini seul empêche d'atteindre le pied de page et désoriente les lecteurs d'écran.
+</Scenario>
+
+<Scenario parcours="E" episode="6.3" moment="checkpoint" title="Glisser une carte">
+Yanis ajoute le glisser-déposer natif. Il faut trois évènements : le début du glissement, le survol d'une zone, et le dépôt.
+
+```js
+carte.draggable = true;
+carte.addEventListener('dragstart', (e) => {
+  e.dataTransfer.setData('text/plain', carte.dataset.id);
+});
+
+colonne.addEventListener('dragover', (e) => {
+  e.preventDefault(); // sans ça, le navigateur refuse le dépôt
+});
+
+colonne.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  deplacerTache(id, colonne.dataset.colonne); // la même fonction que les boutons
+});
+```
+
+L'API native est inutilisable au clavier et capricieuse sur écran tactile. Les boutons de l'épisode 5.3 restent donc en place, et le glisser-déposer appelle la même fonction `deplacerTache` : deux interfaces, une seule logique.
+</Scenario>
+
 ## Web Workers — paralléliser les calculs lourds
 
 Un Web Worker tourne dans un **vrai thread parallèle**. Pas d'accès au DOM, mais utile pour les calculs CPU-intensifs.
@@ -381,6 +426,35 @@ Voir [axe 2.4](/02-web/04-navigateur/#service-workers-et-pwa). Permet :
 
 C'est la base d'une **PWA**.
 
+<Scenario parcours="D" episode="6.3" moment="checkpoint" title="Le feed survit au métro">
+Léa enregistre un Service Worker qui intercepte les requêtes du feed : il tente le réseau, garde une copie de chaque réponse, et sert cette copie quand le réseau tombe.
+
+```js
+// main.js
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+```
+
+```js
+// sw.js — réseau d'abord, cache en secours, pour le feed uniquement
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (url.pathname !== '/api/demandes') return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((reponse) => {
+        const copie = reponse.clone();
+        caches.open('feed-v1').then((cache) => cache.put(event.request, copie));
+        return reponse;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});
+```
+
+Une réponse ne peut être lue qu'une fois, d'où le `clone()`. Dans le métro, le feed affiche les demandes de la dernière connexion, avec un bandeau « hors ligne » que Léa affiche grâce à l'évènement `offline`.
+</Scenario>
+
 ## History API — manipuler l'URL sans recharger
 
 ```js
@@ -398,6 +472,34 @@ window.addEventListener('popstate', (e) => {
 ```
 
 **C'est la base d'un router SPA** : on change l'URL sans recharger, on rend une nouvelle vue.
+
+<Scenario parcours="B" episode="6.3" moment="checkpoint" title="Vendredi 15 mai à 10:30">
+Les dates venaient de l'API en ISO et en UTC. Hugo les formate dans le fuseau du studio, quel que soit celui du téléphone :
+
+```js
+const formatCours = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Paris',
+});
+
+formatCours.format(new Date('2026-05-15T08:30:00Z')); // "vendredi 15 mai à 10:30"
+```
+
+Pour le rappel, il ne demande la permission de notifier qu'au clic sur « Me rappeler la veille », jamais au chargement de la page :
+
+```js
+boutonRappel.addEventListener('click', async () => {
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') programmerRappel(cours.id);
+});
+```
+
+Une notification locale ne part que si la page est ouverte. Pour un vrai rappel la veille, téléphone en poche, il faudra des notifications push envoyées par le serveur (axe 16).
+</Scenario>
 
 ## Clipboard, geolocation, file system — APIs récentes
 

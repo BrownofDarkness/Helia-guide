@@ -414,6 +414,53 @@ Les nombres JavaScript sont des flottants binaires : `0.1 + 0.2` vaut `0.3000000
 </Fragment>
 </Challenge>
 
+<Scenario parcours="B" episode="6.1" moment="checkpoint" title="Trois boutons, un filtre">
+Hugo garde la liste des cours dans un tableau, et ne touche jamais au tableau d'origine : filtrer renvoie une nouvelle liste.
+
+```js
+const cours = [
+  { titre: 'Vinyasa', type: 'yoga', jour: 'lundi', places: 3 },
+  { titre: 'Pilates au sol', type: 'pilates', jour: 'mardi', places: 0 },
+  { titre: 'Méditation guidée', type: 'meditation', jour: 'jeudi', places: 8 },
+];
+
+const filtrer = (type) => (type === 'tous' ? cours : cours.filter((c) => c.type === type));
+
+const boutons = document.querySelectorAll('[data-filtre]');
+boutons.forEach((bouton) =>
+  bouton.addEventListener('click', () => {
+    afficher(filtrer(bouton.dataset.filtre));
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+  })
+);
+```
+
+`aria-pressed` dit aux lecteurs d'écran quel filtre est actif ; Hugo s'en sert aussi en CSS (`[aria-pressed="true"]`) pour le style du bouton sélectionné. Un seul attribut pour l'état, l'accessibilité et l'apparence.
+</Scenario>
+
+<Scenario parcours="C" episode="6.1" moment="checkpoint" title="Chercher « pate », trouver « pâte »">
+La recherche de Sami combine le texte saisi et les allergènes exclus. Premier retour d'une testeuse : « pate » ne trouve pas les pâtes. Il normalise les accents des deux côtés.
+
+```js
+const normaliser = (s) =>
+  s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+function rechercher(produits, { texte, sansAllergenes }) {
+  const t = normaliser(texte);
+  return produits.filter(
+    (p) =>
+      normaliser(p.nom).includes(t) &&
+      sansAllergenes.every((a) => !p.allergenes.includes(a))
+  );
+}
+
+rechercher(catalogue, { texte: 'pate', sansAllergenes: ['gluten'] });
+// → pâtes de lentilles corail, pâtes de pois chiches…
+```
+
+`normalize('NFD')` sépare « â » en « a » suivi d'un accent combinant, que l'expression régulière supprime. `every` sur une liste vide renvoie `true` : sans allergène coché, aucun produit n'est exclu.
+</Scenario>
+
 ## Destructuration
 
 ```js
@@ -438,6 +485,25 @@ function greet({ name, age = 0 }) {
   return `${name}, ${age} ans`;
 }
 ```
+
+<Scenario parcours="E" episode="6.1" moment="checkpoint" title="Déplacer sans muter">
+Yanis modélise le board comme un tableau de tâches, chacune avec sa colonne. Déplacer une tâche crée un nouveau tableau ; regrouper par colonne sert à l'affichage.
+
+```js
+const taches = [
+  { id: 't1', titre: 'Acheter des plots', colonne: 'a-faire' },
+  { id: 't2', titre: 'Réserver le gymnase', colonne: 'en-cours' },
+];
+
+const deplacer = (taches, id, colonne) =>
+  taches.map((t) => (t.id === id ? { ...t, colonne } : t));
+
+const parColonne = Object.groupBy(deplacer(taches, 't1', 'en-cours'), (t) => t.colonne);
+// { 'en-cours': [ {…t1}, {…t2} ] }
+```
+
+`Object.groupBy` (ES2024) remplace le `reduce` qu'il aurait écrit à la main. Comme rien n'est modifié en place, il peut garder l'état précédent pour un bouton « Annuler » : il suffit de le conserver dans une variable.
+</Scenario>
 
 ## Spread et rest
 
@@ -493,6 +559,26 @@ module.exports = { foo, bar };
 ```
 
 **Préfère ESM** dans tous les projets modernes (`"type": "module"` dans `package.json`).
+
+<Scenario parcours="D" episode="6.1" moment="checkpoint" title="Un seul écouteur pour tout le feed">
+Le feed contient des dizaines de boutons « Répondre », et de nouvelles demandes arrivent sans recharger la page. Plutôt qu'un écouteur par bouton, Léa en pose un seul sur le conteneur :
+
+```js
+const feed = document.querySelector('#feed');
+const dialogue = document.querySelector('#repondre'); // un <dialog>
+
+feed.addEventListener('click', (event) => {
+  const bouton = event.target.closest('button[data-repondre]');
+  if (!bouton) return;
+
+  dialogue.querySelector('h2').textContent = `Répondre à ${bouton.dataset.auteur}`;
+  dialogue.querySelector('[name="demandeId"]').value = bouton.dataset.repondre;
+  dialogue.showModal();
+});
+```
+
+C'est la **délégation d'évènements** : le clic remonte jusqu'au conteneur, et `closest` retrouve le bouton concerné. Les demandes ajoutées plus tard fonctionnent sans rien rebrancher. `showModal()` rend le reste de la page inerte et ferme la fenêtre avec Échap.
+</Scenario>
 
 ## Optional chaining et nullish coalescing
 

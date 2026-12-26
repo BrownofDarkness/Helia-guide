@@ -25,19 +25,19 @@ Le mail arrive un mardi matin, transféré par Lina avec un simple « tu peux re
 Marie relit sa page et comprend qu'elle a codé pour elle-même : un grand écran, de bons yeux, une souris. Cette semaine, elle apprend à vérifier ce qu'elle ne voit pas : le contraste, le clavier, et ce qu'entend une personne qui utilise un lecteur d'écran.
 </Scenario>
 
-<Scenario parcours="B" episode="5.3">
+<Scenario parcours="B" episode="5.3" title="« Le bouton est minuscule »">
 Une élève d'Inès appelle : « impossible de cocher "yoga prénatal" dans le formulaire d'inscription, je suis sur smartphone, le bouton est minuscule ». Hugo découvre la **target size 24×24** de WCAG 2.2 et le focus visible. Il apprend aussi qu'**aria-label** sans contexte n'aide personne — il préfère utiliser des balises sémantiques natives.
 </Scenario>
 
-<Scenario parcours="C" episode="5.3">
+<Scenario parcours="C" episode="5.3" title="L’audit RGAA approche">
 Sami sait que son catalogue va passer un audit RGAA externe (l'EAA entre en vigueur, son cabinet d'avocat l'a alerté). Il vise **WCAG 2.2 niveau AA** dès la V1 — moins cher que de patcher après. Il code avec axe DevTools ouvert en permanence et teste systématiquement à la souris ET au clavier ET avec NVDA.
 </Scenario>
 
-<Scenario parcours="D" episode="5.3">
+<Scenario parcours="D" episode="5.3" title="Ceux qui en ont le plus besoin">
 Plusieurs voisins de Léa sont âgés ou en situation de handicap — c'est même **eux qui ont le plus besoin de CoupDeMain** pour demander de l'aide. Si l'app n'est pas accessible, Léa rate sa cible. Elle vise WCAG AA strict : navigation clavier complète, NVDA-friendly, contrastes ≥ 4.5:1, focus visibles partout.
 </Scenario>
 
-<Scenario parcours="E" episode="5.3">
+<Scenario parcours="E" episode="5.3" title="Déplacer une tâche au clavier">
 Yanis sait que dans une vraie boîte, l'a11y est **non négociable** sur les apps internes (loi française, EAA, etc.). Il code Tasky comme s'il devait passer un audit interne. Le drag & drop kanban devient son cas dur : comment **déplacer une tâche au clavier seul** ? Il découvre les patterns ARIA et la lib `dnd-kit`.
 </Scenario>
 
@@ -266,6 +266,103 @@ Sur la plupart des sites, tu trouveras au moins un de ces quatre problèmes :
 - **Défilement horizontal au zoom** : une largeur fixe en `px`. Remplace-la par `max-width` et des unités relatives.
 </Fragment>
 </Challenge>
+
+<Scenario parcours="B" episode="5.3" moment="checkpoint" title="Toute la ligne est cliquable">
+Le problème de l'élève n'est pas la case à cocher, c'est sa zone tactile : 13 pixels. Hugo transforme chaque option en ligne entière cliquable, et rend le focus visible.
+
+```css
+.choix-cours label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px; /* bien au-delà du minimum de 24 px */
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.choix-cours input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+:focus-visible {
+  outline: 3px solid #1f6f5c;
+  outline-offset: 2px;
+}
+```
+
+WCAG 2.2 exige au moins 24 × 24 px pour une cible (critère 2.5.8, niveau AA) ; 44 px est la recommandation du niveau AAA et des guides iOS. Le `<label>` qui enveloppe la case rend toute la ligne cliquable, sans une ligne de JavaScript.
+</Scenario>
+
+<Scenario parcours="C" episode="5.3" moment="checkpoint" title="Sauter les 200 produits">
+Au clavier, Sami doit traverser l'en-tête, les huit catégories et une vingtaine de filtres avant d'atteindre le premier produit. Il ajoute un lien d'évitement, premier élément focusable de la page :
+
+```html
+<body>
+  <a class="evitement" href="#catalogue">Aller au catalogue</a>
+  <header>…</header>
+  <nav aria-label="Catégories">…</nav>
+  <main id="catalogue" tabindex="-1">…</main>
+</body>
+```
+
+```css
+.evitement {
+  position: absolute;
+  transform: translateY(-200%);
+}
+.evitement:focus {
+  transform: translateY(0.5rem);
+}
+```
+
+Le lien est invisible jusqu'à ce qu'on appuie sur Tab. Le `tabindex="-1"` sur `<main>` garantit que le focus s'y déplace vraiment dans tous les navigateurs. C'est le premier point que contrôlent les auditeurs RGAA (critère 12.7).
+</Scenario>
+
+<Scenario parcours="D" episode="5.3" moment="checkpoint" title="Zoom à 200 %">
+Plusieurs voisins de Léa règlent la taille du texte de leur téléphone au maximum. Elle teste CoupDeMain avec le zoom du navigateur à 200 %, et trouve deux pièges.
+
+Le premier : une hauteur fixe sur les cartes, qui coupe le texte agrandi. Le second : des tailles en pixels, qui ignorent le réglage de l'utilisateur.
+
+```css
+/* Avant */
+.demande { height: 120px; font-size: 14px; }
+
+/* Après */
+.demande { min-height: 7.5rem; font-size: 0.875rem; } /* suit les réglages */
+```
+
+Elle vérifie aussi les avatars : le nom de la voisine est écrit juste à côté, donc l'image est décorative.
+
+```html
+<img src="/avatars/42.webp" alt="" width="48" height="48" />
+<p class="auteur">Fatou, rue Robespierre</p>
+```
+
+Un `alt="Avatar de Fatou"` aurait fait lire le prénom deux fois. Un `alt` vide dit au lecteur d'écran d'ignorer l'image.
+</Scenario>
+
+<Scenario parcours="E" episode="5.3" moment="checkpoint" title="Le glisser-déposer a une alternative">
+Glisser une carte est impossible au clavier. Yanis garde ses boutons de l'épisode 5.1 et ajoute une annonce pour les lecteurs d'écran, qui ne voient pas la carte changer de colonne.
+
+```html
+<article>
+  <h3 id="t-42">Acheter des plots</h3>
+  <button type="button" aria-describedby="t-42" data-deplacer="en-cours">
+    Passer en « En cours »
+  </button>
+</article>
+
+<!-- Une seule zone d'annonce pour toute la page -->
+<p id="annonce" class="sr-only" aria-live="polite"></p>
+```
+
+```js
+// Après le déplacement :
+document.querySelector('#annonce').textContent =
+  '« Acheter des plots » déplacée dans la colonne En cours.';
+```
+
+`aria-live="polite"` fait lire le nouveau texte dès que le lecteur d'écran a fini sa phrase. La zone doit exister dans la page **avant** que son contenu change, sinon certaines combinaisons navigateur et lecteur ne l'annoncent pas.
+</Scenario>
 
 ## Tester l'accessibilité
 

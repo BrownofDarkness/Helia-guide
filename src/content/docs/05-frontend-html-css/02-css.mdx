@@ -27,19 +27,19 @@ La structure de la page tient debout, mais Lina a raison : on dirait un document
 Marie se fixe trois objectifs pour la semaine : aligner les cartes de pains avec <Term>Flexbox</Term> puis <Term>Grid</Term>, poser une palette « or et brun » dans des variables CSS, et que tout reste lisible sur le téléphone de Lina, qui ne regarde le site que sur mobile.
 </Scenario>
 
-<Scenario parcours="B" episode="5.2">
+<Scenario parcours="B" episode="5.2" title="Le planning en liste à puces">
 Hugo a la structure HTML du studio. Pour l'instant le planning hebdomadaire est… une liste à puces. Pas vraiment vendeur pour un studio yoga & danse. Il va monter une grille hebdo avec **CSS Grid**, aligner les profils des profs en **Flexbox**, et poser une palette douce (verts d'eau + cream).
 </Scenario>
 
-<Scenario parcours="C" episode="5.2">
+<Scenario parcours="C" episode="5.2" title="Un catalogue illisible">
 Sami a 200 fiches produit générées. Sans CSS, c'est illisible : tout en colonne, pas de séparation, images sans cadre. Il faut un **catalogue responsive** (3 colonnes desktop, 2 tablette, 1 mobile), des cartes avec ombres douces, et un mode sombre pour économiser la batterie sur mobile. Mobile-first dès le 1ᵉʳ jour.
 </Scenario>
 
-<Scenario parcours="D" episode="5.2">
+<Scenario parcours="D" episode="5.2" title="Un feed en cartes">
 Léa a la structure du feed CoupDeMain. Elle vise mobile-first car ses voisins consultent depuis leur téléphone. Elle veut un **feed cards** avec photos rondes, tags colorés par type de demande (entraide / objet / info), et un mode sombre par défaut. Pour les modales et drawers, elle prépare déjà le terrain pour Radix UI plus tard.
 </Scenario>
 
-<Scenario parcours="E" episode="5.2">
+<Scenario parcours="E" episode="5.2" title="Trois colonnes qui remplissent l’écran">
 Yanis a son squelette kanban en HTML. Mais sans CSS, ce sont des `<ul>` empilés. Il lui faut **3 colonnes côte à côte** (To do / In progress / Done) qui remplissent l'écran, des cartes draggables, et un thème sombre / clair selon préférence système. Il sait que le drag visuel dépend beaucoup de la qualité CSS.
 </Scenario>
 
@@ -228,6 +228,35 @@ Pour les mises en page **en une dimension** (ligne **ou** colonne).
 .card .actions { margin-top: auto; }
 ```
 
+<Scenario parcours="D" episode="5.2" moment="checkpoint" title="Des tags qui ne parlent pas que par la couleur">
+Chaque demande du feed est une ligne Flexbox : l'avatar à gauche, le texte qui prend le reste. Le type de demande est un tag coloré, mais toujours écrit en toutes lettres.
+
+```css
+.demande {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.demande img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0; /* l'avatar ne s'écrase jamais */
+}
+.tag { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; }
+.tag[data-type="objet"]   { background: #dbeafe; color: #1e3a8a; }
+.tag[data-type="service"] { background: #dcfce7; color: #14532d; }
+.tag[data-type="info"]    { background: #fef3c7; color: #78350f; }
+```
+
+```html
+<span class="tag" data-type="service">Coup de main</span>
+```
+
+Une voisine daltonienne ne distingue peut-être pas le vert du jaune, mais elle lit « Coup de main ». La couleur aide à scanner le feed ; elle n'est jamais la seule information.
+</Scenario>
+
 ## CSS Grid — la 2D
 
 Pour les mises en page **en 2 dimensions** (lignes ET colonnes).
@@ -373,6 +402,59 @@ La règle 2 est gratuite avec Grid : les éléments d'une même ligne s'étirent
 </Fragment>
 </Challenge>
 
+<Scenario parcours="B" episode="5.2" moment="checkpoint" title="Une semaine en grille">
+Hugo place les cours sur une grille hebdomadaire : une colonne pour les heures, sept pour les jours, une ligne par demi-heure. Chaque cours se positionne avec trois variables.
+
+```css
+.planning {
+  display: grid;
+  grid-template-columns: 4rem repeat(7, minmax(8rem, 1fr));
+  grid-template-rows: auto repeat(28, 1.5rem); /* 7 h – 21 h, par demi-heure */
+  gap: 2px;
+  overflow-x: auto; /* défilement horizontal sur petit écran */
+}
+.cours {
+  grid-column: var(--jour);                   /* 2 = lundi … 8 = dimanche */
+  grid-row: var(--debut) / span var(--duree);
+}
+```
+
+```html
+<article class="cours" style="--jour: 3; --debut: 8; --duree: 2">
+  <h3>Vinyasa</h3>
+  <p>Mardi, 10 h – 11 h · Inès</p>
+</article>
+```
+
+Le placement visuel ne change pas l'ordre du HTML : Hugo écrit les cours dans l'ordre chronologique, pour qu'un lecteur d'écran les lise dans l'ordre de la semaine et non dans l'ordre de la grille.
+</Scenario>
+
+<Scenario parcours="E" episode="5.2" moment="checkpoint" title="Un board à la hauteur de l’écran">
+Yanis veut des colonnes côte à côte qui occupent toute la hauteur, chacune avec son propre défilement :
+
+```css
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16rem, 1fr);
+  gap: 1rem;
+  height: calc(100dvh - 4rem); /* moins la barre du haut */
+  overflow-x: auto;
+}
+.colonne {
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* sans ça, la liste ne défile pas */
+}
+.colonne ul {
+  overflow-y: auto;
+  flex: 1;
+}
+```
+
+Le `min-height: 0` lui a coûté une heure : par défaut, un enfant de flex refuse de devenir plus petit que son contenu, donc la liste déborde au lieu de défiler. `100dvh` suit la hauteur réellement visible sur mobile, barre d'adresse comprise.
+</Scenario>
+
 ## Responsive design
 
 ### Mobile first — par défaut
@@ -514,6 +596,34 @@ Tailwind génère automatiquement les utilities correspondantes (`bg-primary`, `
   }
 }
 ```
+
+<Scenario parcours="C" episode="5.2" moment="checkpoint" title="Le mode sombre en quatre variables">
+Sami définit ses couleurs une seule fois et les inverse selon la préférence du système :
+
+```css
+:root {
+  color-scheme: light dark;
+  --fond: #fbfaf6;
+  --carte: #ffffff;
+  --texte: #1d2a1f;
+  --accent: #2f6b3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #111712;
+    --carte: #1a231c;
+    --texte: #e6efe7;
+    --accent: #7cc48a;
+  }
+}
+
+body { background: var(--fond); color: var(--texte); }
+.produit { background: var(--carte); }
+```
+
+`color-scheme` demande aussi au navigateur d'adapter ses propres éléments : barres de défilement, champs de formulaire, cases à cocher. Sur un écran OLED, des pixels sombres consomment moins : un argument que Sami reprend dans sa page « Notre démarche ».
+</Scenario>
 
 ## Animations et transitions
 
