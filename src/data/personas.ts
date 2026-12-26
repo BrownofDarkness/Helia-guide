@@ -37,7 +37,7 @@ export const PERSONAS: Record<ParcoursId, Persona> = {
     domain: 'boulangerie-lina.fr',
     pitch: 'Mettre en ligne la boulangerie artisanale de sa sœur, du site vitrine au click & collect.',
     who: '32 ans, ex-prof d’histoire en reconversion',
-    coverage: 'Axes 1 à 14',
+    coverage: 'Axes 1 à 17',
     href: '/fil-rouge/marie/',
   },
   B: {
@@ -49,7 +49,7 @@ export const PERSONAS: Record<ParcoursId, Persona> = {
     domain: 'studio-pulse.fr',
     pitch: 'Digitaliser le studio de yoga de sa cousine : planning, abonnements, paiement.',
     who: '28 ans, ex-commercial en reconversion',
-    coverage: 'Axes 1 à 14',
+    coverage: 'Axes 1 à 17',
     href: '/fil-rouge/hugo/',
   },
   C: {
@@ -61,7 +61,7 @@ export const PERSONAS: Record<ParcoursId, Persona> = {
     domain: 'greenbox.shop',
     pitch: 'Lancer sa boutique d’épicerie zéro-déchet livrée à vélo.',
     who: '35 ans, ex-ingénieur télécom devenu entrepreneur',
-    coverage: 'Axes 1 à 14',
+    coverage: 'Axes 1 à 17',
     href: '/fil-rouge/sami/',
   },
   D: {
@@ -73,7 +73,7 @@ export const PERSONAS: Record<ParcoursId, Persona> = {
     domain: 'coupdemain.app',
     pitch: 'Créer une plateforme d’entraide entre voisins, jusqu’au temps réel et au mobile.',
     who: '22 ans, étudiante en informatique',
-    coverage: 'Axes 1 à 16 — le plus complet',
+    coverage: 'Axes 1 à 17 — le plus complet',
     href: '/fil-rouge/lea/',
   },
   E: {
@@ -85,7 +85,7 @@ export const PERSONAS: Record<ParcoursId, Persona> = {
     domain: 'tasky.club',
     pitch: 'Développer le gestionnaire de tâches de son association sportive.',
     who: '26 ans, dev junior en scale-up et bénévole associatif',
-    coverage: 'Axes 1 à 15',
+    coverage: 'Axes 1 à 17',
     href: '/fil-rouge/yanis/',
   },
 };

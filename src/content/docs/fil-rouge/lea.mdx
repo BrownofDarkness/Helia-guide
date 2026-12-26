@@ -6,17 +6,26 @@ sidebar:
   label: Léa
 ---
 
+import PersonaHeader from '../../../components/PersonaHeader.astro';
+import PersonaJourney from '../../../components/PersonaJourney.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-## Le pitch
+<PersonaHeader
+  parcours="D"
+  quote="Trois cents messages par jour sur le canal du quartier, et personne ne retrouve rien."
+/>
 
-**Léa**, 22 ans, étudiante en informatique. Le canal Telegram bordélique de son quartier (Bagnolet, banlieue est de Paris) est plein de demandes : *« qui prête un escabeau ? »*, *« besoin d'aide pour déménager samedi »*, *« cherche garde de chat 3 jours »*. C'est précieux mais ingérable — les messages se perdent, pas de modération, pas de profil.
+## Le point de départ
 
-Léa propose à 30 voisins de migrer vers une vraie plateforme. C'est son projet de fin de licence + son potentiel premier produit indie.
+Léa a 22 ans et termine sa licence d'informatique. Le canal Telegram de son quartier, à Bagnolet, déborde : *« qui prête un escabeau ? »*, *« besoin de bras samedi pour un déménagement »*, *« cherche quelqu'un pour nourrir mon chat trois jours »*. C'est précieux, mais ingérable : les demandes se noient, personne ne modère, on ne sait jamais à qui on parle.
 
-## Le projet : « CoupDeMain »
+Elle propose à trente voisins de tester une vraie plateforme, **CoupDeMain**. Ce sera son projet de fin de licence, et peut-être son premier produit.
 
-| | |
+Avant d'écrire une ligne, elle interroge huit voisins. Aucun ne veut plus de fonctionnalités : tous veulent moins de bruit. CoupDeMain sera donc mobile, filtré, installable, et devra marcher dans le métro.
+
+## Le projet
+
+| Aspect | Choix |
 |---|---|
 | **Type** | Plateforme d'entraide locale, multi-quartier, mobile-first |
 | **Cible** | Habitants d'un quartier (rayon ~ 1 km) |
@@ -30,74 +39,21 @@ Léa propose à 30 voisins de migrer vers une vraie plateforme. C'est son projet
 | **IA** | Claude Haiku pour la pré-modération des signalements |
 | **Hébergement** | Fly.io (multi-région européen pour latence) |
 
-## L'arc narratif (axes 5 à 8)
+## Le parcours, épisode par épisode
 
-### Axe 5 — Vitrine
+Chaque épisode ouvre un chapitre du guide. Léa y rencontre un problème réel ; le chapitre t'apprend ce qu'il faut pour le résoudre ; elle l'applique, et le projet avance.
 
-| Sous-axe | Épisode |
-|---|---|
-| 5.1 HTML | Léa structure : feed des demandes, profil voisin, formulaire de demande. Mobile-first dès le début. |
-| 5.2 CSS | Grid pour le feed, Flex pour les cartes. Mode sombre par défaut (économie batterie mobile). |
-| 5.3 A11y | Plusieurs voisins âgés ou malvoyants. WCAG 2.2 AA visé. Contrastes ≥ 4.5:1, focus visibles partout. |
+<PersonaJourney parcours="D" />
 
-### Axe 6 — JS / TS
+<Aside type="tip" title="Le plus complet techniquement">
+Temps réel, PWA hors ligne, CRDT et modération par IA : si tu veux un seul fil rouge qui couvre les axes 1 à 16 sans bascule, prends Léa.
+</Aside>
 
-| Sous-axe | Épisode |
-|---|---|
-| 6.1 JS | Filtres du feed : par type (objet, service, info), par distance, par date. État local complexe. |
-| 6.2 Async | Création de demande : photo + titre + description, upload progressif, prévisualisation. |
-| 6.3 APIs navigateur | Géolocalisation, Web Notifications (push), Service Worker (offline + sync différée). |
-| 6.4 TypeScript | Léa type le domaine : Demande, User, Message, Signalement. Discriminated unions pour les types de demande. |
-
-### Axe 7 — Frameworks
-
-| Sous-axe | Épisode |
-|---|---|
-| 7.1 Concepts communs | Le feed temps réel + chat partagé impose un framework moderne. |
-| 7.2 React | Composants : Feed, DemandeCard, ChatDrawer, ProfileSheet. |
-| 7.3 Alternatives | Léa teste Svelte 5 sur un prototype, séduisant mais reste sur React (écosystème PWA + Yjs). |
-| 7.4 Next.js | App Router + Server Components pour le feed initial, client pour les updates live. |
-| 7.5 Build | PWA : manifeste, icônes adaptatives, Service Worker via Workbox. Score Lighthouse PWA 100. |
-| 7.6 Design system | Tailwind v4 + Radix UI pour les modales, drawers et menus accessibles. |
-
-### Axe 8 — Backend
-
-| Sous-axe | Épisode |
-|---|---|
-| 8.0 Concepts communs | API REST pour les demandes, WebSocket pour le chat et la présence. |
-| 8.1 Node + Hono | API + Yjs server. Premier déploiement multi-région Fly.io. |
-| 8.2 Auth + sécu | Magic link + Apple Sign-In. Isolation forte des messages privés (RLS Postgres). |
-| 8.3 Modération | Endpoint signalement → Claude Haiku qui pré-classe (spam / harcèlement / OK) → file de modération humaine. |
-
-## Spécialisations couvertes (axe 16)
-
-C'est **le parcours le plus complet** sur l'axe 16 :
-
-| Sous-axe 16 | Couverture |
-|---|---|
-| 16.1 Mobile & cross-platform | Oui, PWA installable, push notifications |
-| 16.2 Temps réel & collaboratif | Oui, WebSocket, Yjs pour le chat collaboratif |
-| 16.3 3D, jeu, créatif | Non, pas pertinent |
-| 16.4 IA appliquée | Oui, Claude Haiku pour modération |
-| 16.5 Edge & WebAssembly | multi-région Fly mais pas Cloudflare Workers |
-| 16.6 Web3 | Non, pas pertinent |
-
-## Incidents naturels qu'on rencontre plus loin
-
-- **Axe 12 sécu** : un voisin tente de récupérer la liste des emails via une faille IDOR. Léa découvre l'autorisation par ressource.
-- **Axe 12 RGPD** : messages privés entre voisins → registre des traitements + DPO bénévole.
-- **Axe 13 perf** : feed scroll infini sur mobile bas-de-gamme. Léa virtualise la liste.
-- **Axe 13 a11y** : un voisin malentendant veut être notifié visuellement plutôt qu'au son. Customisation des notifs.
-- **Axe 14 DevOps** : sticky sessions Fly + Redis pub/sub pour le fan-out des messages.
-- **Axe 16.4 IA** : faux positif sur la modération (Claude classe une demande de garde d'enfant comme suspecte). Léa ajoute une boucle humaine.
-
-## Pourquoi Léa te conviendrait
+## Pourquoi suivre Léa
 
 - Tu es motivé par le **social, la communauté, l'inclusion**.
 - Tu veux toucher au **temps réel** (chat, présence) et au **mobile PWA**.
 - Tu t'intéresses à l'**IA appliquée** (modération automatisée).
 - Tu veux un parcours qui couvre **tout** sans bascule, axe 1 à axe 16.
 
-<Aside type="tip">
-**Le plus complet techniquement**. Si tu veux un seul fil rouge qui te porte du débutant au senior tout en touchant aux spécialisations modernes (real-time, PWA, IA), prends Léa.
-</Aside>
+Tu peux changer de personnage à tout moment, depuis le bouton en bas à droite de chaque page. Le contenu technique reste le même : seul le projet change.

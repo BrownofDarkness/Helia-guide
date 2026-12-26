@@ -41,86 +41,10 @@ Marie a un mois de congés devant elle. Elle propose de faire le site. Elle ne s
 
 Chaque épisode ouvre un chapitre du guide. Marie y rencontre un problème réel ; le chapitre t'apprend ce qu'il faut pour le résoudre ; elle l'applique, et le projet avance.
 
-<PersonaJourney
-  parcours="A"
-  axes={[
-    {
-      axe: 5,
-      title: 'La vitrine en HTML et CSS',
-      href: '/05-frontend-html-css/',
-      episodes: [
-        { id: '5.1', title: 'Lina ne trouve pas son propre numéro', text: 'Une page faite de div, restructurée avec les bonnes balises. Le téléphone devient cliquable sur mobile.', href: '/05-frontend-html-css/01-html/' },
-        { id: '5.2', title: '« C’est tout gris et tout est collé à gauche »', text: 'Une grille de pains responsive sans media query, et la palette or et brun dans des variables CSS.', href: '/05-frontend-html-css/02-css/' },
-        { id: '5.3', title: 'Le mail de Madame Dupond', text: 'Une cliente malvoyante ne voit pas le bouton de commande. Contrastes, clavier, lecteur d’écran.', href: '/05-frontend-html-css/03-accessibilite/' },
-      ],
-    },
-    {
-      axe: 6,
-      title: 'Le panier en JavaScript',
-      href: '/06-javascript-typescript/',
-      episodes: [
-        { id: '6.1', title: 'Le bouton qui ne fait rien', text: 'Premières fonctions, manipulation du DOM, état du panier en mémoire.', href: '/06-javascript-typescript/01-javascript/' },
-        { id: '6.2', title: 'Trois secondes de silence', text: 'Le formulaire de contact part, mais rien ne le montre. fetch, await et un état de chargement.', href: '/06-javascript-typescript/02-async/' },
-        { id: '6.3', title: 'Le panier disparaît au rechargement', text: 'Persister le panier avec localStorage et le synchroniser entre onglets.', href: '/06-javascript-typescript/03-apis-navigateur/' },
-        { id: '6.4', title: 'Un pain sans prix', text: 'Un produit sans prix passe en production. Marie ajoute des types TypeScript : plus jamais.', href: '/06-javascript-typescript/04-typescript/' },
-      ],
-    },
-    {
-      axe: 7,
-      title: 'Passer à un framework',
-      href: '/07-frameworks-frontend/',
-      episodes: [
-        { id: '7.1', title: 'Le panier, nid à bugs', text: 'Marie comprend pourquoi les frameworks existent.', href: '/07-frameworks-frontend/01-concepts-communs/' },
-        { id: '7.2', title: 'Migration progressive', text: 'Le panier passe en React, avec un seul état remonté au bon endroit.', href: '/07-frameworks-frontend/02-react/' },
-        { id: '7.3', title: 'Et Vue, et Svelte ?', text: 'Les pages sans interaction passent en Astro ; le panier devient un îlot React.', href: '/07-frameworks-frontend/03-alternatives/' },
-        { id: '7.4', title: 'Le blog des recettes', text: 'Lina veut publier ses recettes : génération statique et SEO local.', href: '/07-frameworks-frontend/04-meta-frameworks/' },
-        { id: '7.5', title: 'De 280 à 80 Ko', text: 'Le bundle initial fond, Lighthouse remonte de 67 à 94.', href: '/07-frameworks-frontend/05-outils-build/' },
-        { id: '7.6', title: 'Trois composants partagés', text: 'Tailwind v4, et des Button, Card et Input réutilisés partout.', href: '/07-frameworks-frontend/06-design-systems/' },
-      ],
-    },
-    {
-      axe: 8,
-      title: 'Un vrai backend',
-      href: '/08-backend/',
-      episodes: [
-        { id: '8.0', title: 'Voir les commandes en direct', text: 'Routes REST, comptes clients par lien magique, cookie HttpOnly et SameSite.', href: '/08-backend/00-concepts-communs/' },
-        { id: '8.1', title: 'L’API des commandes', text: 'Hono, Zod et Drizzle : le serveur recalcule les prix, Lina suit ses commandes sur /admin.', href: '/08-backend/01-nodejs-typescript/' },
-        { id: '8.2', title: 'Et si c’était Django ?', text: 'Détour : ce que l’admin auto-généré de Django aurait apporté.', href: '/08-backend/02-python/' },
-        { id: '8.3', title: 'La pâtisserie en Laravel', text: 'Détour : Laravel, et pourquoi Marie reste en TypeScript.', href: '/08-backend/03-php/' },
-      ],
-    },
-    {
-      axe: 12,
-      kind: 'incident',
-      title: 'Un commentaire piégé',
-      href: '/12-securite/01-owasp/',
-      episodes: [
-        { id: '12', title: 'Du JavaScript dans un avis client', text: 'Quelqu’un tente d’injecter un script dans le formulaire de commentaires. Marie découvre le XSS.' },
-      ],
-    },
-    {
-      axe: 13,
-      kind: 'incident',
-      title: 'Cinquante photos de pains',
-      href: '/13-performance-a11y/02-frontend/',
-      episodes: [
-        { id: '13', title: 'Six secondes de chargement', text: 'Le LCP grimpe à 6 s. Conversion en AVIF et srcset, puis un audit axe-core qui révèle 4 violations.' },
-      ],
-    },
-    {
-      axe: 14,
-      kind: 'incident',
-      title: 'Déployer sans y penser',
-      href: '/14-devops/01-cicd/',
-      episodes: [
-        { id: '14', title: 'Un push, une mise en ligne', text: 'Pipeline GitHub Actions et déploiement automatique sur Vercel.' },
-      ],
-    },
-  ]}
-/>
+<PersonaJourney parcours="A" />
 
-<Aside type="note" title="Et après l'axe 14 ?">
-Pour le temps réel (un chat avec Lina) et l'application mobile, Marie passe le relais au [parcours de Léa](/fil-rouge/lea/), plus complet sur ces sujets.
+<Aside type="note" title="Plus loin dans le temps réel">
+Marie se contente d'un indicateur discret en Server-Sent Events. Pour un vrai chat, de la présence et de la collaboration sans conflit, suis le [parcours de Léa](/fil-rouge/lea/) à l'axe 16.
 </Aside>
 
 ## Pourquoi suivre Marie

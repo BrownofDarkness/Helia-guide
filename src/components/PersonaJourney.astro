@@ -3,7 +3,8 @@
  * PersonaJourney — frise des épisodes d'un personnage, groupés par axe.
  *
  * Usage :
- *   <PersonaJourney parcours="A" axes={[
+ *   <PersonaJourney parcours="A" />          ← frise extraite des arcs des axes
+ *   <PersonaJourney parcours="A" axes={[     ← ou données explicites
  *     { axe: 5, title: 'La vitrine', href: '/05-frontend-html-css/', episodes: [
  *       { id: '5.1', title: '…', text: '…', href: '/05-…/01-html/' },
  *     ]},
@@ -12,11 +13,14 @@
 import Icon from './Icon.astro';
 import type { ParcoursId } from '../data/personas';
 import { AXES } from '../data/axes';
+import { getJourney } from '../data/journeys';
 
 interface Episode {
   id: string;
   title: string;
-  text: string;
+  text?: string;
+  /** HTML déjà échappé (frise automatique). */
+  html?: string;
   href?: string;
 }
 interface AxeArc {
@@ -28,10 +32,11 @@ interface AxeArc {
 }
 interface Props {
   parcours: ParcoursId;
-  axes: AxeArc[];
+  axes?: AxeArc[];
 }
 
-const { parcours, axes } = Astro.props;
+const { parcours } = Astro.props;
+const axes: AxeArc[] = Astro.props.axes ?? getJourney(parcours);
 ---
 
 <ol class="journey not-content" data-parcours={parcours}>
@@ -54,7 +59,7 @@ const { parcours, axes } = Astro.props;
                 <span class="jr-ep-id">{e.id}</span>
                 <span class="jr-ep-body">
                   <strong>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</strong>
-                  <span>{e.text}</span>
+                  {e.html ? <span set:html={e.html} /> : <span>{e.text}</span>}
                 </span>
               </li>
             ))}
@@ -129,4 +134,5 @@ const { parcours, axes } = Astro.props;
   .jr-ep-body strong { color: var(--h-ink); font-weight: 600; }
   .jr-ep-body a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 0.2em; }
   .jr-ep-body a:hover { color: var(--h-accent); }
+  .jr-ep-body :global(code) { font-size: 0.85em; }
 </style>
