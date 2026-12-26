@@ -4,12 +4,63 @@ description: Firebase, Supabase, Clerk, Stripe… savoir quand déléguer le bac
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : composer une application moderne en assemblant des services managés, et reconnaître quand revenir à un backend custom.
+> **Objectif global** : composer une application moderne en assemblant des services managés, et reconnaître quand revenir à un backend custom.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="10" moment="arc" title="Composer plutôt que tout coder">
+Deux épisodes attendent Marie dans cet axe :
+
+1. **10.1 · Supabase, ou pas ?** Supabase aurait été plus rapide ; Marie garde son backend et délègue l’authentification.
+2. **10.2 · Payer à la commande.** Stripe, Resend et PostHog, chacun remplaçable.
+
+À la fin de l’axe, les clientes paient en ligne et reçoivent leur confirmation.
+</Scenario>
+
+<Scenario parcours="B" episode="10" moment="arc" title="Les services de Studio Pulse">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **10.1 · Tout-en-un, mais pas tout.** Supabase pour les photos des profs, Hono pour les réservations.
+2. **10.2 · Des carnets de cours.** Stripe Subscriptions, rappels J-1 et campagnes d’Inès.
+
+À la fin de l’axe, Inès vend ses carnets en ligne.
+</Scenario>
+
+<Scenario parcours="C" episode="10" moment="arc" title="Une stack composable">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **10.1 · Pas de BaaS, par principe.** Aucun BaaS complet, pour éviter de dépendre d’un seul fournisseur.
+2. **10.2 · Paiement, TVA et analytics.** Stripe Tax, Plausible et Cloudflare Images.
+
+À la fin de l’axe, chaque brique de GreenBox peut être remplacée.
+</Scenario>
+
+<Scenario parcours="D" episode="10" moment="arc" title="Les briques de CoupDeMain">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **10.1 · Supabase pour les photos.** Supabase pour l’auth et les photos, un serveur dédié pour le CRDT.
+2. **10.2 · Auth, push et modération.** Better Auth, notifications push et modération par IA.
+
+À la fin de l’axe, CoupDeMain envoie des notifications et filtre les abus.
+</Scenario>
+
+<Scenario parcours="E" episode="10" moment="arc" title="Les services de Tasky">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **10.1 · Une stack lisible.** Pas de BaaS : une stack lisible, cohérente avec taskly-api.
+2. **10.2 · Être prévenu avant l’asso.** Resend, Better Stack et Sentry.
+
+À la fin de l’axe, Yanis est prévenu d’une panne avant l’association.
+</Scenario>
 
 ## Prérequis
 

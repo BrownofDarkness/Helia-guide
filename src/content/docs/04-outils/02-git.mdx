@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : ne plus avoir peur de Git. Comprendre ce qu'est un commit, savoir réécrire l'historique proprement, et toujours pouvoir récupérer un travail perdu.
+> **Objectif** : ne plus avoir peur de Git. Comprendre ce qu'est un commit, savoir réécrire l'historique proprement, et toujours pouvoir récupérer un travail perdu.
 
 <ObjectiveList items={[
   "Expliquer ce qu'est un commit (un snapshot, pas un diff)",
@@ -144,8 +144,8 @@ Crée un **commit de merge** qui a deux parents.
   `}
 />
 
-✅ Préserve l'historique réel.
-❌ Historique « complexe » à long terme (beaucoup de commits de merge).
+- **Avantage** : préserve l'historique réel.
+- **Limite** : historique « complexe » à long terme (beaucoup de commits de merge).
 
 #### Option 2 — Rebase
 
@@ -168,8 +168,8 @@ git merge feat/login      # fast-forward, pas de merge commit
   `}
 />
 
-✅ Historique linéaire, lisible.
-❌ Réécrit l'historique : **dangereux sur des branches partagées** !
+- **Avantage** : historique linéaire, lisible.
+- **Limite** : réécrit l'historique : **dangereux sur des branches partagées** !
 
 <Aside type="caution" title="La règle d'or du rebase">
 **Ne jamais rebaser une branche que d'autres ont déjà tirée.** Tu réécris des hashs de commits qui existent déjà ailleurs. Sur ta branche locale uniquement (avant push), c'est sûr.

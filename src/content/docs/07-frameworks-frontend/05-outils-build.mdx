@@ -4,6 +4,8 @@ description: Vite, esbuild, SWC, Webpack, Rollup — comprendre tree-shaking, co
 sidebar:
   order: 5
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,27 +17,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="10">
+<Scenario parcours="A" episode="7.5" title="De 280 à 80 Ko">
 Marie regarde son `npm run build` : 280 KB de JS pour un panier basique. Énorme. Elle découvre `vite-bundle-visualizer` et voit qu'elle a importé toute la lib `lodash` pour un seul `debounce`. Avec un import nommé + tree-shaking, elle passe à 80 KB.
 </Scenario>
 
-<Scenario parcours="B" episode="9">
+<Scenario parcours="B" episode="7.5" title="Lighthouse à 67">
 Hugo voit son Lighthouse perf chuter à 67 sur mobile. Cause : `react-icons` complet importé pour 3 icônes. Il switch sur des imports spécifiques + lazy load le module de paiement Stripe (qui ne sert qu'à la fin du tunnel). Score remonté à 92.
 </Scenario>
 
-<Scenario parcours="C" episode="10">
+<Scenario parcours="C" episode="7.5" title="Le budget de performance">
 GreenBox doit livrer un score Lighthouse > 90 sur mobile (cible commerciale). Sami vérifie son <Term>bundle</Term> à chaque PR via Lighthouse CI. Il découvre Vite 8 avec Rolldown — 5× plus rapide à builder. Il optimise avec `manualChunks` pour séparer vendor / app / i18n.
 </Scenario>
 
-<Scenario parcours="D" episode="10">
+<Scenario parcours="D" episode="7.5" title="Le plus léger possible">
 Léa veut une PWA installable au plus léger possible (mobile bas-de-gamme cible). Bundle audit régulier, Workbox pour le service worker, code splitting par route. Elle passe Yjs en chunk dynamique chargé seulement à l'ouverture du chat.
 </Scenario>
 
-<Scenario parcours="E" episode="10">
+<Scenario parcours="E" episode="7.5" title="320 Ko pour un kanban">
 Yanis voit son tech lead lui dire « ton bundle est à 320 KB pour un kanban, c'est trop ». Il découvre que React + dnd-kit + Zustand + Radix UI + Tailwind = 320 KB raisonnable. Mais il peut splitter dnd-kit en chunk dédié, chargé seulement quand l'utilisateur drag.
 </Scenario>
 
-> 🎯 **Objectif** : comprendre ce qui se passe quand tu fais `npm run build`, et savoir débugger un bundle qui devient gros sans raison.
+> **Objectif** : comprendre ce qui se passe quand tu fais `npm run build`, et savoir débugger un bundle qui devient gros sans raison.
 
 <ObjectiveList items={[
   "Comprendre le rôle d'un bundler (transformer + concaténer + optimiser)",
@@ -61,16 +63,16 @@ Yanis voit son tech lead lui dire « ton bundle est à 320 KB pour un kanban, c'
 
 | Outil | Année | Vitesse | Usage typique |
 |-------|-------|---------|---------------|
-| **Webpack** | 2014 | 🐢 lent | Legacy ; encore présent dans des CRA et Next ≤ 15 |
-| **Rollup** | 2015 | 🐇 rapide | Surtout pour les libs (output ESM propre) |
-| **Parcel** | 2017 | 🐇 rapide | Zero-config, niche |
-| **esbuild** | 2020 | 🚀 ultra rapide (Go) | Sous-jacent à beaucoup d'outils |
-| **SWC** | 2020 | 🚀 ultra rapide (Rust) | Remplace Babel dans Next.js |
-| **Vite** | 2020 | 🚀 (Rolldown depuis v8) | **Standard 2026+** pour la majorité des projets non-Next |
-| **Rolldown** | 2025 | 🚀 (Rust) | Bundler unifié de Vite — remplace esbuild **et** Rollup en interne |
-| **Turbopack** | 2022 | 🚀 (Rust) | **Bundler par défaut de Next.js 16** |
-| **Rspack** | 2023 | 🚀 (Rust) | Drop-in replacement Webpack — meilleurs cold starts |
-| **Bun bundler** | 2024 | 🚀 ultra rapide | Inclus dans Bun |
+| **Webpack** | 2014 | lent | Legacy ; encore présent dans des CRA et Next ≤ 15 |
+| **Rollup** | 2015 | rapide | Surtout pour les libs (output ESM propre) |
+| **Parcel** | 2017 | rapide | Zero-config, niche |
+| **esbuild** | 2020 | ultra rapide (Go) | Sous-jacent à beaucoup d'outils |
+| **SWC** | 2020 | ultra rapide (Rust) | Remplace Babel dans Next.js |
+| **Vite** | 2020 | (Rolldown depuis v8) | **Standard 2026+** pour la majorité des projets non-Next |
+| **Rolldown** | 2025 | (Rust) | Bundler unifié de Vite — remplace esbuild **et** Rollup en interne |
+| **Turbopack** | 2022 | (Rust) | **Bundler par défaut de Next.js 16** |
+| **Rspack** | 2023 | (Rust) | Drop-in replacement Webpack — meilleurs cold starts |
+| **Bun bundler** | 2024 | ultra rapide | Inclus dans Bun |
 
 ### Comparaison conceptuelle
 
@@ -160,10 +162,10 @@ Avec un import nommé, le bundler **détecte** que `unused` n'est jamais utilis�
 3. Pas d'effets de bord déclarés ou détectés.
 
 ```js
-// ❌ Bloque le tree-shaking d'utils
+// Bloque le tree-shaking d'utils
 import * as utils from './utils';
 
-// ✅
+// 
 import { used } from './utils';
 ```
 
@@ -179,15 +181,31 @@ import { used } from './utils';
 Si une lib n'a pas `sideEffects: false`, le bundler est conservateur et garde des choses inutiles. C'est pourquoi certaines libs (lodash classique) n'étaient pas tree-shakable. Solutions :
 
 ```js
-// ❌ tout lodash importé
+// À éviter : tout lodash importé
 import _ from 'lodash';
 
-// ✅ uniquement debounce
+// Bon : uniquement debounce
 import debounce from 'lodash/debounce';
 
-// ✅ ou utilise lodash-es (ESM tree-shakable)
+// Bon : ou utilise lodash-es (ESM tree-shakable)
 import { debounce } from 'lodash-es';
 ```
+
+<Scenario parcours="A" episode="7.5" moment="checkpoint" title="Toute une bibliothèque pour une fonction">
+Le visualiseur de bundle montre un gros rectangle : `lodash`, importé en entier pour la recherche du catalogue.
+
+```js
+// Avant : tout lodash, environ 70 Ko minifiés, pour une seule fonction
+import _ from 'lodash';
+const rechercher = _.debounce(filtrer, 300);
+
+// Après : la version ES modules, dont le bundler ne garde que ce qui sert
+import { debounce } from 'lodash-es';
+const rechercher = debounce(filtrer, 300);
+```
+
+Le paquet `lodash` est en CommonJS : le bundler ne peut pas savoir quelles fonctions sont utilisées, il garde tout. `lodash-es` est en modules ES, et le tree-shaking retire le reste. Marie aurait aussi pu écrire son propre `debounce` en six lignes.
+</Scenario>
 
 ## Code-splitting — découper le bundle
 
@@ -220,6 +238,84 @@ L'AdminPanel et toutes ses dépendances sont **dans un chunk séparé**, téléc
 const heavy = await import('./heavy.js');
 heavy.doStuff();
 ```
+
+<Challenge id="7-5-lazy" title="Le formulaire de commande attendra" time="15 min">
+Le formulaire de validation de commande (créneau de retrait, coordonnées, conditions) pèse 40 Ko avec sa bibliothèque de dates. Il ne sert qu'au moment où la cliente clique « Commander ».
+
+Fais en sorte qu'il ne soit téléchargé qu'à ce moment-là, avec un message d'attente pendant le chargement.
+
+<Fragment slot="hint">
+`React.lazy` prend une fonction qui renvoie un `import()` dynamique. Le composant chargé doit être enveloppé dans `<Suspense fallback={...}>`. Le bundler crée un fichier séparé pour tout `import()` dynamique.
+</Fragment>
+
+<Fragment slot="solution">
+```jsx
+import { lazy, Suspense, useState } from 'react';
+
+const FormulaireCommande = lazy(() => import('./FormulaireCommande'));
+
+export function ValiderPanier({ lignes }) {
+  const [ouvert, setOuvert] = useState(false);
+
+  if (!ouvert) {
+    return <button onClick={() => setOuvert(true)}>Commander</button>;
+  }
+  return (
+    <Suspense fallback={<p role="status">Chargement du formulaire…</p>}>
+      <FormulaireCommande lignes={lignes} />
+    </Suspense>
+  );
+}
+```
+
+`FormulaireCommande` doit être l'export par défaut de son fichier. Après le build, un nouveau fichier `FormulaireCommande-[hash].js` apparaît dans `dist/assets`, absent du chargement initial.
+</Fragment>
+</Challenge>
+
+<Scenario parcours="B" episode="7.5" moment="checkpoint" title="Stripe seulement à la caisse">
+Le formulaire de paiement embarque Stripe.js, inutile tant que l'élève n'a pas choisi son carnet. Hugo le charge à la demande avec `next/dynamic` :
+
+```tsx
+'use client';
+import dynamic from 'next/dynamic';
+
+const FormulairePaiement = dynamic(() => import('./FormulairePaiement'), {
+  loading: () => <p role="status">Chargement du paiement…</p>,
+});
+
+export function Caisse({ carnet }) {
+  const [payer, setPayer] = useState(false);
+  return payer
+    ? <FormulairePaiement carnet={carnet} />
+    : <button onClick={() => setPayer(true)}>Payer {carnet.prix}</button>;
+}
+```
+
+Dans `FormulairePaiement`, `loadStripe()` de `@stripe/stripe-js` n'insère le script de Stripe qu'à son premier appel. Les pages du planning ne chargent plus une seule ligne liée au paiement.
+</Scenario>
+
+<Scenario parcours="D" episode="7.5" moment="checkpoint" title="Le chat se charge à l’ouverture">
+Yjs et le client de synchronisation ne servent que dans une conversation. Léa les importe au moment où on ouvre le chat :
+
+```js
+async function ouvrirChat(conversationId) {
+  const [{ Doc }, { HocuspocusProvider }] = await Promise.all([
+    import('yjs'),
+    import('@hocuspocus/provider'),
+  ]);
+
+  const doc = new Doc();
+  const fournisseur = new HocuspocusProvider({
+    url: 'wss://temps-reel.coupdemain.app',
+    name: `conversation-${conversationId}`,
+    document: doc,
+  });
+  return { doc, fournisseur };
+}
+```
+
+Le bundler crée des fichiers séparés pour ces deux imports dynamiques. Le premier affichage du feed, sur un téléphone d'entrée de gamme, ne télécharge ni n'analyse ce code.
+</Scenario>
 
 ## Inspecter ton bundle
 
@@ -262,6 +358,58 @@ Pour Webpack : [webpack-bundle-analyzer](https://github.com/webpack-contrib/webp
 | Images dans le bundle | Servir depuis `/public` ou un CDN |
 | Police complète Google Fonts | Self-host avec subset (woff2) |
 
+<Scenario parcours="C" episode="7.5" moment="checkpoint" title="Le budget dans la CI">
+La cible commerciale de GreenBox (Lighthouse au-dessus de 90 sur mobile) ne doit pas dépendre de la vigilance de Sami. Il la confie à Lighthouse CI, avec un fichier `lighthouserc.json` :
+
+```json
+{
+  "ci": {
+    "collect": {
+      "url": ["http://localhost:3000/", "http://localhost:3000/produits/lentilles-vertes"],
+      "numberOfRuns": 3
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "total-byte-weight": ["warn", { "maxNumericValue": 400000 }]
+      }
+    }
+  }
+}
+```
+
+Trois passages par page, pour lisser les variations. Une pull request qui fait passer le LCP au-dessus de 2,5 s échoue ; une page qui dépasse 400 Ko au total produit un avertissement. Le budget devient une règle du projet, pas une bonne intention.
+</Scenario>
+
+<Scenario parcours="E" episode="7.5" moment="checkpoint" title="Voir le bundle avant de le couper">
+Avant de répondre à son tech lead, Yanis veut voir où passent les 320 Ko. Il branche l'analyseur de bundle de Next.js :
+
+```js
+// next.config.mjs
+import bundleAnalyzer from '@next/bundle-analyzer';
+
+const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
+
+export default withBundleAnalyzer({});
+```
+
+```bash
+ANALYZE=true npm run build
+```
+
+La carte montre dnd-kit dans le bundle de toutes les pages, alors qu'il ne sert qu'au board. Il le sort dans un composant chargé à la demande :
+
+```tsx
+'use client';
+import dynamic from 'next/dynamic';
+
+const BoardInteractif = dynamic(() => import('./BoardInteractif'), { ssr: false });
+```
+
+`ssr: false` n'est autorisé que dans un composant client, d'où la directive en tête de fichier. Le board s'affiche d'abord en lecture seule, rendu par le serveur, puis devient déplaçable.
+</Scenario>
+
 ## Optimisations bonus
 
 ### `target: esnext` en build
@@ -301,6 +449,86 @@ Pour les CDN externes, ajoute un hash :
 ```
 
 Le navigateur refuse d'exécuter si le contenu a été altéré.
+
+<Scenario parcours="A" episode="7.5" moment="outro" title="80 Ko">
+Import ciblé, formulaire chargé à la demande, deux dépendances oubliées supprimées : le bundle initial passe de 280 à 80 Ko. Lighthouse mobile remonte de 67 à 94.
+
+Lina, ravie, demande un dernier changement : *« Tu peux mettre la couleur principale en orange brûlé, comme mon nouveau logo ? »* Marie ouvre une recherche dans le projet : 47 fichiers.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.5"
+  path="/"
+  done={[
+    'Import ciblé à la place de lodash entier',
+    'Formulaire de commande chargé à la demande',
+    'Bundle initial de 280 à 80 Ko, Lighthouse de 67 à 94',
+  ]}
+  todo={[
+    'Couleurs copiées dans 47 fichiers',
+  ]}
+  commit="perf: bundle initial de 80 Ko"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.5"
+  path="/"
+  done={[
+    'Icônes importées une par une',
+    'Paiement chargé seulement en fin de tunnel',
+    'Lighthouse mobile de 67 à 92',
+  ]}
+  todo={[
+    'Modales maison non accessibles',
+  ]}
+  commit="perf: bundle allégé"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.5"
+  path="/catalogue"
+  done={[
+    'Lighthouse CI sur chaque pull request',
+    'Dépendances séparées avec manualChunks',
+    'Build Vite 8 avec Rolldown',
+  ]}
+  todo={[
+    'Composants dupliqués entre les pages',
+  ]}
+  commit="ci: budget de performance"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.5"
+  path="/"
+  done={[
+    'Découpage du code par route',
+    'Yjs chargé à l’ouverture du chat',
+    'Service worker généré avec Workbox',
+  ]}
+  todo={[
+    'Mode sombre',
+  ]}
+  commit="perf: chargement à la demande"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.5"
+  path="/board"
+  done={[
+    'dnd-kit chargé au premier déplacement',
+    'Bundle analysé et budget fixé',
+  ]}
+  todo={[
+    'Composants visuels hétérogènes',
+  ]}
+  commit="perf: découpage du bundle"
+/>
 
 ## Auto-évaluation
 

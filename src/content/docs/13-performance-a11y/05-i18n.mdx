@@ -4,6 +4,7 @@ description: i18next, next-intl, FormatJS, ICU MessageFormat, pluralisation, dat
 sidebar:
   order: 5
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -14,27 +15,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="20">
+<Scenario parcours="A" episode="13.5" title="Un client espagnol">
 Lina veut faire du tourisme — un client espagnol lui a demandé pendant un week-end. Marie regarde i18n : ce n'est pas urgent (Lina sert local), mais elle code dès maintenant en utilisant `Intl.NumberFormat` pour les prix et structure les strings de façon traduisible.
 </Scenario>
 
-<Scenario parcours="B" episode="19">
+<Scenario parcours="B" episode="13.5" title="Des cours en anglais">
 Hugo ouvre Studio Pulse à des cours en anglais (élèves expat lyonnais). Il pose `next-intl` : 2 locales (fr / en). Pluralisation pour « 1 cours / 5 cours » via ICU MessageFormat.
 </Scenario>
 
-<Scenario parcours="C" episode="20">
+<Scenario parcours="C" episode="13.5" title="Bruxelles et Amsterdam">
 GreenBox Paris seulement pour la V1, mais Sami structure tout en i18n dès le départ — il a en tête une expansion européenne (Bruxelles, Amsterdam) à 18 mois.
 </Scenario>
 
-<Scenario parcours="D" episode="20">
+<Scenario parcours="D" episode="13.5" title="Français, anglais, arabe">
 Le quartier de Léa est multiculturel. Plusieurs voisines parlent peu français. Elle ajoute français + anglais + arabe (RTL). C'est une **fonctionnalité d'inclusion**, pas une option marketing.
 </Scenario>
 
-<Scenario parcours="E" episode="20">
+<Scenario parcours="E" episode="13.5" title="Prêt pour deux langues">
 Yanis n'a pas d'i18n besoin pour Tasky (asso 100 % FR). Mais il sait que côté pro, c'est une compétence valorisée. Il pose `next-intl` en prévision, structure pour 2 locales même s'il n'en utilise qu'une pour l'instant.
 </Scenario>
 
-> 🎯 **Objectif** : préparer une app à servir plusieurs langues et cultures sans tout réécrire à chaque ajout. i18n n'est pas qu'un dictionnaire de strings : c'est de la pluralisation, des dates, des devises, du RTL et de l'organisation.
+> **Objectif** : préparer une app à servir plusieurs langues et cultures sans tout réécrire à chaque ajout. i18n n'est pas qu'un dictionnaire de strings : c'est de la pluralisation, des dates, des devises, du RTL et de l'organisation.
 
 <ObjectiveList items={[
   "Distinguer i18n (préparer le code) et l10n (traduire pour un marché)",
@@ -272,7 +273,7 @@ Plugins utiles :
 ### Par feature, pas par locale
 
 ```
-✅ Bon
+Bon
 features/
   cart/
     locales/
@@ -281,7 +282,7 @@ features/
   products/
     locales/...
 
-❌ Mauvais (dépendances croisées)
+Mauvais (dépendances croisées)
 locales/
   fr/
     cart.json
@@ -324,10 +325,10 @@ L'arabe, l'hébreu, l'ourdou s'écrivent de droite à gauche. Bonne nouvelle : l
 CSS moderne 2026 utilise les **propriétés logiques** qui s'inversent automatiquement :
 
 ```css
-/* ❌ Cassé en RTL */
+/* Cassé en RTL */
 .card { margin-left: 1rem; padding-right: 2rem; }
 
-/* ✅ Inverse automatique */
+/* Inverse automatique */
 .card { margin-inline-start: 1rem; padding-inline-end: 2rem; }
 ```
 
@@ -366,20 +367,20 @@ DevTools → Settings → Devices → ajoute un device avec `dir="rtl"`. Ou ajou
 ### 1. Concaténation de strings
 
 ```ts
-// ❌ Pas tous les langues mettent le verbe à la fin
+// Pas tous les langues mettent le verbe à la fin
 const msg = t('hello') + ' ' + name + '!';
 
-// ✅ Variable dans le message — l'ordre est langue-dépendant
+// Variable dans le message — l'ordre est langue-dépendant
 t('hello', { name }); // "Bonjour {name} !" → "{name}さん、こんにちは！"
 ```
 
 ### 2. Pluriel par if
 
 ```ts
-// ❌ Marche en EN/FR, faux en AR/RU/PL
+// Marche en EN/FR, faux en AR/RU/PL
 const msg = count === 1 ? '1 item' : `${count} items`;
 
-// ✅ ICU plural
+// ICU plural
 t('cart', { count });
 ```
 
@@ -422,6 +423,75 @@ Stocke en UTC (ISO 8601) en base, formate au rendu. Évite à tout prix de stock
 Ajoute aussi le `Content-Language` header HTTP et `lang` sur `<html>`.
 
 ---
+
+<ProjectSnapshot
+  parcours="A"
+  step="13.5"
+  path="/"
+  done={[
+    'Prix et dates formatés avec Intl',
+    'Textes de l’interface regroupés dans un fichier de messages',
+  ]}
+  todo={[
+    'Mise en ligne encore manuelle',
+  ]}
+  commit="refactor: textes prêts pour l’i18n"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="13.5"
+  path="/en/planning"
+  done={[
+    'next-intl avec deux langues, fr et en',
+    'Pluriels « 1 cours / 5 cours » en ICU MessageFormat',
+  ]}
+  todo={[
+    'CI et déploiement automatique',
+  ]}
+  commit="feat: version anglaise"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="13.5"
+  path="/"
+  done={[
+    'Structure multilingue dès la V1',
+    'Locales prévues : fr-FR, fr-BE, nl-NL',
+  ]}
+  todo={[
+    'Pipeline sans secret longue durée',
+  ]}
+  commit="feat: structure i18n"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="13.5"
+  path="/ar"
+  done={[
+    'Français, anglais et arabe',
+    'Mise en page de droite à gauche avec les propriétés logiques CSS',
+  ]}
+  todo={[
+    'Environnements de preview',
+  ]}
+  commit="feat: trois langues et RTL"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="13.5"
+  path="/"
+  done={[
+    'next-intl installé, deux locales structurées',
+  ]}
+  todo={[
+    'Pipeline de déploiement complet',
+  ]}
+  commit="chore: préparation i18n"
+/>
 
 ## Auto-évaluation
 

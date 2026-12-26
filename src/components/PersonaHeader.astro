@@ -1,0 +1,111 @@
+---
+/**
+ * PersonaHeader — en-tête d'une page de parcours (fil-rouge/<prénom>).
+ * Portrait, identité, projet, citation, et bouton « Suivre ce parcours ».
+ *
+ * Usage : <PersonaHeader parcours="A" quote="…" />
+ */
+import PersonaAvatar from './PersonaAvatar.astro';
+import Icon from './Icon.astro';
+import { PERSONAS, type ParcoursId } from '../data/personas';
+
+interface Props {
+  parcours: ParcoursId;
+  quote?: string;
+  start?: string;
+}
+
+const { parcours, quote, start = '/00-preambule/' } = Astro.props;
+const p = PERSONAS[parcours];
+---
+
+<header class="persona-header not-content" data-parcours={parcours}>
+  <PersonaAvatar parcours={parcours} size={96} decorative />
+  <div class="ph-body">
+    <p class="ph-meta"><Icon name={p.icon} size={14} /> {p.project} · {p.coverage}</p>
+    <p class="ph-who">{p.who}</p>
+    {quote && <blockquote class="ph-quote">« {quote} »</blockquote>}
+    <div class="ph-actions">
+      <button type="button" class="h-btn h-btn-primary ph-follow" data-follow={parcours} aria-pressed="false">
+        <Icon name="check" size={15} class="ph-follow-check" />
+        <span class="ph-follow-label">Suivre {p.name}</span>
+      </button>
+      <a class="h-btn h-btn-ghost" href={start}>Commencer le guide <Icon name="arrow-right" size={15} /></a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .persona-header {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin: 0.5rem 0 2.5rem;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in oklab, var(--persona) 30%, var(--h-border));
+    border-radius: var(--h-radius-lg);
+    background: linear-gradient(160deg, color-mix(in oklab, var(--persona) 12%, var(--h-surface)), var(--h-surface) 65%);
+  }
+  .ph-body { flex: 1; min-width: 0; }
+  .ph-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
+  }
+  .ph-who { margin: 0.35rem 0 0; font-size: 1.05rem; font-weight: 600; color: var(--h-ink); }
+  .ph-quote {
+    margin: 0.9rem 0 0;
+    padding: 0 0 0 1rem;
+    border-inline-start: 2px solid var(--persona);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--h-ink-2);
+  }
+  .ph-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .ph-follow :global(.ph-follow-check) { display: none; }
+  .ph-follow[aria-pressed='true'] { background: var(--persona); color: #fff; }
+  .ph-follow[aria-pressed='true'] :global(.ph-follow-check) { display: inline; }
+  @media (max-width: 36rem) {
+    .persona-header { flex-direction: column; }
+  }
+</style>
+
+<script>
+  function sync() {
+    let current = 'A';
+    try {
+      current = localStorage.getItem('fil-rouge') || 'A';
+    } catch {}
+    document.querySelectorAll<HTMLButtonElement>('.ph-follow').forEach((b) => {
+      const on = b.dataset.follow === current;
+      b.setAttribute('aria-pressed', String(on));
+      const name = b.querySelector('.ph-follow-label')!;
+      const base = name.textContent!.replace(/^Tu suis /, 'Suivre ');
+      name.textContent = on ? base.replace(/^Suivre /, 'Tu suis ') : base;
+    });
+  }
+  function init() {
+    document.querySelectorAll<HTMLButtonElement>('.ph-follow').forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      b.addEventListener('click', () => {
+        const v = b.dataset.follow!;
+        try {
+          localStorage.setItem('fil-rouge', v);
+        } catch {}
+        document.documentElement.dataset.parcours = v;
+        document.dispatchEvent(new CustomEvent('guide-parcours-change', { detail: { value: v } }));
+      });
+    });
+    sync();
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('guide-parcours-change', sync);
+</script>

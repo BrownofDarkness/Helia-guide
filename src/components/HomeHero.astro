@@ -1,0 +1,236 @@
+---
+/**
+ * HomeHero — remplace le Hero Starlight (utilisé uniquement par les pages
+ * qui déclarent `hero` dans leur frontmatter, c'est-à-dire l'accueil).
+ *
+ * Lit title / tagline / actions depuis le frontmatter, et ajoute un aperçu
+ * concret de l'expérience : un épisode du fil rouge et l'état du projet.
+ */
+import Icon from './Icon.astro';
+import PersonaAvatar from './PersonaAvatar.astro';
+import { PERSONA_LIST } from '../data/personas';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+
+const ICONS: Record<string, string> = {
+  'right-arrow': 'arrow-right',
+  'open-book': 'book-open',
+  information: 'info',
+};
+---
+
+<section class="home-hero not-content">
+  <div class="hh-copy">
+    <p class="hh-eyebrow"><span class="hh-dot" aria-hidden="true"></span> Guide francophone · gratuit · à jour 2026</p>
+    <h1 id="_top" class="hh-title" set:html={title} />
+    {tagline && <p class="hh-tagline" set:html={tagline} />}
+
+    <div class="hh-actions">
+      {actions.map((a: any, i: number) => (
+        <a
+          href={a.link}
+          class:list={['h-btn', i === 0 ? 'h-btn-primary hh-cta' : 'h-btn-ghost', a.variant === 'minimal' && 'hh-minimal']}
+          {...a.attrs}
+        >
+          {a.text}
+          {a.icon && i === 0 && <Icon name={ICONS[a.icon] ?? 'arrow-right'} size={16} />}
+        </a>
+      ))}
+    </div>
+
+    <div class="hh-cast">
+      <span class="hh-avatars" aria-hidden="true">
+        {PERSONA_LIST.map((p) => <PersonaAvatar parcours={p.id} size={34} decorative />)}
+      </span>
+      <span class="hh-cast-text">
+        <strong>Marie, Hugo, Sami, Léa et Yanis</strong> construisent un vrai projet avec toi, chapitre après chapitre.
+      </span>
+    </div>
+  </div>
+
+  <div class="hh-visual" aria-hidden="true">
+    <div class="hh-card hh-episode">
+      <div class="hh-ep-head">
+        <PersonaAvatar parcours="A" size={40} decorative />
+        <div>
+          <span class="hh-ep-meta"><Icon name="wheat" size={12} /> La Boulangerie de Lina · Épisode 5.1</span>
+          <span class="hh-ep-title">Lina ne trouve pas son propre numéro</span>
+        </div>
+      </div>
+      <p class="hh-ep-text">
+        Sa page d'accueil n'est qu'une pile de <code>&lt;div&gt;</code>. Marie va la restructurer avec les bonnes balises — et
+        gagner l'accessibilité et le SEO au passage.
+      </p>
+    </div>
+
+    <div class="hh-card hh-snap">
+      <div class="hh-snap-bar">
+        <span class="hh-snap-dots"><i></i><i></i><i></i></span>
+        <span class="hh-snap-url">boulangerie-lina.fr</span>
+      </div>
+      <ul>
+        <li class="ok"><Icon name="circle-check" size={15} /> Page d'accueil sémantique</li>
+        <li class="ok"><Icon name="circle-check" size={15} /> Horaires et téléphone lisibles</li>
+        <li><Icon name="circle-dashed" size={15} /> Mise en page des cartes produits</li>
+      </ul>
+      <div class="hh-snap-commit"><Icon name="git-commit-horizontal" size={14} /> feat: accueil sémantique</div>
+    </div>
+
+    <div class="hh-card hh-quiz">
+      <Icon name="circle-question-mark" size={15} />
+      <span>Quelle balise pour un bouton qui ouvre une modale&nbsp;?</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem 0 2.5rem;
+  }
+
+  .hh-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-full);
+    background: var(--h-surface);
+    font-size: 0.8rem;
+    font-weight: 550;
+    color: var(--h-ink-2);
+  }
+  .hh-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--h-accent); box-shadow: 0 0 0 3px var(--h-accent-soft); }
+
+  .hh-title {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 750;
+    color: var(--h-ink);
+    text-wrap: balance;
+  }
+  .hh-title :global(em) { font-style: normal; color: var(--h-accent); }
+
+  .hh-tagline {
+    margin: 1.25rem 0 0;
+    max-width: 34rem;
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--h-ink-2);
+    text-wrap: pretty;
+  }
+
+  .hh-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .hh-actions .h-btn { min-height: 46px; padding: 0.6rem 1.2rem; font-size: 0.95rem; }
+  .hh-minimal { border-color: transparent; color: var(--h-ink-3); }
+  .hh-minimal:hover { color: var(--h-ink); border-color: transparent; }
+
+  .hh-cast { display: flex; align-items: center; gap: 0.9rem; margin-top: 2.25rem; }
+  .hh-avatars { display: inline-flex; }
+  .hh-avatars :global(svg) { margin-inline-start: -10px; box-shadow: 0 0 0 3px var(--h-bg); }
+  .hh-avatars :global(svg:first-child) { margin-inline-start: 0; }
+  .hh-cast-text { font-size: 0.9rem; line-height: 1.45; color: var(--h-ink-3); max-width: 24rem; }
+  .hh-cast-text strong { color: var(--h-ink-2); font-weight: 600; }
+
+  /* Visuel : trois cartes qui montrent l'expérience réelle */
+  .hh-visual { position: relative; display: grid; gap: 0.9rem; }
+  .hh-card {
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    box-shadow: var(--h-shadow-lg);
+  }
+  .hh-episode {
+    --persona: var(--h-persona-A);
+    padding: 1.1rem 1.2rem;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--persona) 10%, var(--h-surface)), var(--h-surface));
+    border-color: color-mix(in oklab, var(--persona) 30%, var(--h-border));
+  }
+  .hh-ep-head { display: flex; gap: 0.75rem; align-items: center; }
+  .hh-ep-head > div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .hh-ep-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
+  }
+  .hh-ep-title { font-weight: 650; color: var(--h-ink); }
+  .hh-ep-text { margin: 0.7rem 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--h-ink-2); }
+  .hh-ep-text code {
+    font-family: var(--h-font-mono);
+    font-size: 0.85em;
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    background: var(--h-surface-2);
+  }
+
+  .hh-snap { overflow: hidden; margin-inline-start: 2.5rem; }
+  .hh-snap-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--h-surface-2);
+    border-bottom: 1px solid var(--h-border);
+  }
+  .hh-snap-dots { display: inline-flex; gap: 4px; }
+  .hh-snap-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--h-border-strong); }
+  .hh-snap-url {
+    flex: 1;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--h-radius-full);
+    background: var(--h-bg);
+    font-family: var(--h-font-mono);
+    font-size: 0.72rem;
+    color: var(--h-ink-3);
+  }
+  .hh-snap ul { list-style: none; margin: 0; padding: 0.8rem 1rem; display: grid; gap: 0.4rem; }
+  .hh-snap li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--h-ink-3); }
+  .hh-snap li.ok { color: var(--h-ink-2); }
+  .hh-snap li.ok :global(.icon) { color: var(--h-success); }
+  .hh-snap-commit {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--h-border);
+    font-family: var(--h-font-mono);
+    font-size: 0.72rem;
+    color: var(--h-ink-3);
+  }
+
+  .hh-quiz {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    justify-self: start;
+    padding: 0.65rem 1rem;
+    border-radius: var(--h-radius-full);
+    font-size: 0.84rem;
+    color: var(--h-ink-2);
+  }
+  .hh-quiz :global(.icon) { color: var(--h-accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hh-card { animation: h-rise 600ms var(--h-ease-out) both; }
+    .hh-snap { animation-delay: 120ms; }
+    .hh-quiz { animation-delay: 240ms; }
+  }
+
+  @media (max-width: 60rem) {
+    .home-hero { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 1.5rem; }
+    .hh-snap { margin-inline-start: 0; }
+  }
+</style>

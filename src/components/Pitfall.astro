@@ -1,38 +1,22 @@
 ---
 /**
- * Composant Pitfall — encadré « Piège réel rencontré ».
+ * Pitfall — encadré « Piège réel rencontré » (replié par défaut).
  *
- * Capture un vrai bug rencontré en travaillant sur le guide ou un projet,
- * sous forme structurée : symptôme · cause · fix · leçon.
+ * Capture un vrai bug sous forme structurée : symptôme · cause · fix · leçon.
+ * Convention de contenu : paragraphes en gras **Symptôme**, **Cause**,
+ * **Fix**, **Leçon** (sans emoji).
  *
- * Replié par défaut pour ne pas surcharger la page. Cliquable pour déplier.
- *
- * Usage avec slots (MDX) :
- *
+ * Usage :
  *   <Pitfall title="Zod 4 vs @hono/zod-validator" category="deps" axe="6.4">
- *     **🩹 Symptôme**
- *     ...
- *     **🔍 Cause**
- *     ...
- *     **🩺 Fix**
- *     ...
- *     **🧠 Leçon**
- *     ...
+ *     **Symptôme** …
  *   </Pitfall>
- *
- * Le composant ne sépare pas les 4 sections via des slots nommés (ce serait
- * lourd en MDX). Convention : utiliser **🩹 Symptôme**, **🔍 Cause**,
- * **🩺 Fix**, **🧠 Leçon** comme paragraphes en gras dans le contenu.
  */
+import Icon from './Icon.astro';
 
 interface Props {
-  /** Titre court — ce que tu vois comme erreur */
   title: string;
-  /** Catégorie pour le filtrage : deps, build, auth, security, tests, perf, env */
   category?: string;
-  /** Sous-axe lié, ex: "8.0" — sert au filtrage de la page agrégée */
   axe?: string;
-  /** Si true, ouvert par défaut (au lieu de replié) */
   open?: boolean;
 }
 
@@ -54,13 +38,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 <details class="pitfall" data-axe={axe} data-category={category} open={open}>
   <summary class="pitfall-summary">
-    <span class="pitfall-icon" aria-hidden="true">🪤</span>
-    <span class="pitfall-title">
-      <strong>Piège réel rencontré</strong> — {title}
-    </span>
-    {category && (
-      <span class="pitfall-tag">{CATEGORY_LABELS[category] ?? category}</span>
-    )}
+    <Icon name="triangle-exclamation-point" size={18} />
+    <span class="pitfall-title"><strong>Piège réel</strong> — {title}</span>
+    {category && <span class="pitfall-tag">{CATEGORY_LABELS[category] ?? category}</span>}
+    <span class="pitfall-chevron"><Icon name="chevron-right" size={16} /></span>
   </summary>
   <div class="pitfall-body">
     <slot />

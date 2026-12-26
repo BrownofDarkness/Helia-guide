@@ -4,6 +4,7 @@ description: Vue, Svelte, Solid, Qwik, Astro, Angular — quand préférer chacu
 sidebar:
   order: 3
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -14,27 +15,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="8">
+<Scenario parcours="A" episode="7.3" title="Et Vue, et Svelte ?">
 Marie hésite : sa vitrine Lina pourrait être en Astro (statique, ultra léger), avec un îlot React uniquement pour le panier. Elle explore les alternatives avant de figer son choix. Beaucoup de pages de Lina (à propos, contact, recettes) n'ont **aucun JS** — Astro s'en sortirait beaucoup mieux.
 </Scenario>
 
-<Scenario parcours="B" episode="7">
+<Scenario parcours="B" episode="7.3" title="Un peu jaloux de Svelte">
 Hugo a tout fait en React. Mais il découvre Vue 3.6 Vapor Mode et Svelte 5 — un peu jaloux des bundles plus petits. Il explore mais reste sur React (équipe d'Inès en théorie nulle, Hugo = seul dev, écosystème dispo).
 </Scenario>
 
-<Scenario parcours="C" episode="8">
+<Scenario parcours="C" episode="7.3" title="Trois prototypes en trois jours">
 Sami compare React vs Vue 3 vs Svelte 5 sérieusement pour GreenBox. Performance, écosystème i18n, RGPD-friendly. Il fait un prototype 1 jour dans chaque, mesure les bundles, choisit React 19 pour la maturité de RSC + Next.js 16.
 </Scenario>
 
-<Scenario parcours="D" episode="8">
+<Scenario parcours="D" episode="7.3" title="Svelte ou React pour le mobile">
 Léa compare React et Svelte 5 (runes). Svelte est plus léger (compilation, pas de runtime VDOM), parfait pour mobile-first. Mais l'écosystème PWA + Yjs + Liveblocks est plus mature en React. Elle reste sur React, mais elle sait pourquoi.
 </Scenario>
 
-<Scenario parcours="E" episode="8">
+<Scenario parcours="E" episode="7.3" title="Le choix par défaut, assumé">
 Yanis le sait : son association n'a aucune contrainte de bundle ou de perf extrême. React est le bon choix par défaut côté CV et écosystème de mainteneurs futurs (jeunes devs qu'il pourra onboarder dans l'asso).
 </Scenario>
 
-> 🎯 **Objectif** : connaître les forces des alternatives à React pour faire un choix éclairé selon le projet, l'équipe et la cible technique.
+> **Objectif** : connaître les forces des alternatives à React pour faire un choix éclairé selon le projet, l'équipe et la cible technique.
 
 <ObjectiveList items={[
   "Connaître Vue 3, Svelte 5, Solid, Qwik, Astro, Angular",
@@ -190,12 +191,46 @@ Depuis Vue 3.6, le **Vapor Mode** compile certains composants directement vers d
 </template>
 ```
 
-✅ **Bundle ~10 KB baseline** (vs ~22 KB pour Vue 3 classique).
-✅ Performances équivalentes à Svelte 5 sur les benchmarks.
-✅ **Opt-in par composant** — tu peux mixer Vapor et VDOM dans la même app.
-⚠ Encore expérimental — à valider sur ton cas d'usage avant prod.
+- **Avantage** : **Bundle ~10 KB baseline** (vs ~22 KB pour Vue 3 classique).
+- **Avantage** : performances équivalentes à Svelte 5 sur les benchmarks.
+- **Avantage** : **Opt-in par composant** — tu peux mixer Vapor et VDOM dans la même app.
+Encore expérimental — à valider sur ton cas d'usage avant prod.
 
 C'est la réponse de Vue à la pression perf de Svelte/Solid : rendu brutal **sans abandonner** l'écosystème Vue.
+
+<Scenario parcours="E" episode="7.3" moment="checkpoint" title="Le filtre du board en Vue">
+Par curiosité, Yanis réécrit le filtre du board en Vue 3, la stack d'une autre équipe de sa boîte :
+
+```vue
+<script setup>
+import { computed, ref } from 'vue';
+
+const props = defineProps({ taches: Array });
+const colonne = ref('toutes');
+const visibles = computed(() =>
+  colonne.value === 'toutes'
+    ? props.taches
+    : props.taches.filter((t) => t.colonne === colonne.value)
+);
+</script>
+
+<template>
+  <label>
+    Colonne
+    <select v-model="colonne">
+      <option value="toutes">Toutes</option>
+      <option value="a-faire">À faire</option>
+      <option value="en-cours">En cours</option>
+    </select>
+  </label>
+  <ul>
+    <li v-for="t in visibles" :key="t.id">{{ t.titre }}</li>
+  </ul>
+</template>
+```
+
+`computed` joue le rôle de `useMemo`, sans tableau de dépendances : Vue suit tout seul ce que la fonction lit. Il garde React pour Tasky (les bénévoles qui reprendront le code le connaissent), mais il saura relire une pull request en Vue.
+</Scenario>
 
 ## Svelte 5 — la performance sans douleur
 
@@ -233,6 +268,58 @@ C'est la réponse de Vue à la pression perf de Svelte/Solid : rendu brutal **sa
 ```
 
 C'est **ultra lisible**. Pas de hooks, pas de `useEffect`, pas de re-render mental — la variable change, ce qui dépend d'elle se met à jour. Point.
+
+<Scenario parcours="B" episode="7.3" moment="checkpoint" title="La carte du cours en Svelte 5">
+Hugo réécrit sa carte de créneau en Svelte 5 pour comparer :
+
+```svelte
+<script>
+  let { creneau, onreserver } = $props();
+  const restantes = $derived(creneau.capacite - creneau.reservees);
+</script>
+
+<article>
+  <h3>{creneau.titre}</h3>
+  <p>{restantes} places</p>
+  <button disabled={restantes === 0} onclick={() => onreserver(creneau.id)}>
+    Réserver
+  </button>
+</article>
+```
+
+Pas de `memo`, pas de `useCallback` : le compilateur sait que seul le texte des places dépend de `restantes`. C'est plus court, et il est un peu jaloux. Mais réécrire tout Studio Pulse lui coûterait trois semaines, et le freelance qui reprendra peut-être le site trouvera plus facilement un développeur React. Il note la comparaison et reste sur React.
+</Scenario>
+
+<Scenario parcours="D" episode="7.3" moment="checkpoint" title="Une décision écrite">
+Léa hésite vraiment : Svelte serait plus léger sur les téléphones d'entrée de gamme de ses voisins. Pour ne pas rouvrir le débat tous les mois, elle rédige un **ADR** (Architecture Decision Record) dans le dépôt :
+
+```md
+# ADR 003 — Framework du front
+
+Statut : accepté, le 12 mars
+
+## Contexte
+PWA mobile, chat collaboratif en CRDT, téléphones d'entrée de gamme.
+
+## Options
+React 19, Svelte 5.
+
+## Décision
+React 19.
+
+## Raisons
+Liaisons Yjs et Liveblocks maintenues pour React, Radix UI pour l'accessibilité,
+React déjà pratiqué en projet de fac.
+
+## Conséquences
+Bundle plus lourd : compensé par le découpage par route (épisode 7.5).
+
+## À revoir si
+Les outils CRDT publient des liaisons Svelte maintenues.
+```
+
+Dans six mois, quand un contributeur demandera « pourquoi pas Svelte ? », la réponse tiendra en un lien.
+</Scenario>
 
 ## Solid — les performances brutales
 
@@ -315,6 +402,44 @@ const posts = await Astro.glob('../posts/*.md');
 - Contextes **enterprise** (banque, assurances) où Angular est encore le standard.
 - Tu viens de Java/C# et tu aimes l'architecture explicite.
 
+<Scenario parcours="A" episode="7.3" moment="checkpoint" title="Du HTML partout, React là où on clique">
+Marie fait le compte : sur huit pages, une seule a besoin d'interactivité, celle du panier. Elle passe la vitrine en Astro, qui produit du HTML sans JavaScript par défaut, et garde son composant React comme un **îlot** :
+
+```astro
+---
+// src/pages/pains.astro
+import Layout from '../layouts/Layout.astro';
+import Boutique from '../components/Boutique.jsx';
+import { produits } from '../data/produits';
+---
+
+<Layout title="Nos pains">
+  <h1>Nos pains</h1>
+  <p>Levain naturel, farines du Loiret, cuisson sur sole.</p>
+
+  <!-- Seul ce composant envoie du JavaScript au navigateur -->
+  <Boutique client:idle produits={produits} />
+</Layout>
+```
+
+`client:idle` hydrate le panier quand le navigateur a fini le travail prioritaire. Les pages « À propos » et « Horaires » ne chargent plus aucun script.
+</Scenario>
+
+<Scenario parcours="C" episode="7.3" moment="checkpoint" title="Une grille pondérée">
+Sami a construit le même catalogue en une journée avec chaque framework. Plutôt que de choisir à l'intuition, il note chaque critère de 1 à 5 et le pondère selon son importance pour GreenBox :
+
+| Critère | Poids | React 19 | Vue 3 | Svelte 5 |
+|---|---|---|---|---|
+| Rendu serveur et SEO | 3 | 5 | 4 | 4 |
+| Écosystème i18n et paiement | 2 | 5 | 4 | 3 |
+| Poids du bundle | 2 | 3 | 4 | 5 |
+| Recruter un développeur à Paris | 2 | 5 | 3 | 2 |
+| Plaisir à écrire | 1 | 3 | 4 | 5 |
+| **Total pondéré** | | **44** | **38** | **37** |
+
+Svelte gagne sur deux critères, React sur ceux qui pèsent le plus pour une entreprise qui devra recruter. La grille ne décide pas à sa place, mais elle rend le choix discutable avec un associé, critère par critère.
+</Scenario>
+
 ## Tableau de décision
 
 | Si... | Choisis |
@@ -335,6 +460,81 @@ const posts = await Astro.glob('../posts/*.md');
 
 Choisis celui où ton équipe sera **productive et heureuse**. Le reste suit.
 </Aside>
+
+<Scenario parcours="A" episode="7.3" moment="outro" title="Le bon outil pour chaque page">
+Marie n'a pas abandonné React : elle l'a mis à sa place. Vue et Svelte l'ont tentée, mais réécrire un panier qui marche pour gagner quelques kilo-octets ne valait pas une semaine.
+
+Lina, elle, a une nouvelle idée : publier ses recettes. *« Les gens cherchent "pain de campagne maison" sur Google, pas "boulangerie Paris 11". »*
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.3"
+  path="/"
+  done={[
+    'Pages de la vitrine en Astro, sans JavaScript',
+    'Panier en îlot React, hydraté quand le navigateur est libre',
+  ]}
+  todo={[
+    'Blog de recettes',
+  ]}
+  commit="refactor: vitrine Astro et îlot React"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.3"
+  path="/planning"
+  done={[
+    'Vue 3 et Svelte 5 évalués sur un prototype',
+    'React conservé, décision documentée',
+  ]}
+  todo={[
+    'Pages publiques sans SEO',
+  ]}
+  commit="docs: comparatif des frameworks"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.3"
+  path="/catalogue"
+  done={[
+    'Prototype d’une journée en React, Vue et Svelte',
+    'Bundles mesurés, React 19 retenu pour RSC et Next.js',
+  ]}
+  todo={[
+    'Indexation Google Shopping',
+  ]}
+  commit="docs: décision de framework"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.3"
+  path="/demandes"
+  done={[
+    'Svelte 5 évalué face à React',
+    'React gardé pour l’écosystème PWA et CRDT',
+  ]}
+  todo={[
+    'Pages non indexables par Google',
+  ]}
+  commit="docs: comparatif React et Svelte"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.3"
+  path="/board"
+  done={[
+    'React justifié pour l’association et les futurs bénévoles',
+  ]}
+  todo={[
+    'API REST à maintenir à côté du front',
+  ]}
+  commit="docs: choix du framework"
+/>
 
 ## Auto-évaluation
 

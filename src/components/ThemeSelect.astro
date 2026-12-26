@@ -1,13 +1,15 @@
 ---
 /**
- * Override Starlight ThemeSelect — segmented control 3 segments (☀ Light / ⚙ Auto / 🌙 Dark).
+ * Override Starlight ThemeSelect — segmented control 3 segments (clair / auto / sombre), icônes Lucide.
  * Style Vercel/Linear avec thumb qui glisse au switch.
  * Reste compatible avec StarlightThemeProvider via le custom element.
  */
+import Icon from './Icon.astro';
+
 const themes = [
-  { value: 'light', icon: '☀', label: 'Thème clair' },
-  { value: 'auto', icon: '⚙', label: 'Thème automatique (système)' },
-  { value: 'dark', icon: '🌙', label: 'Thème sombre' },
+  { value: 'light', icon: 'sun', label: 'Thème clair' },
+  { value: 'auto', icon: 'monitor', label: 'Thème automatique (système)' },
+  { value: 'dark', icon: 'moon', label: 'Thème sombre' },
 ];
 
 // Le composant peut être rendu plusieurs fois sur la même page
@@ -22,7 +24,7 @@ const groupName = `theme-toggle-${Math.random().toString(36).slice(2, 9)}`;
     {themes.map((t) => (
       <label class="theme-segment" data-theme-value={t.value} title={t.label}>
         <input type="radio" name={groupName} value={t.value} aria-label={t.label} />
-        <span class="theme-icon" aria-hidden="true">{t.icon}</span>
+        <span class="theme-icon"><Icon name={t.icon} size={14} /></span>
       </label>
     ))}
   </fieldset>

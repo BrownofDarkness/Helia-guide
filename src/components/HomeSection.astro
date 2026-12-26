@@ -1,0 +1,254 @@
+---
+/**
+ * HomeSection — sections éditoriales de la page d'accueil.
+ *   stats     — le guide en chiffres
+ *   method    — comment se déroule un chapitre
+ *   audience  — trois façons de lire le guide
+ *   resources — glossaire, pièges, exercices, préambule
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  variant: 'stats' | 'method' | 'audience' | 'resources';
+}
+const { variant } = Astro.props;
+
+const STATS = [
+  { value: '17', label: 'axes', hint: 'de la machine à la carrière' },
+  { value: '5', label: 'parcours', hint: 'un projet réel chacun' },
+  { value: '280', label: 'termes', hint: 'au glossaire, d’un survol' },
+  { value: '18', label: 'exercices', hint: 'canevas + correction' },
+  { value: '32', label: 'pièges réels', hint: 'symptôme, cause, fix' },
+];
+
+const STEPS = [
+  { icon: 'book-open', title: 'Un épisode ouvre le chapitre', text: 'Ton personnage rencontre un problème concret dans son projet. Tu sais pourquoi tu apprends, avant d’apprendre.' },
+  { icon: 'layers', title: 'Le cours, sans raccourci', text: 'Les notions expliquées avec des exemples de 2026 : schémas, code commenté, pièges à éviter.' },
+  { icon: 'swords', title: 'Tu mets les mains dedans', text: 'Des défis courts à faire dans ton éditeur, avec un indice et une solution si tu bloques.' },
+  { icon: 'git-commit-horizontal', title: 'Le projet avance', text: 'Un quiz pour vérifier, puis l’état du projet : ce qui marche, ce qui reste, et le commit du jour.' },
+];
+
+const AUDIENCES = [
+  { icon: 'sprout', title: 'Tu pars de zéro', text: 'Lis dans l’ordre, de l’axe 1 à l’axe 17. Compte 6 à 9 mois à temps plein, 12 à 24 mois à temps partiel.', link: '/00-preambule/', cta: 'Commencer par le préambule' },
+  { icon: 'route', title: 'Tu te reconvertis ou tu débutes en poste', text: 'Pioche à partir de l’axe 4 ce qui te manque : analyse, sécurité, DevOps, méthodes.', link: '/04-outils/', cta: 'Aller à l’axe 4' },
+  { icon: 'compass', title: 'Tu as déjà de l’expérience', text: 'Utilise Helia comme référence : cadrage stratégique, IA appliquée, RGPD dès la conception, carrière.', link: '/17-carriere/', cta: 'Voir l’axe 17' },
+];
+
+const RESOURCES = [
+  { icon: 'library-big', title: 'Glossaire', text: '280 termes expliqués en une phrase, accessibles d’un survol depuis n’importe quelle page.', href: '/glossaire/' },
+  { icon: 'triangle-exclamation-point', title: 'Pièges réels', text: '32 vrais bugs rencontrés en construisant ce guide, pour t’épargner des heures de débogage.', href: '/pieges/' },
+  { icon: 'users-round', title: 'Les cinq parcours', text: 'Compare Marie, Hugo, Sami, Léa et Yanis : leur projet, leur stack, les axes couverts.', href: '/fil-rouge/' },
+  { icon: 'signpost', title: 'Comment lire ce guide', text: 'Niveaux, épisodes, défis, glossaire : les conventions du guide en deux minutes.', href: '/00-preambule/conventions/' },
+];
+---
+
+{variant === 'stats' && (
+  <section class="hs hs-stats not-content" aria-label="Le guide en chiffres">
+    <dl>
+      {STATS.map((s) => (
+        <div>
+          <dt><span class="hs-stat-value">{s.value}</span> <span class="hs-stat-label">{s.label}</span></dt>
+          <dd>{s.hint}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}
+
+{variant === 'method' && (
+  <section class="hs hs-method not-content" aria-labelledby="hs-method-title">
+    <p class="h-eyebrow"><Icon name="workflow" size={14} /> La méthode</p>
+    <h2 id="hs-method-title">Chaque chapitre est un épisode</h2>
+    <p class="hs-lead">
+      La plupart des ressources sont fragmentées : un tuto HTML ici, une vidéo React là. Au bout de six mois, on connaît
+      cinquante choses sans savoir comment elles s’assemblent. Ici, tout sert le même projet.
+    </p>
+    <ol class="hs-steps">
+      {STEPS.map((s, i) => (
+        <li>
+          <span class="hs-step-icon"><Icon name={s.icon} size={18} /></span>
+          <span class="hs-step-num">0{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <ul class="hs-pills">
+      <li><Icon name="server" size={14} /> Backend au choix : Node/TS, Python ou PHP</li>
+      <li><Icon name="sparkles" size={14} /> Stack 2026 : React 19, Astro 6, Postgres 17, Hono, Drizzle</li>
+      <li><Icon name="hand-heart" size={14} /> Accessibilité et sécurité dès le premier chapitre</li>
+    </ul>
+  </section>
+)}
+
+{variant === 'audience' && (
+  <section class="hs hs-audience not-content" aria-labelledby="hs-aud-title">
+    <p class="h-eyebrow"><Icon name="signpost" size={14} /> Par où commencer</p>
+    <h2 id="hs-aud-title">Trois façons de lire Helia</h2>
+    <div class="hs-cards">
+      {AUDIENCES.map((a) => (
+        <article>
+          <span class="hs-card-icon"><Icon name={a.icon} size={18} /></span>
+          <h3>{a.title}</h3>
+          <p>{a.text}</p>
+          <a href={a.link}>{a.cta} <Icon name="arrow-right" size={14} /></a>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+{variant === 'resources' && (
+  <section class="hs hs-resources not-content" aria-labelledby="hs-res-title">
+    <p class="h-eyebrow"><Icon name="library-big" size={14} /> À portée de main</p>
+    <h2 id="hs-res-title">Les outils du guide</h2>
+    <div class="hs-res-grid">
+      {RESOURCES.map((r) => (
+        <a class="hs-res" href={r.href}>
+          <span class="hs-card-icon"><Icon name={r.icon} size={18} /></span>
+          <span class="hs-res-text">
+            <strong>{r.title}</strong>
+            <span>{r.text}</span>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="hs-res-arrow" />
+        </a>
+      ))}
+    </div>
+    <p class="hs-closing">
+      <Icon name="git-branch" size={16} />
+      <span><strong>Construis en public.</strong> Pousse ton code sur GitHub dès l’axe 4 : ton portfolio se construit pendant l’apprentissage, pas après.</span>
+    </p>
+  </section>
+)}
+
+<style>
+  .hs { margin: 4rem 0; }
+  .hs h2 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); letter-spacing: -0.025em; }
+  .hs-lead { margin: 0 0 2rem; max-width: 42rem; color: var(--h-ink-2); }
+
+  /* Chiffres */
+  .hs-stats { margin: 0 0 1rem; }
+  .hs-stats dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    margin: 0;
+    border-block: 1px solid var(--h-border);
+  }
+  .hs-stats dl > div { padding: 1.25rem 1rem 1.25rem 0; }
+  .hs-stats dl > div + div { padding-inline-start: 1rem; border-inline-start: 1px solid var(--h-border); }
+  .hs-stats dt { margin: 0; display: flex; align-items: baseline; gap: 0.35rem; flex-wrap: wrap; }
+  .hs-stat-value { font-size: 2rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--h-ink); font-variant-numeric: tabular-nums; }
+  .hs-stat-label { font-weight: 600; color: var(--h-ink-2); }
+  .hs-stats dd { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--h-ink-3); }
+  @media (max-width: 40rem) {
+    .hs-stats dl > div + div { border-inline-start: 0; padding-inline-start: 0; }
+    .hs-stats dl > div { border-bottom: 1px solid var(--h-border); }
+  }
+
+  /* Méthode */
+  .hs-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+    counter-reset: none;
+  }
+  .hs-steps li {
+    position: relative;
+    margin: 0;
+    padding: 1.2rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+  }
+  .hs-step-icon,
+  .hs-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--h-radius-sm);
+    background: var(--h-accent-soft);
+    color: var(--h-accent);
+  }
+  .hs-step-num { position: absolute; top: 1.2rem; right: 1.2rem; font-family: var(--h-font-mono); font-size: 0.75rem; color: var(--h-ink-3); }
+  .hs-steps h3,
+  .hs-cards h3 { margin: 0.9rem 0 0.35rem; font-size: 1rem; letter-spacing: -0.01em; }
+  .hs-steps p,
+  .hs-cards p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--h-ink-2); }
+
+  .hs-pills { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .hs-pills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-full);
+    font-size: 0.8rem;
+    color: var(--h-ink-2);
+  }
+  .hs-pills li :global(.icon) { color: var(--h-ink-3); }
+
+  /* Public */
+  .hs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+  .hs-cards article {
+    display: flex;
+    flex-direction: column;
+    padding: 1.3rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+  }
+  .hs-cards p { flex: 1; }
+  .hs-cards a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--h-accent);
+    text-decoration: none;
+  }
+  .hs-cards a:hover { text-decoration: underline; }
+
+  /* Ressources */
+  .hs-res-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+  @media (max-width: 40rem) { .hs-res-grid { grid-template-columns: 1fr; } }
+  .hs-res {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--h-dur) var(--h-ease-out), box-shadow var(--h-dur) var(--h-ease-out);
+  }
+  .hs-res:hover { border-color: var(--h-border-strong); box-shadow: var(--h-shadow); }
+  .hs-res-text { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
+  .hs-res-text strong { font-size: 0.98rem; color: var(--h-ink); }
+  .hs-res-text span { font-size: 0.86rem; line-height: 1.5; color: var(--h-ink-3); }
+  .hs-res :global(.hs-res-arrow) { color: var(--h-ink-3); transition: color var(--h-dur-fast) ease, transform var(--h-dur-fast) ease; }
+  .hs-res:hover :global(.hs-res-arrow) { color: var(--h-accent); transform: translate(2px, -2px); }
+
+  .hs-closing {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin: 2.5rem 0 0;
+    padding: 1.1rem 1.3rem;
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface-2);
+    font-size: 0.92rem;
+    color: var(--h-ink-2);
+  }
+  .hs-closing :global(.icon) { color: var(--h-accent); margin-top: 0.2rem; }
+  .hs-closing strong { color: var(--h-ink); }
+</style>

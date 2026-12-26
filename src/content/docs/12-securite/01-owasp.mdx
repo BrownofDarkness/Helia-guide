@@ -4,6 +4,7 @@ description: Les 10 vulnérabilités web les plus répandues — savoir les nomm
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -17,27 +18,27 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="9">
+<Scenario parcours="A" episode="12.1" title="Un autre nom dans le panier">
 **Marie** a déployé la première version commande de la Boulangerie de Lina. Une cliente lui envoie un mail : *« je crois qu'il y a un problème, j'ai vu un autre nom dans mon panier après refresh »*. Marie blêmit. Elle sait que c'est sérieux. Elle se plonge dans l'OWASP Top 10 — la liste mondiale de **toutes les façons dont un site se fait pirater**.
 </Scenario>
 
-<Scenario parcours="B" episode="9">
+<Scenario parcours="B" episode="12.1" title="Si quelqu’un essaie de me pirater">
 Studio Pulse approche du go-live. Inès demande à Hugo : *« si quelqu'un essaie de me pirater, qu'est-ce qui peut arriver ? »*. Hugo n'a pas de réponse claire. Il découvre l'OWASP Top 10 et décide de relire son code en se demandant pour chaque endpoint : *« et si quelqu'un essayait ça ? »*.
 </Scenario>
 
-<Scenario parcours="C" episode="9">
+<Scenario parcours="C" episode="12.1" title="Le CRA approche">
 Sami se prépare au lancement de GreenBox. La Loi sur la Cybersécurité (CRA) entre en vigueur progressivement. Stocker des données de paiement = responsabilité énorme. Sami audite GreenBox avec l'OWASP Top 10 comme checklist — un manquement et c'est l'amende RGPD voire pire.
 </Scenario>
 
-<Scenario parcours="D" episode="9">
+<Scenario parcours="D" episode="12.1" title="Changer un ID dans l’URL">
 Léa publie CoupDeMain en bêta. Un voisin malveillant teste les limites : il essaie d'accéder aux messages privés des autres en changeant un ID dans l'URL. Léa découvre IDOR. Elle réalise qu'elle a **dix vecteurs d'attaque** à connaître au minimum — l'OWASP Top 10.
 </Scenario>
 
-<Scenario parcours="E" episode="9">
+<Scenario parcours="E" episode="12.1" title="Dix catégories en deux semaines">
 Yanis voit son tech lead lui dire : *« avant de mettre Tasky en prod pour l'asso, fais-moi un audit OWASP Top 10 — tu vas l'apprendre par cœur en pro de toute façon »*. Yanis ouvre la liste. Dix catégories. Une par jour pendant deux semaines.
 </Scenario>
 
-> 🎯 **Objectif** : connaître les 10 catégories de vulnérabilités OWASP. Si tu peux les **nommer**, tu peux les **chercher** dans ton code.
+> **Objectif** : connaître les 10 catégories de vulnérabilités OWASP. Si tu peux les **nommer**, tu peux les **chercher** dans ton code.
 
 <ObjectiveList items={[
   "Connaître les 10 catégories OWASP édition 2021 (toujours référence en 2026)",
@@ -46,7 +47,7 @@ Yanis voit son tech lead lui dire : *« avant de mettre Tasky en prod pour l'ass
   "Choisir les bons outils pour scanner automatiquement"
 ]} />
 
-> 💡 **Termes glossaire** rencontrés dans cette section : <Term>xss</Term>, <Term>csrf</Term>, <Term>sqli</Term>, <Term>cors</Term>, <Term>jwt</Term>, <Term>argon2id</Term>, <Term>rgpd</Term>.
+> **Termes glossaire** rencontrés dans cette section : <Term>xss</Term>, <Term>csrf</Term>, <Term>sqli</Term>, <Term>cors</Term>, <Term>jwt</Term>, <Term>argon2id</Term>, <Term>rgpd</Term>.
 
 ## Pourquoi OWASP ?
 
@@ -63,7 +64,7 @@ Le Top 10 actuel date de **2021** ; la 2025/2026 est en préparation mais les ca
 ### Exemples
 
 ```ts
-// ❌ IDOR (Insecure Direct Object Reference)
+// IDOR (Insecure Direct Object Reference)
 app.get('/orders/:id', async (req, res) => {
   const order = await db.order.findById(req.params.id);
   res.json(order);   // PAS de vérif que c'est bien l'order du user connecté !
@@ -79,7 +80,7 @@ app.get('/orders/:id', async (req, res) => {
 - Logger les accès refusés pour détecter les tentatives.
 
 ```ts
-// ✅
+// 
 app.get('/orders/:id', async (req, res) => {
   const order = await db.order.findById(req.params.id);
   if (!order || order.userId !== req.user.id) {
@@ -88,6 +89,24 @@ app.get('/orders/:id', async (req, res) => {
   res.json(order);
 });
 ```
+
+<Scenario parcours="D" episode="12.1" moment="checkpoint" title="Personne n’est propriétaire d’une URL">
+Le voisin qui changeait l'identifiant dans l'URL ne voit plus rien depuis l'épisode 8.0 : la requête filtre sur l'expéditeur et le destinataire. Léa vérifie maintenant **toutes** les routes qui prennent un identifiant, avec un test par route :
+
+```ts
+test.each([
+  ['GET',    '/messages/:id'],
+  ['DELETE', '/demandes/:id'],
+  ['PATCH',  '/demandes/:id'],
+])('%s %s refuse la ressource d’un autre voisin', async (methode, chemin) => {
+  const ressource = await creerPour(fatou, chemin);
+  const reponse = await requete(methode, chemin.replace(':id', ressource.id), { en: karim });
+  expect(reponse.status).toBe(404);
+});
+```
+
+Elle répond `404` plutôt que `403` : un `403` confirmerait au curieux que le message existe. Et les identifiants en UUID ne la protègent pas : ils sont difficiles à deviner, mais ils fuient dans les liens partagés et les captures d'écran. La seule protection est la vérification côté serveur.
+</Scenario>
 
 ## A02 — Cryptographic Failures
 
@@ -113,7 +132,7 @@ app.get('/orders/:id', async (req, res) => {
 ### SQL Injection
 
 ```ts
-// ❌
+// 
 const sql = `SELECT * FROM users WHERE email = '${email}'`;
 db.query(sql);
 // Si email = "alice' OR 1=1 --" → tous les users !
@@ -122,7 +141,7 @@ db.query(sql);
 ### NoSQL Injection (MongoDB)
 
 ```js
-// ❌
+// 
 db.users.find({ email: req.body.email, password: req.body.password });
 // Si body = { email: "...", password: { $ne: null } } → bypass auth !
 ```
@@ -130,7 +149,7 @@ db.users.find({ email: req.body.email, password: req.body.password });
 ### Command Injection
 
 ```ts
-// ❌
+// 
 exec(`convert ${req.body.filename} output.png`);
 // Si filename = "input.jpg; rm -rf /" → catastrophe
 ```
@@ -159,6 +178,27 @@ exec(`convert ${req.body.filename} output.png`);
 - **Rate-limit** systématique sur les endpoints sensibles.
 - Penser **abuse cases**, pas juste use cases.
 
+<Scenario parcours="B" episode="12.1" moment="checkpoint" title="L’annulation tardive, vérifiée côté serveur">
+La règle d'Inès : une annulation est gratuite jusqu'à 24 h avant le cours, ensuite la séance est décomptée du carnet. Hugo cachait le bouton « Annuler » passé ce délai. Mais un bouton caché n'est pas une règle : n'importe qui peut envoyer la requête à la main. C'est une faille de **conception** (A04).
+
+```ts
+app.delete('/reservations/:creneauId', async (c) => {
+  const eleveId = c.get('user').id;
+  const creneau = await trouverCreneau(c.req.param('creneauId'));
+  if (!creneau) return c.notFound();
+
+  const tardive = creneau.debut.getTime() - Date.now() < 24 * 60 * 60 * 1000;
+
+  await annulerReservation(creneau.id, eleveId, {
+    rembourserSeance: !tardive, // la règle vit ici, pas dans l'interface
+  });
+  return c.json({ annulee: true, seanceRemboursee: !tardive });
+});
+```
+
+L'interface affiche toujours l'avertissement, pour être claire avec l'élève. Mais c'est le serveur qui décide. Hugo relit chaque règle métier d'Inès (cours d'essai unique, carnet expiré) avec la même question : « est-ce vérifié côté serveur ? »
+</Scenario>
+
 ## A05 — Security Misconfiguration
 
 **Problème** : config par défaut non sécurisée, headers manquants, debug mode en prod.
@@ -175,6 +215,29 @@ exec(`convert ${req.body.filename} output.png`);
 - Outils : [securityheaders.com](https://securityheaders.com/), [Mozilla Observatory](https://observatory.mozilla.org/).
 - Désactiver les fonctionnalités non utilisées.
 - Différencier strictement **dev / staging / prod**.
+
+<Scenario parcours="A" episode="12.1" moment="checkpoint" title="Le cache qui partageait les paniers">
+Marie reproduit le problème depuis deux navigateurs. Le premier se connecte et ouvre `/panier`. Le second, connecté avec un autre compte, ouvre la même page… et voit le nom de la première cliente.
+
+Le code de la route est juste : il lit bien la session. Mais la page passe par le CDN de l'hébergeur, et Marie a ajouté la semaine précédente un en-tête pour accélérer le site :
+
+```ts
+// Ajouté pour accélérer le site… sur toutes les pages
+c.header('Cache-Control', 'public, max-age=300');
+```
+
+Le CDN a gardé la première version de `/panier` cinq minutes et l'a servie à tout le monde. C'est une **mauvaise configuration de sécurité** (A05) : le code n'a pas de faille, son déploiement si.
+
+```ts
+// Pages publiques : cache partagé autorisé
+app.use('/recettes/*', cacheHeader('public, max-age=300'));
+// Pages personnelles : jamais de cache partagé
+app.use('/panier', cacheHeader('private, no-store'));
+app.use('/compte/*', cacheHeader('private, no-store'));
+```
+
+Elle vide le cache du CDN, écrit à la cliente pour s'excuser, et ajoute la règle à sa checklist de mise en ligne.
+</Scenario>
 
 ## A06 — Vulnerable and Outdated Components
 
@@ -197,6 +260,32 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 - **Snyk** ou **socket.dev** : scan plus poussé que npm audit.
 - Lock-file commit : versions exactes en prod.
 - **Supprimer** les deps non utilisées (chaque dep est une surface d'attaque).
+
+<Scenario parcours="C" episode="12.1" moment="checkpoint" title="Les dépendances surveillées">
+GreenBox dépend de plus de 600 paquets npm, en comptant les dépendances indirectes. Sami confie leur surveillance à deux outils.
+
+Dependabot ouvre une pull request groupée chaque semaine :
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      mineures:
+        update-types: [minor, patch]
+```
+
+Et la CI échoue si une vulnérabilité grave touche une dépendance de production :
+
+```bash
+npm audit --omit=dev --audit-level=high
+```
+
+Pour les données de paiement, il a choisi le plus sûr : ne jamais les voir. Stripe Checkout héberge le formulaire de carte, et le numéro ne transite pas par les serveurs de GreenBox. Son questionnaire de conformité PCI DSS se réduit ainsi au plus court, le SAQ A.
+</Scenario>
 
 ## A07 — Identification and Authentication Failures
 
@@ -258,6 +347,29 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 - **Pas** de données sensibles dans les logs (caviarder mot de passe, token, CB).
 - Alerting sur patterns : 100 logins KO depuis une IP → bloquer.
 
+<Scenario parcours="E" episode="12.1" moment="checkpoint" title="Des refus qui laissent une trace">
+Pour A09, Yanis se demande : « si quelqu'un essaie toutes les routes avec un compte de bénévole, est-ce que je le saurai ? » Pas encore. Il journalise chaque refus d'autorisation dans le middleware de l'épisode 8.0 :
+
+```ts
+if (!peut(user.role, action)) {
+  logger.warn(
+    {
+      evenement: 'autorisation_refusee',
+      userId: user.id,
+      role: user.role,
+      action,
+      route: c.req.routePath,
+      ip: c.req.header('cf-connecting-ip'),
+    },
+    'action refusée'
+  );
+  return c.json({ erreur: 'Action non autorisée' }, 403);
+}
+```
+
+Jamais de mot de passe, de jeton ni de contenu de tâche dans ces logs : seulement qui, quoi et où. Dans Better Stack, il crée une alerte : plus de 20 refus pour le même utilisateur en 5 minutes. Un bénévole qui se trompe de bouton déclenche un refus, pas vingt.
+</Scenario>
+
 ## A10 — Server-Side Request Forgery (SSRF)
 
 **Problème** : ton serveur fait des requêtes à des URLs **fournies par l'utilisateur**, qui peuvent être internes.
@@ -265,7 +377,7 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 ### Exemple
 
 ```ts
-// ❌ Génération de PDF depuis une URL fournie
+// Génération de PDF depuis une URL fournie
 app.get('/pdf', async (req, res) => {
   const html = await fetch(req.query.url).then(r => r.text());
   // Si url = http://169.254.169.254/latest/meta-data → fuites credentials AWS !
@@ -278,6 +390,31 @@ app.get('/pdf', async (req, res) => {
 - **Bloquer les IP privées** (10.x, 192.168.x, 172.16-31.x, 127.x, 169.254.x).
 - Lib dédiée : `ssrf-req-filter` (Node), équivalents par langage.
 - Ne pas suivre les redirects automatiquement vers des IPs internes.
+
+<Scenario parcours="D" episode="12.1" moment="checkpoint" title="Les aperçus de liens, sans SSRF">
+Quand une voisine colle un lien dans une demande, CoupDeMain affiche un aperçu : le serveur va chercher la page. Un voisin malveillant pourrait coller `http://169.254.169.254/` pour faire lire au serveur ses propres secrets d'hébergement. Léa refuse les adresses internes **après** résolution DNS :
+
+```ts
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
+
+const interdites = new BlockList();
+for (const [reseau, prefixe] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['127.0.0.0', 8], ['169.254.0.0', 16], ['0.0.0.0', 8]]) {
+  interdites.addSubnet(reseau, prefixe, 'ipv4');
+}
+interdites.addSubnet('fc00::', 7, 'ipv6');
+interdites.addAddress('::1', 'ipv6');
+
+export async function urlAutorisee(brute: string) {
+  const url = new URL(brute);
+  if (url.protocol !== 'https:') return false;
+  const { address, family } = await lookup(url.hostname);
+  return isIP(address) !== 0 && !interdites.check(address, family === 6 ? 'ipv6' : 'ipv4');
+}
+```
+
+Elle refuse aussi les redirections (`redirect: 'manual'`), qui pourraient renvoyer vers une adresse interne après la vérification, et limite la requête à 3 secondes et 1 Mo. Le service d'aperçu tourne dans un conteneur séparé, sans accès à la base.
+</Scenario>
 
 ## Mémo synthétique
 
@@ -305,6 +442,83 @@ app.get('/pdf', async (req, res) => {
 | **Burp Suite** | Pentest manuel pro |
 | **gitleaks / trufflehog** | Détection secrets dans le code |
 | **Trivy** | Scan de containers et IaC |
+
+<Scenario parcours="A" episode="12.1" moment="outro" title="Une checklist, pas une intuition">
+Marie relit ensuite ses six routes avec les dix catégories en tête. Elle trouve un deuxième problème, plus discret : le lien magique restait valable après usage. Elle le rend à usage unique.
+
+La sécurité, comprend-elle, ne se vérifie pas une fois. Elle se relit à chaque fonctionnalité, à commencer par celle que Lina réclame : les avis clients.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="12.1"
+  path="/panier"
+  done={[
+    'Pages personnelles en Cache-Control: private, no-store',
+    'Route GET /orders/:id filtrée sur la cliente connectée',
+    'Revue OWASP des six routes',
+  ]}
+  todo={[
+    'Avis clients affichés sans protection',
+  ]}
+  commit="fix: pages personnelles hors cache"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="12.1"
+  path="/"
+  done={[
+    'Chaque endpoint relu avec l’OWASP Top 10',
+    'Contrôle d’accès vérifié sur les réservations',
+  ]}
+  todo={[
+    'Formulaire d’inscription à durcir',
+  ]}
+  commit="sec: revue OWASP"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="12.1"
+  path="/"
+  done={[
+    'Checklist OWASP passée avant le lancement',
+    'Dépendances auditées',
+  ]}
+  todo={[
+    'En-têtes de sécurité',
+  ]}
+  commit="sec: audit de lancement"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="12.1"
+  path="/messages"
+  done={[
+    'IDOR corrigé : propriété vérifiée côté serveur et par RLS',
+    'Identifiants non devinables',
+  ]}
+  todo={[
+    'Contenu des demandes à assainir',
+  ]}
+  commit="fix: contrôle d’accès des messages"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="12.1"
+  path="/"
+  done={[
+    'Audit OWASP rédigé catégorie par catégorie',
+    'Trois corrections livrées',
+  ]}
+  todo={[
+    'Contenu des tâches à échapper',
+  ]}
+  commit="sec: audit OWASP"
+/>
 
 ## Auto-évaluation
 

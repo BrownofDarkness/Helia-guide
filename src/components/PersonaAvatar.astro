@@ -1,31 +1,104 @@
 ---
 /**
- * Avatar SVG d'un persona du fil rouge.
- * Monogramme avec couleur du parcours + highlight subtil pour donner du relief.
- * Indépendant de l'OS (contrairement aux emojis).
+ * PersonaAvatar — portrait SVG d'un personnage du fil rouge.
  *
- * Usage : <PersonaAvatar parcours="A" initial="M" size={56} />
+ * Portrait géométrique (buste + coiffure distinctive) dans la couleur du
+ * parcours. Indépendant de l'OS, suit le thème, aucun emoji.
+ *
+ * Usage : <PersonaAvatar parcours="A" size={48} />
+ * (`initial` est accepté pour compatibilité mais n'est plus affiché.)
  */
+import { PERSONAS, type ParcoursId } from '../data/personas';
+
 interface Props {
-  parcours: 'A' | 'B' | 'C' | 'D' | 'E';
-  initial: string;
+  parcours: ParcoursId;
+  initial?: string;
   size?: number;
   label?: string;
+  /** Décoratif : masqué aux lecteurs d'écran (le nom est déjà écrit à côté) */
+  decorative?: boolean;
 }
-const { parcours, initial, size = 56, label } = Astro.props;
+
+const { parcours, size = 48, label, decorative = false } = Astro.props;
+const persona = PERSONAS[parcours];
+const uid = `av-${parcours}-${Math.random().toString(36).slice(2, 8)}`;
+
+// Teintes de peau et de cheveux propres à chaque personnage
+const LOOK: Record<ParcoursId, { skin: string; hair: string }> = {
+  A: { skin: '#F1C6A8', hair: '#5B3A29' },
+  B: { skin: '#D9A27E', hair: '#2E2A27' },
+  C: { skin: '#A86E4C', hair: '#1F1A17' },
+  D: { skin: '#F4D3BC', hair: '#B5562F' },
+  E: { skin: '#8C5A3C', hair: '#171412' },
+};
+const { skin, hair } = LOOK[parcours];
+
+const a11y = decorative
+  ? { 'aria-hidden': true as const }
+  : { role: 'img' as const, 'aria-label': label ?? `Portrait de ${persona.name}` };
 ---
 
 <svg
   class={`persona-avatar persona-avatar-${parcours}`}
-  viewBox="0 0 56 56"
+  viewBox="0 0 64 64"
   width={size}
   height={size}
-  role="img"
-  aria-label={label ?? `Avatar du parcours ${parcours}`}
+  {...a11y}
 >
-  <circle cx="28" cy="28" r="26" class="bg" />
-  <circle cx="22" cy="22" r="9" class="highlight" />
-  <text x="28" y="37" text-anchor="middle" class="initial">{initial}</text>
+  <defs>
+    <clipPath id={uid}><circle cx="32" cy="32" r="32" /></clipPath>
+  </defs>
+  <g clip-path={`url(#${uid})`}>
+    <rect width="64" height="64" class="bg" />
+
+    {/* Cheveux longs : derrière la tête (Léa) */}
+    {parcours === 'D' && (
+      <path d="M19 28C19 17 25 13 32 13s13 4 13 15l1 18c-4 3-24 3-28 0z" fill={hair} />
+    )}
+
+    {/* Buste */}
+    <path d="M10 64c0-13 9.5-21 22-21s22 8 22 21z" class="body" />
+    <rect x="28.5" y="35" width="7" height="9" rx="3" fill={skin} />
+
+    {/* Tête */}
+    <circle cx="32" cy="28" r="11" fill={skin} />
+
+    {/* Coiffures */}
+    {parcours === 'A' && (
+      <>
+        <circle cx="32" cy="13.5" r="5" fill={hair} />
+        <path d="M21 28c0-9 5-13.5 11-13.5S43 19 43 28c-2-5-6-7.5-11-7.5S23 23 21 28z" fill={hair} />
+      </>
+    )}
+    {parcours === 'B' && (
+      <>
+        <path d="M21.5 26c0-8 4.5-11.5 10.5-11.5S42.5 18 42.5 26c-2.5-4-6-5.5-10.5-5.5S24 22 21.5 26z" fill={hair} />
+        <path d="M21.5 29c0 7 4.5 10.5 10.5 10.5S42.5 36 42.5 29c-2 3.5-5.5 4.5-10.5 4.5S23.5 32.5 21.5 29z" fill={hair} opacity="0.9" />
+      </>
+    )}
+    {parcours === 'C' && (
+      <g fill={hair}>
+        <circle cx="22.5" cy="23" r="4.5" />
+        <circle cx="26" cy="18" r="4.5" />
+        <circle cx="32" cy="16" r="5" />
+        <circle cx="38" cy="18" r="4.5" />
+        <circle cx="41.5" cy="23" r="4.5" />
+      </g>
+    )}
+    {parcours === 'D' && (
+      <path d="M21 27c0-8 5-12.5 11-12.5S43 19 43 27c-3-3-6-4.5-9-4.5-4 0-8 1.5-13 4.5z" fill={hair} />
+    )}
+    {parcours === 'E' && (
+      <>
+        <path d="M21.5 25.5c0-7.5 4.5-11 10.5-11s10.5 3.5 10.5 11c-2.5-3-6-4-10.5-4s-8 1-10.5 4z" fill={hair} />
+        <g fill="none" stroke="#1B1B1F" stroke-width="1.4">
+          <circle cx="27.5" cy="28.5" r="3.3" />
+          <circle cx="36.5" cy="28.5" r="3.3" />
+          <path d="M30.8 28.5h2.4" />
+        </g>
+      </>
+    )}
+  </g>
 </svg>
 
 <style>
@@ -33,21 +106,16 @@ const { parcours, initial, size = 56, label } = Astro.props;
     display: block;
     flex-shrink: 0;
     border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   }
-  .persona-avatar .bg { fill: var(--avatar-bg); }
-  .persona-avatar .highlight { fill: white; opacity: 0.18; }
-  .persona-avatar .initial {
-    font-family: var(--sl-font);
-    font-weight: 700;
-    font-size: 26px;
-    fill: white;
-    letter-spacing: -0.03em;
+  .persona-avatar .bg {
+    fill: color-mix(in oklab, var(--avatar-color) 22%, var(--h-surface));
   }
-
-  .persona-avatar-A { --avatar-bg: var(--parcours-A-color); }
-  .persona-avatar-B { --avatar-bg: var(--parcours-B-color); }
-  .persona-avatar-C { --avatar-bg: var(--parcours-C-color); }
-  .persona-avatar-D { --avatar-bg: var(--parcours-D-color); }
-  .persona-avatar-E { --avatar-bg: var(--parcours-E-color); }
+  .persona-avatar .body {
+    fill: var(--avatar-color);
+  }
+  .persona-avatar-A { --avatar-color: var(--h-persona-A); }
+  .persona-avatar-B { --avatar-color: var(--h-persona-B); }
+  .persona-avatar-C { --avatar-color: var(--h-persona-C); }
+  .persona-avatar-D { --avatar-color: var(--h-persona-D); }
+  .persona-avatar-E { --avatar-color: var(--h-persona-E); }
 </style>

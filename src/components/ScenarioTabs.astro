@@ -1,51 +1,126 @@
 ---
 /**
- * Composant ScenarioTabs — sélecteur de parcours fil rouge en haut de page.
+ * ScenarioTabs — sélecteur de personnage en haut des pages qui contiennent des <Scenario>.
  *
- * À placer en haut des pages qui contiennent au moins un <Scenario>.
- * Persiste le choix en localStorage et applique la classe sur <html>
- * pour filtrer côté client les blocs Scenario non choisis.
+ * Partage son état (localStorage « fil-rouge » + <html data-parcours>) avec
+ * ScenarioPicker et PersonaSwitcher via l'événement `guide-parcours-change`.
  *
- * Usage :
- *   <ScenarioTabs />
+ * Usage : <ScenarioTabs />
  */
+import PersonaAvatar from './PersonaAvatar.astro';
+import { PERSONA_LIST } from '../data/personas';
 ---
 
-<nav class="scenario-tabs" aria-label="Choisis ton parcours fil rouge">
-  <span class="scenario-tabs-label">Parcours :</span>
-  <button type="button" class="scenario-tab" data-parcours="A" title="Marie aide sa sœur Lina à mettre sa boulangerie en ligne">🥖 Marie</button>
-  <button type="button" class="scenario-tab" data-parcours="B" title="Hugo digitalise le studio de yoga d'Inès">🧘 Hugo</button>
-  <button type="button" class="scenario-tab" data-parcours="C" title="Sami lance GreenBox, son épicerie zéro-déchet">🥬 Sami</button>
-  <button type="button" class="scenario-tab" data-parcours="D" title="Léa crée CoupDeMain, plateforme d'entraide entre voisins">🤝 Léa</button>
-  <button type="button" class="scenario-tab" data-parcours="E" title="Yanis développe Tasky pour son association sportive">📋 Yanis</button>
-  <a class="scenario-tabs-help" href="/fil-rouge/">Découvrir les parcours</a>
+<nav class="scenario-tabs not-content" aria-label="Personnage suivi sur cette page">
+  <span class="scenario-tabs-label">Tu suis</span>
+  <div class="scenario-tabs-list" role="group">
+    {PERSONA_LIST.map((p) => (
+      <button
+        type="button"
+        class="scenario-tab"
+        data-parcours={p.id}
+        aria-pressed="false"
+        title={`${p.name} — ${p.project}`}
+      >
+        <PersonaAvatar parcours={p.id} size={22} decorative />
+        <span class="scenario-tab-name">{p.name}</span>
+      </button>
+    ))}
+  </div>
+  <a class="scenario-tabs-help" href="/fil-rouge/">Les parcours</a>
 </nav>
 
-<script is:inline>
-  // 1) Synchroniser le parcours stocké avec <html data-parcours>
-  //    pour que le CSS filtre correctement DÈS le premier paint.
-  (function syncOnLoad() {
-    const choice = localStorage.getItem('fil-rouge') || 'A';
-    document.documentElement.dataset.parcours = choice;
-  })();
-</script>
+<style>
+  .scenario-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0 0 1.5rem;
+    font-size: 0.85rem;
+  }
+  .scenario-tabs-label { color: var(--h-ink-3); font-weight: 500; }
+  .scenario-tabs-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-full);
+    background: var(--h-surface);
+  }
+  .scenario-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+    border: 0;
+    border-radius: var(--h-radius-full);
+    background: transparent;
+    color: var(--h-ink-2);
+    font: inherit;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background var(--h-dur-fast) ease, color var(--h-dur-fast) ease;
+  }
+  .scenario-tab:hover { background: var(--h-surface-2); color: var(--h-ink); }
+  .scenario-tab[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--persona) 16%, var(--h-surface));
+    color: var(--h-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--persona) 45%, transparent);
+  }
+  .scenario-tabs-help {
+    margin-inline-start: auto;
+    color: var(--h-ink-3);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .scenario-tabs-help:hover { color: var(--h-accent); }
+
+  @media (max-width: 34rem) {
+    .scenario-tab { padding-inline-end: 0.25rem; }
+    .scenario-tab-name { display: none; }
+    .scenario-tab[aria-pressed='true'] .scenario-tab-name { display: inline; padding-inline-end: 0.5rem; }
+  }
+</style>
 
 <script>
-  // 2) Click handlers pour les onglets — défini une seule fois par page.
-  function activateTab(parcours: string) {
-    localStorage.setItem('fil-rouge', parcours);
-    document.documentElement.dataset.parcours = parcours;
+  const KEY = 'fil-rouge';
+
+  function current(): string {
+    try {
+      return localStorage.getItem(KEY) || 'A';
+    } catch {
+      return 'A';
+    }
+  }
+
+  function sync() {
+    const value = current();
     document.querySelectorAll<HTMLButtonElement>('.scenario-tab').forEach((b) => {
-      b.classList.toggle('active', b.dataset.parcours === parcours);
-      b.setAttribute('aria-pressed', String(b.dataset.parcours === parcours));
+      b.setAttribute('aria-pressed', String(b.dataset.parcours === value));
     });
   }
 
-  document.querySelectorAll<HTMLButtonElement>('.scenario-tab').forEach((btn) => {
-    btn.addEventListener('click', () => activateTab(btn.dataset.parcours!));
-  });
+  function choose(value: string) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch {}
+    document.documentElement.dataset.parcours = value;
+    document.dispatchEvent(new CustomEvent('guide-parcours-change', { detail: { value } }));
+  }
 
-  // État initial
-  const current = document.documentElement.dataset.parcours || 'A';
-  activateTab(current);
+  function init() {
+    document.querySelectorAll<HTMLButtonElement>('.scenario-tab').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => choose(btn.dataset.parcours!));
+    });
+    sync();
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('guide-parcours-change', sync);
 </script>

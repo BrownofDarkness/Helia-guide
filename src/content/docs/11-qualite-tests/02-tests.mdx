@@ -4,6 +4,8 @@ description: Pyramide de tests, TDD/BDD, Vitest, Pest, Playwright — tester pou
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -15,27 +17,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="17">
-Marie a refactoré le calcul du panier — TVA, remises, livraison. Sans tests, elle ne sait pas si elle a cassé un cas (« commande à 15,40 € avec remise fidélité ? »). Avec Vitest sur sa fonction `computeTotal()`, elle valide les 8 cas critiques en 3 secondes et dort tranquille.
+<Scenario parcours="A" episode="11.2" title="Huit cas critiques">
+Marie a réécrit le calcul du panier pour ajouter le code VOISIN10 et la carte de fidélité. Sans tests, elle ne sait pas si elle a cassé un cas : une commande de 19,99 € a-t-elle droit à la remise ? Et deux remises se cumulent-elles ? Elle décide d’écrire les cas avant de toucher au code.
 </Scenario>
 
-<Scenario parcours="B" episode="16">
+<Scenario parcours="B" episode="11.2" title="La dernière place, en test">
 Hugo refactore la logique de réservation. Tests d'intégration avec Testcontainers (Postgres réel) : il vérifie que **deux clients ne peuvent pas réserver la dernière place en même temps**. Sans ce test, l'overbooking serait revenu.
 </Scenario>
 
-<Scenario parcours="C" episode="17">
+<Scenario parcours="C" episode="11.2" title="La CI qui bloque">
 Sami a une suite Vitest sur ses calculs de bilan carbone, Playwright sur le tunnel de checkout. Cible : tests unitaires < 5 sec, tests e2e < 2 min. La CI bloque la PR si la couverture des fichiers métier descend sous 80 %.
 </Scenario>
 
-<Scenario parcours="D" episode="17">
+<Scenario parcours="D" episode="11.2" title="Un golden set de 30 messages">
 Léa teste son moteur de filtre du feed (catégorie, distance, date) avec Vitest. Pour la modération IA, elle a un golden set de 30 messages avec verdict attendu — les régressions sont détectées immédiatement.
 </Scenario>
 
-<Scenario parcours="E" episode="17">
+<Scenario parcours="E" episode="11.2" title="Un bénévole peut-il assigner le président ?">
 Yanis teste Tasky : Vitest sur la logique RBAC (« un bénévole peut-il assigner une tâche au président ? »), Playwright sur le drag & drop kanban (clavier + souris). CI GitHub Actions bloque en cas de régression.
 </Scenario>
 
-> 🎯 **Objectif** : tester ce qui compte, sans transformer ta CI en marathon. La promesse — tu refactors en confiance, tu déploies sans angoisse.
+> **Objectif** : tester ce qui compte, sans transformer ta CI en marathon. La promesse — tu refactors en confiance, tu déploies sans angoisse.
 
 <ObjectiveList items={[
   "Comprendre la pyramide de tests et ses anti-patterns (cône de glace)",
@@ -191,6 +193,71 @@ it('appelle le mailer après avoir sauvegardé', async () => {
 
 `vi.fn()` crée un mock dont tu peux vérifier les appels.
 
+<Challenge id="11-2-total" title="Le seuil des 20 euros" time="15 min">
+La fonction `calculerTotal(lignes, code)` renvoie le total en centimes. Règle : le code `VOISIN10` donne 10 % de remise, arrondie au centime, si le sous-total atteint 20 €.
+
+Écris avec Vitest un test **paramétré** qui couvre au moins : panier vide, 19,99 € avec le code, 20 € pile avec le code, 20 € sans code, et un code inconnu.
+
+<Fragment slot="hint">
+`it.each` prend un tableau de cas et exécute le même test pour chacun. Les bugs se cachent aux frontières : teste la valeur juste en dessous du seuil et la valeur exacte du seuil.
+</Fragment>
+
+<Fragment slot="solution">
+```ts
+import { describe, expect, it } from 'vitest';
+import { calculerTotal } from './panier';
+
+const ligne = (prixCentimes: number) => [{ nom: 'Test', prixCentimes, quantite: 1 }];
+
+describe('calculerTotal', () => {
+  it.each([
+    { cas: 'panier vide', lignes: [], code: 'VOISIN10', attendu: 0 },
+    { cas: 'sous le seuil', lignes: ligne(1999), code: 'VOISIN10', attendu: 1999 },
+    { cas: 'seuil exact', lignes: ligne(2000), code: 'VOISIN10', attendu: 1800 },
+    { cas: 'sans code', lignes: ligne(2000), code: '', attendu: 2000 },
+    { cas: 'code inconnu', lignes: ligne(2000), code: 'PROMO', attendu: 2000 },
+  ])('$cas', ({ lignes, code, attendu }) => {
+    expect(calculerTotal(lignes, code)).toBe(attendu);
+  });
+});
+```
+
+Le cas « seuil exact » est celui qui casse le plus souvent : un `>` écrit à la place de `>=` le fait échouer immédiatement.
+</Fragment>
+</Challenge>
+
+<Scenario parcours="C" episode="11.2" moment="checkpoint" title="Un tableau de cas pour le bilan carbone">
+Le calcul du bilan carbone d'une commande est une fonction pure : le terrain idéal des tests unitaires. Sami écrit les cas dans un tableau, un cas par ligne :
+
+```ts
+import { describe, expect, test } from 'vitest';
+import { bilanCarbone } from './bilan';
+
+describe('bilanCarbone', () => {
+  test.each([
+    { mode: 'velo',       distanceKm: 4,  poidsKg: 6, attendu: 0 },
+    { mode: 'utilitaire', distanceKm: 12, poidsKg: 6, attendu: 1.8 },
+    { mode: 'relais',     distanceKm: 0,  poidsKg: 6, attendu: 0.2 },
+  ])('$mode, $distanceKm km : $attendu kg CO₂', ({ attendu, ...commande }) => {
+    expect(bilanCarbone(commande)).toBeCloseTo(attendu, 1);
+  });
+
+  test('refuse une distance négative', () => {
+    expect(() => bilanCarbone({ mode: 'velo', distanceKm: -1, poidsKg: 1 })).toThrow();
+  });
+});
+```
+
+`toBeCloseTo` évite les faux échecs dus aux arrondis des nombres à virgule. Le seuil de couverture ne porte que sur le code métier, pas sur toute l'application :
+
+```ts
+// vitest.config.ts
+test: {
+  coverage: { include: ['src/metier/**'], thresholds: { lines: 80, branches: 80 } },
+},
+```
+</Scenario>
+
 ## Mocks — utiliser avec parcimonie
 
 <Aside type="caution" title="Le mock excessif est un code smell">
@@ -298,6 +365,28 @@ Tu lances ton front sans backend → MSW intercepte les fetch et renvoie tes moc
 Les deux sont complémentaires, pas concurrents.
 </Aside>
 
+<Scenario parcours="D" episode="11.2" moment="checkpoint" title="Tester une IA qui ne répond jamais pareil">
+Les filtres du feed sont déterministes : Léa les teste avec Vitest, comme d'habitude. La modération par IA ne l'est pas : la même phrase peut recevoir deux réponses différentes. Elle ne cherche donc pas l'égalité parfaite, mais un **taux de réussite** sur son golden set.
+
+```ts
+// moderation.eval.test.ts, lancé chaque nuit, pas à chaque commit
+import { expect, test } from 'vitest';
+import cas from './golden-set.json'; // 30 messages, verdict attendu par un humain
+import { classer } from './moderation';
+
+test('la modération reste fiable sur le golden set', async () => {
+  const resultats = await Promise.all(
+    cas.map(async (c) => ({ ...c, obtenu: await classer(c.message) }))
+  );
+  const echecs = resultats.filter((r) => r.obtenu !== r.attendu);
+  console.table(echecs);
+  expect(resultats.length - echecs.length).toBeGreaterThanOrEqual(28);
+}, 120_000);
+```
+
+Ce test appelle la vraie API : il coûte un peu, prend une minute, et tourne dans un job nocturne séparé. Les tests de chaque pull request remplacent `classer` par une fausse réponse, et vérifient seulement ce que fait le code de chaque verdict.
+</Scenario>
+
 ## Snapshot testing — figer un output complexe
 
 Quand tu testes un objet/string/composant qui a beaucoup de champs, écrire 30 `expect(x.foo).toBe(...)` est pénible. **Snapshot testing** capture l'output entier, le compare au prochain run.
@@ -325,7 +414,7 @@ expect(value).toMatchInlineSnapshot();     // → inscrit dans le test (petits s
 
 ### Quand c'est utile / quand c'est dangereux
 
-| ✅ Bon usage | ❌ Mauvais usage |
+| Oui, Bon usage | Non, Mauvais usage |
 |-------------|-------------------|
 | Output SQL compilé par un ORM (vérifier que tu produis la bonne query) | Composant React entier (snapshot vide de sens, casse à chaque refacto CSS) |
 | Sortie d'un parser, AST, IR | Réponse API instable (timestamps, IDs) |
@@ -372,10 +461,40 @@ afterAll(async () => {
 });
 ```
 
-✅ Tu testes contre le **vrai** Postgres, avec ses fonctionnalités spécifiques (JSONB, full-text search, RLS).
-❌ ~10 s de cold start au démarrage de la suite.
+- **Avantage** : tu testes contre le **vrai** Postgres, avec ses fonctionnalités spécifiques (JSONB, full-text search, RLS).
+- **Limite** : ~10 s de cold start au démarrage de la suite.
 
 **Verdict 2026** : Testcontainers pour les tests vraiment importants (queries SQL complexes), in-memory SQLite pour les tests rapides du quotidien.
+
+<Scenario parcours="B" episode="11.2" moment="checkpoint" title="Deux élèves, une place, un vrai Postgres">
+Hugo écrit le test qui aurait détecté la surréservation. Il lance un Postgres jetable dans Docker, et deux réservations simultanées sur un créneau d'une seule place :
+
+```ts
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+
+let conteneur, db;
+beforeAll(async () => {
+  conteneur = await new PostgreSqlContainer('postgres:17').start();
+  db = await connecterEtMigrer(conteneur.getConnectionUri());
+}, 60_000);
+afterAll(() => conteneur.stop());
+
+test('la dernière place ne part qu’une fois', async () => {
+  const creneau = await creerCreneau(db, { capacite: 1 });
+
+  const resultats = await Promise.all([
+    reserver(db, creneau.id, 'eleve-a'),
+    reserver(db, creneau.id, 'eleve-b'),
+  ]);
+
+  expect(resultats.filter((r) => r.ok)).toHaveLength(1);
+  expect(await compterReservations(db, creneau.id)).toBe(1);
+});
+```
+
+Pour vérifier que le test sert à quelque chose, il remet temporairement l'ancienne version de `reserver` (lire, puis écrire) : le test échoue. Puis il remet la requête atomique : le test passe. Un test qu'on n'a jamais vu échouer ne prouve rien.
+</Scenario>
 
 ## TDD — Test-Driven Development
 
@@ -461,13 +580,36 @@ npx playwright test --ui   # mode interactif
 
 | | Cypress | Playwright |
 |---|---------|------------|
-| Multi-tab | ❌ | ✅ |
+| Multi-tab | Non | Oui |
 | Multi-navigateur | Limited (Chrome-based) | Chromium, Firefox, WebKit |
 | Vitesse | Moyen | Très rapide |
 | DX | Excellente UI | UI moderne aussi |
 | Mobile emulation | Limitée | Native |
 
 **Verdict 2026** : **Playwright** pour les nouveaux projets. Cypress reste valide si l'équipe est habituée.
+
+<Scenario parcours="E" episode="11.2" moment="checkpoint" title="Le kanban testé au clavier">
+Yanis vérifie avec Playwright que le déplacement au clavier de dnd-kit fonctionne, et pas seulement à la souris :
+
+```ts
+import { expect, test } from '@playwright/test';
+
+test('déplacer une tâche au clavier', async ({ page }) => {
+  await page.goto('/board');
+  const carte = page.getByRole('button', { name: /Acheter des plots/ });
+
+  await carte.focus();
+  await page.keyboard.press('Space');      // saisir
+  await page.keyboard.press('ArrowRight'); // colonne suivante
+  await page.keyboard.press('Space');      // poser
+
+  const enCours = page.getByRole('region', { name: 'En cours' });
+  await expect(enCours.getByText('Acheter des plots')).toBeVisible();
+});
+```
+
+Les sélecteurs par rôle et par nom (`getByRole`) sont ceux qu'utilisent les lecteurs d'écran : si le test ne trouve plus la colonne « En cours », c'est que l'accessibilité a cassé. La règle RBAC, elle, se teste en unitaire, sans navigateur : `expect(peut('viewer', 'assigner')).toBe(false)`.
+</Scenario>
 
 ## Tests selon le langage
 
@@ -538,6 +680,85 @@ it('handles edge cases', () => {
 ```
 Toujours **un `expect` par cas**. Ou utilise `expect.assertions(N)` pour forcer au moins N assertions.
 </Aside>
+
+<Scenario parcours="A" episode="11.2" moment="outro" title="Le filet de sécurité">
+Le premier lancement de la suite échoue : 20 € pile ne déclenchait pas la remise, à cause d’un `>` au lieu de `>=`. Une cliente l’aurait signalé un jour, ou pas. Marie corrige, relance, tout passe en trois secondes.
+
+Elle ajoute `npm test` à sa routine avant chaque mise en ligne. Ce sera bientôt le travail de la CI.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="11.2"
+  path="/panier"
+  done={[
+    'Huit cas du calcul du total couverts par Vitest',
+    'Seuil de la remise testé à 19,99 € et à 20 €',
+    'Tests lancés en trois secondes',
+  ]}
+  todo={[
+    'Avis clients publiés sans contrôle',
+  ]}
+  commit="test: calcul du panier"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="11.2"
+  path="/reserver"
+  done={[
+    'Test d’intégration avec un vrai Postgres (Testcontainers)',
+    'Deux réservations simultanées : une seule acceptée',
+  ]}
+  todo={[
+    'Audit de sécurité avant la mise en ligne',
+  ]}
+  commit="test: réservation concurrente"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="11.2"
+  path="/"
+  done={[
+    'Tests unitaires du bilan carbone',
+    'Tunnel de paiement testé avec Playwright',
+    'Couverture du code métier exigée à 80 %',
+  ]}
+  todo={[
+    'Audit OWASP avant le lancement',
+  ]}
+  commit="test: suite de tests GreenBox"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="11.2"
+  path="/demandes"
+  done={[
+    'Filtre du feed testé : catégorie, distance, date',
+    'Golden set de 30 messages pour la modération',
+  ]}
+  todo={[
+    'Contrôle d’accès des messages',
+  ]}
+  commit="test: feed et modération"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="11.2"
+  path="/board"
+  done={[
+    'Règles RBAC testées une par une',
+    'Drag & drop testé au clavier et à la souris',
+    'CI bloquante sur GitHub Actions',
+  ]}
+  todo={[
+    'Audit OWASP demandé par le tech lead',
+  ]}
+  commit="test: RBAC et board"
+/>
 
 ## Auto-évaluation
 

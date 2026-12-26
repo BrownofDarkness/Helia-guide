@@ -9,55 +9,49 @@ import PersonaSwitcher from './PersonaSwitcher.astro';
 <Default><slot /></Default>
 <ClientRouter />
 
-<!--
-  Anti-flash blanc à la navigation :
-  meta color-scheme indique au browser de respecter le mode système
-  pour les éléments natifs (scrollbars, focus rings, bg par défaut).
-  Le style inline force le bg color de <html> dès le 1er paint, avant
-  même que le CSS externe n'arrive. Couvre les 3 cas : auto, light, dark.
--->
 <meta name="color-scheme" content="light dark" />
-<style is:inline>
-  html { background-color: #0a0a0d; color: #ffffff; }
-  @media (prefers-color-scheme: light) {
-    html { background-color: #ffffff; color: #0a0a0d; }
-  }
-  html[data-theme='light'] { background-color: #ffffff; color: #0a0a0d; }
-  html[data-theme='dark']  { background-color: #0a0a0d; color: #ffffff; }
-</style>
 
 <!--
-  Critical CSS inline (anti-FOUC) — positionne immédiatement les triggers
-  flottants Cmd+K et persona-switcher pour éviter qu'ils apparaissent
-  en haut-gauche (flux par défaut) avant que le CSS principal n'arrive.
-  Caché par défaut, révélé quand le CSS principal a chargé via une transition opacity.
+  Anti-flash : fond de <html> posé dès le premier paint (mêmes valeurs que
+  --h-bg dans custom.css), avant l'arrivée de la feuille de style.
 -->
 <style is:inline>
-  #cmdk-trigger,
-  #persona-switcher {
-    position: fixed;
-    right: 1.25rem;
-    z-index: 50;
-    opacity: 0;
-    transition: opacity 200ms ease;
+  html { background-color: #121110; color: #f4f1ec; }
+  @media (prefers-color-scheme: light) {
+    html { background-color: #fcfbf8; color: #1c1a17; }
   }
-  #cmdk-trigger { bottom: 1.25rem; }
-  #persona-switcher { bottom: 4.25rem; z-index: 49; }
-  /* Une fois le CSS principal chargé, .cmdk-loaded est ajouté à <html>
-     et révèle les triggers. */
-  html.cmdk-loaded #cmdk-trigger,
-  html.cmdk-loaded #persona-switcher { opacity: 1; }
+  html[data-theme='light'] { background-color: #fcfbf8; color: #1c1a17; }
+  html[data-theme='dark'] { background-color: #121110; color: #f4f1ec; }
+
+  /* Dock flottant : masqué jusqu'au chargement du CSS principal */
+  #persona-switcher { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; opacity: 0; transition: opacity 200ms ease; }
+  html.h-ready #persona-switcher { opacity: 1; }
+
+  /* Le déclencheur historique de la palette reste dans le DOM (raccourci + délégation)
+     mais n'est plus affiché : le dock le remplace. */
+  #cmdk-trigger { display: none !important; }
 </style>
+
 <script is:inline>
-  // Marque la racine comme "CSS chargé" dès que le DOM est prêt.
-  // L'attribut hidden initial évite le FOUC, le fade-in fait le reste.
-  if (document.readyState !== 'loading') {
-    document.documentElement.classList.add('cmdk-loaded');
-  } else {
-    document.addEventListener('DOMContentLoaded', () => {
-      document.documentElement.classList.add('cmdk-loaded');
+  (function () {
+    // Personnage suivi : appliqué avant le premier paint, et ré-appliqué après
+    // chaque navigation ClientRouter (qui remplace les attributs de <html>).
+    function applyParcours(doc) {
+      try {
+        var v = localStorage.getItem('fil-rouge');
+        if (v) doc.documentElement.dataset.parcours = v;
+      } catch (e) {}
+    }
+    applyParcours(document);
+    document.addEventListener('astro:before-swap', function (e) {
+      applyParcours(e.newDocument);
     });
-  }
+
+    function ready() { document.documentElement.classList.add('h-ready'); }
+    if (document.readyState !== 'loading') ready();
+    else document.addEventListener('DOMContentLoaded', ready);
+    document.addEventListener('astro:after-swap', ready);
+  })();
 </script>
 
 <ProgressTracker />

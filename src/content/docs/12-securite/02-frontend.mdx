@@ -4,6 +4,8 @@ description: XSS, CSRF, CSP, clickjacking, SRI — protéger l'utilisateur dans 
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,27 +17,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="18">
+<Scenario parcours="A" episode="12.2" title="Un commentaire piégé">
 Marie laisse un client poster un avis. Premier test : un copain malicieux poste `<script>alert('hack')</script>`. Tous les visiteurs suivants voient l'alerte. <Term>XSS</Term> stocké. Marie échappe l'output et pose une <Term>CSP</Term> stricte.
 </Scenario>
 
-<Scenario parcours="B" episode="17">
+<Scenario parcours="B" episode="12.2" title="Un e-mail qui exécute du code">
 Le formulaire d'inscription de Studio Pulse renvoie l'email saisi en cas d'erreur. Hugo teste : `?email=<img src=x onerror=alert(1)>` — alerte exécutée. <Term>XSS</Term> réfléchi. Il valide en sortie + active CSP.
 </Scenario>
 
-<Scenario parcours="C" episode="18">
+<Scenario parcours="C" episode="12.2" title="Note A sur securityheaders">
 Sami pose dès le début une CSP stricte avec nonce, HSTS, X-Frame-Options DENY, Referrer-Policy. Il teste avec securityheaders.com — note A. Pas une option en B2C aujourd'hui.
 </Scenario>
 
-<Scenario parcours="D" episode="18">
+<Scenario parcours="D" episode="12.2" title="Du HTML dans une demande">
 Un voisin malveillant tente d'injecter du HTML dans une demande. CoupDeMain l'échappe correctement à l'affichage (React le fait par défaut), mais Léa pousse plus loin : <Term>CSP</Term> stricte + Subresource Integrity sur les CDN.
 </Scenario>
 
-<Scenario parcours="E" episode="18">
+<Scenario parcours="E" episode="12.2" title="Aucun input de confiance">
 Un coach injecte `<script>` dans le titre d'une tâche pour piéger le président. Yanis échappe l'output, configure CSP, et apprend qu'**aucun input n'est de confiance**, même venant des collègues bénévoles.
 </Scenario>
 
-> 🎯 **Objectif** : protéger les utilisateurs contre les attaques **côté navigateur** : XSS qui vole les sessions, CSRF qui exécute des actions à leur insu, clickjacking qui les manipule.
+> **Objectif** : protéger les utilisateurs contre les attaques **côté navigateur** : XSS qui vole les sessions, CSRF qui exécute des actions à leur insu, clickjacking qui les manipule.
 
 <ObjectiveList items={[
   "Distinguer XSS stocké, réfléchi, DOM",
@@ -59,7 +61,7 @@ L'attaque **n°1** côté frontend. Un attaquant injecte du JS qui s'exécute da
 Un commentaire utilisateur `<script>steal(document.cookie)</script>` est sauvegardé en DB et **affiché** à tous les visiteurs sans échappement.
 
 ```ts
-// ❌
+// 
 const html = `<div>${userComment}</div>`;
 res.send(html);
 ```
@@ -73,7 +75,7 @@ https://example.com/search?q=<script>steal()</script>
 ```
 
 ```ts
-// ❌
+// 
 res.send(`<h1>Résultats pour ${req.query.q}</h1>`);
 ```
 
@@ -82,7 +84,7 @@ res.send(`<h1>Résultats pour ${req.query.q}</h1>`);
 Côté client, du JS prend une valeur de l'URL et l'injecte dans le DOM **sans échapper**.
 
 ```ts
-// ❌
+// 
 document.getElementById('greeting').innerHTML = location.hash.slice(1);
 // URL : example.com/#<img src=x onerror=alert(1)>
 ```
@@ -101,7 +103,7 @@ document.getElementById('greeting').innerHTML = location.hash.slice(1);
 **Les frameworks modernes (React, Vue, Svelte) échappent par défaut** :
 
 ```jsx
-// ✅ React — échappe automatiquement
+// React — échappe automatiquement
 <div>{userComment}</div>
 ```
 
@@ -145,6 +147,28 @@ Content-Security-Policy:
 
 Le navigateur **refuse d'exécuter** tout script qui n'est pas du domaine autorisé.
 
+<Scenario parcours="A" episode="12.2" moment="checkpoint" title="Le retour à la ligne qui ouvrait la porte">
+Astro et React échappent le texte par défaut. Alors comment le script est-il passé ? Marie retrouve la ligne : pour garder les retours à la ligne des avis, elle avait transformé les `\n` en `<br>` et injecté le résultat tel quel.
+
+```astro
+<!-- Avant : le texte de la cliente est interprété comme du HTML -->
+<p set:html={avis.texte.replaceAll('\n', '<br>')} />
+```
+
+Le texte d'un visiteur ne doit jamais devenir du HTML. Les retours à la ligne relèvent de la présentation : c'est le travail du CSS.
+
+```astro
+<!-- Après : le texte reste du texte -->
+<p class="avis-texte">{avis.texte}</p>
+
+<style>
+  .avis-texte { white-space: pre-line; } /* respecte les retours à la ligne */
+</style>
+```
+
+Elle supprime l'avis piégé, cherche tous les `set:html` et `innerHTML` du projet (il en reste un, sans danger, sur un contenu qu'elle écrit elle-même), puis pose une CSP pour la prochaine fois qu'elle se trompera.
+</Scenario>
+
 ### CSP avec nonce (Next.js, Astro)
 
 ```ts
@@ -172,6 +196,59 @@ Le nonce change à chaque requête → le JS injecté ne peut pas le deviner.
 <Aside type="caution" title="`'unsafe-inline'` et `'unsafe-eval'`">
 Évite-les. Ils désactivent la protection CSP. Si une lib en a besoin (gtag, Google Tag Manager…), utilise plutôt un **nonce** ou un **hash**.
 </Aside>
+
+<Challenge id="12-2-csp" title="La CSP de la boutique" time="20 min">
+Écris l'en-tête `Content-Security-Policy` de la boutique. Contraintes :
+
+- les scripts ne viennent que du site lui-même et de Stripe (`https://js.stripe.com`) ;
+- le formulaire de paiement Stripe s'affiche dans une iframe ;
+- les images viennent du site, plus quelques images en `data:` ;
+- aucun plugin, aucune page tierce ne peut afficher la boutique dans une iframe ;
+- les formulaires ne s'envoient qu'au site lui-même.
+
+<Fragment slot="hint">
+Pars de `default-src 'self'` et n'ouvre que ce qui est nécessaire : `script-src`, `frame-src`, `connect-src`, `img-src`. Trois directives ne retombent pas sur `default-src` : `frame-ancestors`, `form-action` et `base-uri`. Il faut les écrire explicitement.
+</Fragment>
+
+<Fragment slot="solution">
+```http
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' https://js.stripe.com;
+  frame-src https://js.stripe.com https://hooks.stripe.com;
+  connect-src 'self' https://api.stripe.com;
+  img-src 'self' data:;
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self';
+  frame-ancestors 'none'
+```
+
+L'en-tête s'écrit sur une seule ligne ; il est découpé ici pour la lecture. Teste d'abord avec `Content-Security-Policy-Report-Only` : le navigateur signale les violations dans la console sans rien bloquer. Si le site contient des scripts en ligne, il faudra un nonce ou un hash, comme dans l'exemple ci-dessus.
+</Fragment>
+</Challenge>
+
+<Scenario parcours="B" episode="12.2" moment="checkpoint" title="textContent plutôt que innerHTML">
+Le message d'erreur de l'inscription était construit en JavaScript, avec `innerHTML`. C'est par là que passait le code injecté dans l'e-mail :
+
+```js
+// Avant : la saisie est interprétée comme du HTML
+erreur.innerHTML = `L'adresse ${email} est déjà utilisée.`;
+
+// Après : la saisie reste du texte, quoi qu'elle contienne
+erreur.textContent = `L'adresse ${email} est déjà utilisée.`;
+```
+
+En React, `{email}` dans du JSX est échappé de la même façon. Le danger revient avec `dangerouslySetInnerHTML`, que Hugo cherche dans tout le projet : une seule occurrence, qu'il supprime.
+
+Il ajoute ensuite une CSP, d'abord en mode rapport, pour voir ce qu'elle bloquerait sans rien casser :
+
+```
+Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://js.stripe.com; frame-src https://js.stripe.com; report-to csp
+```
+
+Après une semaine sans rapport inattendu, il passe l'en-tête en `Content-Security-Policy`. Stripe est autorisé explicitement, puisque son formulaire de paiement vient de leur domaine.
+</Scenario>
 
 ## CSRF — Cross-Site Request Forgery
 
@@ -218,6 +295,25 @@ Pour les API : ajouter un header `X-Requested-With: XMLHttpRequest`. Les requêt
 Si tu utilises :
 - **Cookies HttpOnly Secure SameSite=Lax** + frameworks modernes (Next.js, Laravel, Symfony) → CSRF géré.
 - **JWT en Authorization Bearer** (jamais cookie) → pas de CSRF (pas envoyé auto par le navigateur).
+
+<Scenario parcours="E" episode="12.2" moment="checkpoint" title="Du Markdown, sans script">
+Les coachs veulent écrire la description des tâches en Markdown, avec des listes et des liens. Mais le Markdown autorise le HTML brut : le `<script>` du coach farceur reviendrait par là. Yanis nettoie le HTML produit avant de l'afficher :
+
+```tsx
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+
+export function Description({ markdown }: { markdown: string }) {
+  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }), {
+    ALLOWED_TAGS: ['p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'code', 'br'],
+    ALLOWED_ATTR: ['href'],
+  });
+  return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+```
+
+`marked` ne nettoie rien : sa documentation le dit, et c'est le piège classique. DOMPurify retire tout ce qui n'est pas dans la liste, y compris les liens en `javascript:`. Le nettoyage se fait à l'affichage, pas à l'enregistrement : si la liste autorisée change, les anciennes descriptions en profitent aussi.
+</Scenario>
 
 ## Clickjacking
 
@@ -267,6 +363,35 @@ Access-Control-Allow-Credentials: true
 
 [securityheaders.com](https://securityheaders.com/) → tape ton URL, obtiens un score A+ à F. Cible **A** minimum en prod.
 
+<Scenario parcours="C" episode="12.2" moment="checkpoint" title="Un nonce par requête">
+Une CSP stricte interdit les scripts en ligne. Next.js en insère pourtant pour l'hydratation. Sami génère donc un **nonce**, une valeur aléatoire différente à chaque requête, que Next.js ajoute à ses propres scripts :
+
+```ts
+// middleware.ts
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function middleware(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ');
+
+  const entetes = new Headers(request.headers);
+  entetes.set('x-nonce', nonce);
+  const reponse = NextResponse.next({ request: { headers: entetes } });
+  reponse.headers.set('Content-Security-Policy', csp);
+  return reponse;
+}
+```
+
+Le prix à payer : une page qui dépend d'un nonce doit être rendue à chaque requête, ce qui annule le cache de six heures des fiches produit (épisode 7.4). Sami garde le nonce sur le panier et le compte client, et sert les fiches statiques avec une CSP basée sur les empreintes (`'sha256-…'`) des scripts connus au build.
+</Scenario>
+
 ## Subresource Integrity (SRI)
 
 Si tu charges un script depuis un CDN tiers, **vérifie le hash** :
@@ -282,6 +407,27 @@ Si tu charges un script depuis un CDN tiers, **vérifie le hash** :
 Si le CDN est compromis et le fichier modifié, le navigateur **refuse** de l'exécuter.
 
 `integrity` est calculé via `openssl dgst -sha384 -binary lib.js | openssl base64 -A`.
+
+<Scenario parcours="D" episode="12.2" moment="checkpoint" title="Un script de CDN qui ne peut pas changer">
+CoupDeMain charge la carte du quartier depuis un CDN. Si ce CDN était compromis, le script modifié s'exécuterait chez tous les voisins. Léa fige la version et ajoute son empreinte :
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha384-…empreinte du fichier…"
+  crossorigin="anonymous"
+></script>
+```
+
+Elle calcule l'empreinte elle-même sur le fichier téléchargé, plutôt que de la recopier d'une page web :
+
+```bash
+curl -s https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js \
+  | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+Si un seul octet change, le navigateur refuse le script. C'est pour cela que la version doit être exacte : une URL du type `leaflet@1` désigne un fichier qui change à chaque mise à jour, et son empreinte cesserait de correspondre. `crossorigin="anonymous"` est obligatoire pour qu'un script d'un autre domaine puisse être vérifié.
+</Scenario>
 
 ## Mixed content
 
@@ -299,12 +445,89 @@ Content-Security-Policy: upgrade-insecure-requests
 
 | Storage | Accessible JS ? | Envoyé serveur ? | Conseil |
 |---------|------------------|-------------------|---------|
-| **Cookie HttpOnly Secure SameSite=Lax** | ❌ | ✅ | **Standard pour sessions/JWT** |
-| **localStorage** | ✅ | ❌ | OK pour préférences UI, **PAS pour tokens** |
-| **sessionStorage** | ✅ | ❌ | Même règle que localStorage |
-| **IndexedDB** | ✅ | ❌ | Pour gros volumes data offline |
+| **Cookie HttpOnly Secure SameSite=Lax** | Non | Oui | **Standard pour sessions/JWT** |
+| **localStorage** | Oui | Non | OK pour préférences UI, **PAS pour tokens** |
+| **sessionStorage** | Oui | Non | Même règle que localStorage |
+| **IndexedDB** | Oui | Non | Pour gros volumes data offline |
 
 **Règle absolue** : un token de session/auth dans localStorage → vol par XSS = accès complet au compte.
+
+<Scenario parcours="A" episode="12.2" moment="outro" title="Échapper, puis verrouiller">
+Marie retente l’attaque de son ami : le script s’affiche en toutes lettres dans l’avis, inoffensif. Elle tente une injection avec la CSP seule, sans la correction : le navigateur bloque le script et le signale dans la console. Deux protections indépendantes valent mieux qu’une.
+
+Lina, rassurée, rouvre les avis. Et ajoute dans la foulée cinquante photos de ses pains.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="12.2"
+  path="/avis"
+  done={[
+    'Avis affichés en texte, jamais en HTML',
+    'Retours à la ligne gérés en CSS',
+    'Content-Security-Policy stricte',
+  ]}
+  todo={[
+    '50 photos ajoutées par Lina, site lent sur mobile',
+  ]}
+  commit="sec: avis clients et CSP"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="12.2"
+  path="/inscription"
+  done={[
+    'XSS réfléchi corrigé : sortie échappée',
+    'CSP activée',
+  ]}
+  todo={[
+    'Lighthouse en baisse après le planning interactif',
+  ]}
+  commit="fix: xss du formulaire d’inscription"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="12.2"
+  path="/"
+  done={[
+    'CSP avec nonce, HSTS, X-Frame-Options et Referrer-Policy',
+    'Note A sur securityheaders.com',
+  ]}
+  todo={[
+    'Budget de performance en CI',
+  ]}
+  commit="sec: en-têtes de sécurité"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="12.2"
+  path="/demandes"
+  done={[
+    'Contenu des demandes échappé à l’affichage',
+    'CSP stricte et SRI sur les scripts tiers',
+  ]}
+  todo={[
+    'Fluidité sur mobile d’entrée de gamme',
+  ]}
+  commit="sec: csp et sri"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="12.2"
+  path="/board"
+  done={[
+    'Titres de tâches échappés',
+    'CSP configurée',
+  ]}
+  todo={[
+    'Score Lighthouse surveillé en CI',
+  ]}
+  commit="sec: protection xss"
+/>
 
 ## Auto-évaluation
 

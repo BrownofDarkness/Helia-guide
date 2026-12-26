@@ -1,90 +1,187 @@
 ---
 /**
- * Composant ScenarioPicker — sélecteur initial des 5 parcours fil rouge.
+ * ScenarioPicker — choix du personnage suivi tout au long du guide.
  *
- * Placé une fois dans le préambule. Une grille de 5 cartes ;
- * cliquer sur une carte mémorise le choix (localStorage) et applique
- * la classe sur <html> pour la session courante.
- *
- * Usage :
- *   <ScenarioPicker />
+ * Usage : <ScenarioPicker />  ou  <ScenarioPicker title="…" intro="…" />
  */
 import PersonaAvatar from './PersonaAvatar.astro';
+import Icon from './Icon.astro';
+import { PERSONA_LIST } from '../data/personas';
+
+interface Props {
+  title?: string;
+  intro?: string;
+}
+
+const {
+  title = 'Choisis qui tu accompagnes',
+  intro = 'Chaque personnage construit un vrai projet, chapitre après chapitre. Le contenu technique est le même pour tous : seul le projet change. Tu peux changer d’avis à tout moment.',
+} = Astro.props;
 ---
 
-<section class="scenario-picker" aria-labelledby="picker-title">
-  <h2 id="picker-title">Choisis ton parcours fil rouge</h2>
-  <p>
-    Ce guide propose <strong>5 parcours narratifs</strong> qui suivent un personnage
-    construisant un vrai projet. Choisis celui qui t'attire le plus —
-    tu peux changer à tout moment via les onglets en haut de chaque page.
-  </p>
+<section class="picker not-content" aria-labelledby="picker-title">
+  <header class="picker-head">
+    <p class="h-eyebrow"><Icon name="users-round" size={14} /> Le fil rouge</p>
+    <h2 id="picker-title">{title}</h2>
+    <p class="picker-intro">{intro}</p>
+  </header>
 
   <div class="picker-grid">
-    <button type="button" class="picker-card" data-parcours="A">
-      <PersonaAvatar parcours="A" initial="M" size={48} label="Avatar de Marie" />
-      <strong class="picker-name">Marie · La Boulangerie de Lina</strong>
-      <small class="picker-pitch">Marie aide sa sœur à mettre sa boulangerie artisanale en ligne. E-commerce local et chaleureux.</small>
-      <span class="picker-cover">✅ Axes 1–14 · ⚠️ 16</span>
-    </button>
-
-    <button type="button" class="picker-card" data-parcours="B">
-      <PersonaAvatar parcours="B" initial="H" size={48} label="Avatar de Hugo" />
-      <strong class="picker-name">Hugo · Studio Pulse</strong>
-      <small class="picker-pitch">Hugo digitalise le studio de yoga de sa cousine Inès — planning, abonnements, paiement.</small>
-      <span class="picker-cover">✅ Axes 1–14 · ⚠️ 16</span>
-    </button>
-
-    <button type="button" class="picker-card" data-parcours="C">
-      <PersonaAvatar parcours="C" initial="S" size={48} label="Avatar de Sami" />
-      <strong class="picker-name">Sami · GreenBox</strong>
-      <small class="picker-pitch">Sami lance sa boutique d'épicerie zéro-déchet livrée en vélo. E-commerce moderne complet.</small>
-      <span class="picker-cover">✅ Axes 1–14 · ⚠️ 16</span>
-    </button>
-
-    <button type="button" class="picker-card" data-parcours="D">
-      <PersonaAvatar parcours="D" initial="L" size={48} label="Avatar de Léa" />
-      <strong class="picker-name">Léa · CoupDeMain</strong>
-      <small class="picker-pitch">Léa crée une plateforme d'entraide entre voisins. Couvre <strong>tout</strong> jusqu'au temps réel et au mobile.</small>
-      <span class="picker-cover">✅ Axes 1–16 (le plus complet)</span>
-    </button>
-
-    <button type="button" class="picker-card" data-parcours="E">
-      <PersonaAvatar parcours="E" initial="Y" size={48} label="Avatar de Yanis" />
-      <strong class="picker-name">Yanis · Tasky</strong>
-      <small class="picker-pitch">Yanis développe un task manager pour son association sportive. Réutilise les exercices existants.</small>
-      <span class="picker-cover">✅ Axes 1–15 · ⚠️ 16</span>
-    </button>
+    {PERSONA_LIST.map((p) => (
+      <button type="button" class="picker-card" data-parcours={p.id} aria-pressed="false">
+        <span class="picker-top">
+          <PersonaAvatar parcours={p.id} size={52} decorative />
+          <span class="picker-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>
+        </span>
+        <span class="picker-name">{p.name}</span>
+        <span class="picker-who">{p.who}</span>
+        <span class="picker-project"><Icon name={p.icon} size={14} /> {p.project}</span>
+        <span class="picker-pitch">{p.pitch}</span>
+        <span class="picker-cover">{p.coverage}</span>
+      </button>
+    ))}
   </div>
 
-  <p class="picker-tip">
-    💡 Tu peux choisir maintenant ou plus tard. À défaut, c'est <strong>Marie</strong> qui sera affiché.
-    Voir <a href="/fil-rouge/">la page Fil rouge</a> pour le détail de chaque parcours.
+  <p class="picker-foot">
+    Sans choix, c’est <strong>Marie</strong> qui t’accompagne.
+    <a href="/fil-rouge/">Comparer les cinq parcours <Icon name="arrow-right" size={14} /></a>
   </p>
 </section>
 
-<script>
-  function pick(parcours: string) {
-    localStorage.setItem('fil-rouge', parcours);
-    document.documentElement.dataset.parcours = parcours;
-    document.querySelectorAll<HTMLButtonElement>('.picker-card').forEach((c) => {
-      c.classList.toggle('chosen', c.dataset.parcours === parcours);
-      c.setAttribute('aria-pressed', String(c.dataset.parcours === parcours));
-    });
-    // Notifie le PersonaSwitcher (et autres listeners)
-    document.dispatchEvent(new CustomEvent('guide-parcours-change', { detail: { value: parcours } }));
+<style>
+  .picker { margin: 3rem 0; }
+  .picker-head h2 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+    letter-spacing: -0.025em;
+  }
+  .picker-intro { margin: 0 0 1.5rem; max-width: 42rem; color: var(--h-ink-2); }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+  }
+  @media (min-width: 72rem) {
+    .picker-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @media (min-width: 40rem) and (max-width: 72rem) {
+    .picker-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .picker-card { grid-column: span 2; }
+    .picker-card:nth-child(4) { grid-column: 2 / span 2; }
   }
 
-  function initPicker() {
+  .picker-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 1.1rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color var(--h-dur) var(--h-ease-out), box-shadow var(--h-dur) var(--h-ease-out),
+      transform var(--h-dur) var(--h-ease-out);
+  }
+  .picker-card:hover {
+    border-color: color-mix(in oklab, var(--persona) 55%, var(--h-border));
+    box-shadow: var(--h-shadow);
+    transform: translateY(-2px);
+  }
+  .picker-card[aria-pressed='true'] {
+    border-color: var(--persona);
+    background: color-mix(in oklab, var(--persona) 8%, var(--h-surface));
+    box-shadow: 0 0 0 1px var(--persona);
+  }
+
+  .picker-top { display: flex; width: 100%; justify-content: space-between; margin-bottom: 0.4rem; }
+  .picker-check {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    border: 1px solid var(--h-border-strong);
+    color: transparent;
+    transition: all var(--h-dur-fast) ease;
+  }
+  .picker-card[aria-pressed='true'] .picker-check { background: var(--persona); border-color: var(--persona); color: #fff; }
+
+  .picker-name { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.015em; color: var(--h-ink); }
+  .picker-who { font-size: 0.8rem; color: var(--h-ink-3); line-height: 1.35; }
+  .picker-project {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
+  }
+  .picker-pitch { font-size: 0.86rem; line-height: 1.45; color: var(--h-ink-2); flex: 1; }
+  .picker-cover {
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--h-ink-3);
+  }
+
+  .picker-foot { margin: 1rem 0 0; font-size: 0.88rem; color: var(--h-ink-3); }
+  .picker-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: 0.5rem;
+    color: var(--h-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .picker-foot a:hover { text-decoration: underline; }
+</style>
+
+<script>
+  const KEY = 'fil-rouge';
+
+  function read(): string {
+    try {
+      return localStorage.getItem(KEY) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  function sync() {
+    const value = read();
+    document.querySelectorAll<HTMLButtonElement>('.picker-card').forEach((c) => {
+      c.setAttribute('aria-pressed', String(c.dataset.parcours === value));
+    });
+  }
+
+  function pick(value: string) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch {}
+    document.documentElement.dataset.parcours = value;
+    document.dispatchEvent(new CustomEvent('guide-parcours-change', { detail: { value } }));
+  }
+
+  function init() {
     document.querySelectorAll<HTMLButtonElement>('.picker-card').forEach((card) => {
-      if (card.dataset.pickerBound === '1') return;
-      card.dataset.pickerBound = '1';
+      if (card.dataset.bound) return;
+      card.dataset.bound = '1';
       card.addEventListener('click', () => pick(card.dataset.parcours!));
     });
-    const stored = localStorage.getItem('fil-rouge');
-    if (stored) pick(stored);
+    sync();
   }
 
-  initPicker();
-  document.addEventListener('astro:page-load', initPicker);
+  init();
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('guide-parcours-change', sync);
 </script>

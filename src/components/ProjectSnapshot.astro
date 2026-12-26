@@ -1,0 +1,151 @@
+---
+/**
+ * ProjectSnapshot — l'état du projet du personnage à la fin d'un chapitre.
+ *
+ * Affiché seulement pour le parcours choisi (comme <Scenario>). Montre ce qui
+ * fonctionne, ce qui reste à faire, et le commit qui clôt l'épisode : le
+ * lecteur voit le projet avancer de chapitre en chapitre.
+ *
+ * Usage :
+ *   <ProjectSnapshot
+ *     parcours="A"
+ *     step="5.1"
+ *     path="/"
+ *     done={['Page d’accueil structurée', 'Horaires lisibles']}
+ *     todo={['Aucun style', 'Pas de panier']}
+ *     commit="feat: page d'accueil sémantique"
+ *   />
+ */
+import Icon from './Icon.astro';
+import PersonaAvatar from './PersonaAvatar.astro';
+import { PERSONAS, type ParcoursId } from '../data/personas';
+
+interface Props {
+  parcours: ParcoursId;
+  step: string;
+  path?: string;
+  done: string[];
+  todo?: string[];
+  commit?: string;
+}
+
+const { parcours, step, path = '/', done, todo = [], commit } = Astro.props;
+const p = PERSONAS[parcours];
+---
+
+<figure class="scenario project-snapshot not-content" data-parcours={parcours} aria-label={`État du projet ${p.project} après le chapitre ${step}`}>
+  <div class="ps-bar">
+    <span class="ps-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="ps-url"><Icon name="lock-keyhole" size={12} /> {p.domain}<span class="ps-path">{path}</span></span>
+    <span class="ps-step">après {step}</span>
+  </div>
+
+  <div class="ps-body">
+    <div class="ps-head">
+      <PersonaAvatar parcours={parcours} size={30} decorative />
+      <p><strong>{p.project}</strong> — où en est le projet de {p.name}</p>
+    </div>
+    <div class="ps-cols">
+      <div>
+        <p class="ps-col-title">Ce qui fonctionne</p>
+        <ul>
+          {done.map((item) => (
+            <li class="is-done"><Icon name="circle-check" size={16} /><span>{item}</span></li>
+          ))}
+        </ul>
+      </div>
+      {todo.length > 0 && (
+        <div>
+          <p class="ps-col-title">Pas encore</p>
+          <ul>
+            {todo.map((item) => (
+              <li class="is-todo"><Icon name="circle-dashed" size={16} /><span>{item}</span></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+
+  {commit && (
+    <figcaption class="ps-commit">
+      <Icon name="git-commit-horizontal" size={16} />
+      <code>{commit}</code>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .project-snapshot {
+    margin: 2.25rem 0;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    overflow: hidden;
+    box-shadow: var(--h-shadow);
+  }
+  .ps-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.9rem;
+    background: var(--h-surface-2);
+    border-bottom: 1px solid var(--h-border);
+    font-size: 0.78rem;
+  }
+  .ps-dots { display: inline-flex; gap: 5px; }
+  .ps-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--h-border-strong); }
+  .ps-url {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.2rem 0.7rem;
+    border-radius: var(--h-radius-full);
+    background: var(--h-bg);
+    font-family: var(--h-font-mono);
+    color: var(--h-ink-2);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .ps-path { color: var(--h-ink-3); }
+  .ps-step {
+    font-weight: 600;
+    color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
+    white-space: nowrap;
+  }
+
+  .ps-body { padding: 1.1rem 1.25rem 1.2rem; }
+  .ps-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; }
+  .ps-head p { margin: 0; font-size: 0.92rem; color: var(--h-ink-2); }
+  .ps-head strong { color: var(--h-ink); }
+
+  .ps-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.5rem; }
+  .ps-col-title {
+    margin: 0 0 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--h-ink-3);
+  }
+  .ps-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .ps-cols li { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; margin: 0; }
+  .ps-cols li :global(.icon) { margin-top: 0.15rem; }
+  .is-done :global(.icon) { color: var(--h-success); }
+  .is-todo { color: var(--h-ink-3); }
+
+  .ps-commit {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    border-top: 1px solid var(--h-border);
+    background: var(--h-bg);
+    color: var(--h-ink-3);
+    font-size: 0.8rem;
+  }
+  .ps-commit code { font-family: var(--h-font-mono); background: none; border: 0; padding: 0; color: var(--h-ink-2); }
+</style>

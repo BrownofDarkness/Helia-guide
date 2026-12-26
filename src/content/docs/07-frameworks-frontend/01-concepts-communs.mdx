@@ -4,6 +4,8 @@ description: Composants, état, virtual DOM vs fine-grained, cycle de vie, routi
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -18,27 +20,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="6">
+<Scenario parcours="A" episode="7.1" title="Le panier, nid à bugs">
 Marie regarde son code panier vanilla JS — 800 lignes pour gérer add/remove/update/persist/sync. Quand elle change un produit, **3 endroits du DOM** doivent être mis à jour à la main. Elle commence à voir pourquoi React, Vue, Svelte existent : ils synchronisent automatiquement état et DOM. Reste à comprendre **comment**.
 </Scenario>
 
-<Scenario parcours="B" episode="5">
+<Scenario parcours="B" episode="7.1" title="Quatre endroits pour un créneau">
 Le planning de Studio Pulse est devenu un nid à bugs : Hugo modifie l'état des créneaux à 4 endroits différents. Quand un client réserve, l'affichage du panier ne se met pas à jour. Il sait qu'il lui faut un framework — mais lequel ? Il commence par **comprendre les concepts communs** avant de choisir.
 </Scenario>
 
-<Scenario parcours="C" episode="6">
+<Scenario parcours="C" episode="7.1" title="Un framework pour trois ans">
 GreenBox grossit. Sami sait qu'il doit choisir un framework qui tienne la route 3 ans. React, Vue, Svelte — tous ont leurs forces. Il lit ce chapitre pour comprendre ce qui les distingue (virtual DOM vs compilation vs fine-grained), puis il choisira en toute conscience.
 </Scenario>
 
-<Scenario parcours="D" episode="6">
+<Scenario parcours="D" episode="7.1" title="L'état partagé devient un cauchemar">
 Léa a une app vanilla qui devient ingérable : feed live + chat + profils + filtres. L'état partagé devient un cauchemar. Elle choisit React parce que l'écosystème <Term>PWA</Term> + <Term>CRDT</Term> y est mature, mais elle veut d'abord comprendre **pourquoi** un framework l'aide.
 </Scenario>
 
-<Scenario parcours="E" episode="6">
+<Scenario parcours="E" episode="7.1" title="Quand React est de trop">
 Yanis le sait depuis le début : Tasky finira en React + Next.js, comme la plupart des apps internes en boîte. Mais avant de prendre des raccourcis, il veut comprendre les concepts généraux pour choisir avec discernement quand React est overkill (formulaire simple) ou pertinent (kanban temps quasi-réel).
 </Scenario>
 
-> 🎯 **Objectif** : avant de plonger dans React, comprendre les **idées partagées** par tous les frameworks UI modernes. Une fois ces concepts assimilés, apprendre Vue ou Svelte demande quelques heures, pas des semaines.
+> **Objectif** : avant de plonger dans React, comprendre les **idées partagées** par tous les frameworks UI modernes. Une fois ces concepts assimilés, apprendre Vue ou Svelte demande quelques heures, pas des semaines.
 
 <ObjectiveList items={[
   "Définir un composant et ses 3 dimensions : props, état, événements",
@@ -115,9 +117,9 @@ Quand l'état change, comment le framework met-il à jour le DOM ?
   `}
 />
 
-✅ Très flexible (n'importe quelle structure JSX/template).
-❌ Coût du diff à chaque changement.
-❌ Tout l'arbre du composant et de ses enfants se ré-exécute.
+- **Avantage** : très flexible (n'importe quelle structure JSX/template).
+- **Limite** : coût du diff à chaque changement.
+- **Limite** : tout l'arbre du composant et de ses enfants se ré-exécute.
 
 ### 2. Fine-grained reactivity (Solid, Svelte 5, Vue 3 refs)
 
@@ -134,9 +136,9 @@ createEffect(() => {
 // Ce composant ne re-rend pas — seul l'effet ciblé tourne
 ```
 
-✅ Performances brutales (pas de diff).
-✅ Updates ciblées au DOM.
-❌ Modèle mental plus subtil (dépendances implicites).
+- **Avantage** : performances brutales (pas de diff).
+- **Avantage** : updates ciblées au DOM.
+- **Limite** : modèle mental plus subtil (dépendances implicites).
 
 ### 3. Compilation (Svelte, Solid)
 
@@ -155,8 +157,8 @@ Le framework **compile** ton code en JavaScript optimisé qui modifie le DOM dir
 
 À la compilation, ça devient du JS direct qui sait que cliquer le bouton incrémente une variable et met à jour le `textContent` du bouton.
 
-✅ Bundles minuscules (Svelte ~5 Ko gzippé).
-✅ Performances excellentes.
+- **Avantage** : bundles minuscules (Svelte ~5 Ko gzippé).
+- **Avantage** : performances excellentes.
 
 ### Verdict 2026
 
@@ -165,6 +167,32 @@ Le framework **compile** ton code en JavaScript optimisé qui modifie le DOM dir
 | Virtual DOM | React, Vue | Écosystème énorme, équipe nombreuse |
 | Fine-grained | Solid, Svelte 5 | Performance critique, app très interactive |
 | Compilation | Svelte, Astro | Sites avec peu d'interactivité, bundle minimaliste |
+
+<Scenario parcours="C" episode="7.1" moment="checkpoint" title="Le même compteur, trois modèles">
+Avant de choisir, Sami écrit le même petit état (une quantité et son double) dans les trois modèles de réactivité :
+
+```jsx
+// React : la fonction du composant est réexécutée à chaque changement
+const [quantite, setQuantite] = useState(1);
+const double = quantite * 2;
+```
+
+```svelte
+<!-- Svelte 5 : le compilateur relie chaque valeur aux endroits qui l'affichent -->
+<script>
+  let quantite = $state(1);
+  const double = $derived(quantite * 2);
+</script>
+```
+
+```jsx
+// Solid : des signaux ; seule l'expression qui lit le signal est mise à jour
+const [quantite, setQuantite] = createSignal(1);
+const double = () => quantite() * 2;
+```
+
+Le code se ressemble, le coût d'exécution non : React recalcule tout le composant et compare le résultat, Svelte et Solid ne touchent que le nœud concerné. Pour 200 cartes produit, la différence est invisible ; pour une liste de 20 000 lignes, elle compte. Sami note ses critères : SEO, i18n, recrutement, et un framework encore maintenu dans trois ans.
+</Scenario>
 
 ## Le re-rendu — comprendre quand et pourquoi
 
@@ -197,6 +225,57 @@ function Parent() {
 <Aside type="tip" title="Optimisation prématurée">
 Ne mets pas `memo` partout. Le re-rendu virtuel d'un composant simple coûte microsecondes. Optimise quand le profiler te montre un vrai problème, pas avant.
 </Aside>
+
+<Scenario parcours="A" episode="7.1" moment="checkpoint" title="Un seul état, tout le reste en découle">
+Marie imprime son `panier.ts` et surligne chaque ligne qui touche au DOM. Le même changement (ajouter un croissant) met à jour trois endroits à la main : le compteur de l'en-tête, la liste du panier, le total. Oublier l'un des trois, c'est un bug.
+
+Elle réécrit le tout autour d'une seule idée : **l'interface est une fonction de l'état**.
+
+```js
+let lignes = chargerPanier();
+
+function rendu() {
+  compteur.textContent = lignes.reduce((n, l) => n + l.quantite, 0);
+  total.textContent = formatPrix(totalPanier(lignes));
+  liste.replaceChildren(...lignes.map(ligneVersElement));
+}
+
+function modifier(nouvellesLignes) {
+  lignes = nouvellesLignes;
+  sauverPanier(lignes);
+  rendu(); // un seul chemin pour mettre l'écran à jour
+}
+```
+
+C'est mieux, mais `rendu()` reconstruit toute la liste à chaque clic, et le champ de quantité en cours de saisie perd le focus. Faire ça efficacement est exactement le travail d'un framework.
+</Scenario>
+
+<Scenario parcours="B" episode="7.1" moment="checkpoint" title="Une seule source pour les places">
+Hugo compte les endroits où il met à jour les places restantes : la carte du cours, le badge du filtre, le récapitulatif, le bouton. Quatre, à la main. Il écrit un store minuscule, pour comprendre ce que les frameworks feront pour lui :
+
+```js
+function creerStore(etat) {
+  const abonnes = new Set();
+  return {
+    lire: () => etat,
+    modifier(fn) {
+      etat = fn(etat);
+      abonnes.forEach((abonne) => abonne(etat));
+    },
+    abonner(abonne) {
+      abonnes.add(abonne);
+      return () => abonnes.delete(abonne); // pour se désabonner
+    },
+  };
+}
+
+const planning = creerStore({ creneaux: [] });
+planning.abonner((e) => { badge.textContent = placesTotales(e.creneaux); });
+planning.abonner((e) => { liste.replaceChildren(...e.creneaux.map(carteCreneau)); });
+```
+
+Réserver ne met plus rien à jour directement : on appelle `planning.modifier(...)` et chaque abonné se redessine. C'est, en trente lignes, l'idée derrière Zustand, les stores Svelte et les signaux.
+</Scenario>
 
 ## Cycle de vie
 
@@ -257,6 +336,28 @@ app/
 L'arborescence des fichiers **est** la table de routes. Plus déclaratif, moins de boilerplate.
 
 **Tendance 2026** : la plupart des nouveaux projets utilisent du file-based routing via un méta-framework.
+
+<Scenario parcours="E" episode="7.1" moment="checkpoint" title="Une URL par tâche">
+Yanis veut qu'un coach puisse envoyer le lien d'une tâche au président. Le panneau de détail doit donc avoir sa propre URL, et le bouton Retour du navigateur doit le fermer :
+
+```js
+function ouvrirTache(id) {
+  history.pushState({ tache: id }, '', `?tache=${id}`);
+  afficherPanneau(id);
+}
+
+window.addEventListener('popstate', (event) => {
+  if (event.state?.tache) afficherPanneau(event.state.tache);
+  else fermerPanneau();
+});
+
+// Au chargement, un lien partagé ouvre directement la tâche
+const id = new URLSearchParams(location.search).get('tache');
+if (id) afficherPanneau(id);
+```
+
+Écrire ce routage à la main lui montre ce qu'un framework de routing fait de plus : gérer les cas oubliés (rechargement, liens profonds, état de défilement). Sa conclusion pour Tasky : le board justifie un framework ; la page de connexion, non.
+</Scenario>
 
 ## Gestion d'état — 3 niveaux
 
@@ -343,6 +444,58 @@ function Users() {
 }
 ```
 
+<Challenge id="7-1-etat-derive" title="État ou valeur dérivée ?" time="10 min">
+Lina veut un code promo « VOISIN10 » : 10 % de remise dès 20 € d'achat. Voici tout ce que l'écran du panier affiche :
+
+- la liste des lignes et leurs quantités ;
+- le nombre d'articles dans l'en-tête ;
+- le sous-total, la remise et le total ;
+- le code promo saisi ;
+- le message « Votre panier est vide ».
+
+Classe chaque élément : **état** (à stocker) ou **valeur dérivée** (à recalculer). Combien de variables d'état faut-il au minimum ?
+
+<Fragment slot="hint">
+Une valeur est dérivée si tu peux la recalculer à partir des autres, à tout moment, sans perte. Stocker une valeur dérivée, c'est prendre le risque qu'elle diverge de sa source.
+</Fragment>
+
+<Fragment slot="solution">
+Deux variables d'état suffisent : **les lignes** et **le code saisi**. Tout le reste se calcule :
+
+```js
+const nombre = lignes.reduce((n, l) => n + l.quantite, 0);
+const sousTotal = totalPanier(lignes);
+const remise = code === 'VOISIN10' && sousTotal >= 2000 ? Math.round(sousTotal * 0.1) : 0;
+const total = sousTotal - remise;
+const vide = lignes.length === 0;
+```
+
+Si Marie stockait `total` à part, il suffirait d'oublier de le mettre à jour une fois pour afficher un faux prix. C'est la règle que suivent React, Vue et Svelte : un état minimal, des valeurs dérivées calculées au rendu.
+</Fragment>
+</Challenge>
+
+<Scenario parcours="D" episode="7.1" moment="checkpoint" title="Où vit chaque état ?">
+Léa classe tout l'état de CoupDeMain selon les trois niveaux du chapitre, plus un quatrième qu'elle avait oublié : l'URL.
+
+| État | Niveau | Pourquoi |
+|---|---|---|
+| Modale de réponse ouverte | Local | Personne d'autre n'en a besoin |
+| Brouillon d'un message | Local | Perdu si on ferme, et c'est voulu |
+| Utilisateur connecté | Global | Lu partout : en-tête, feed, profil |
+| Demandes du feed | Serveur | Elles appartiennent à la base, pas au navigateur |
+| Filtres type et rayon | URL | Partageables, conservés au rechargement |
+
+```js
+const params = new URLSearchParams(location.search);
+const filtres = {
+  type: params.get('type') ?? 'tous',
+  rayonKm: Number(params.get('rayon') ?? 1),
+};
+```
+
+Avec les filtres dans l'URL, `/demandes?type=service&rayon=1` se partage sur le groupe du quartier et s'ouvre avec les bons filtres. Les demandes, elles, ne seront jamais copiées dans un store global : elles viennent du serveur et y retournent.
+</Scenario>
+
 ## Styling dans un framework
 
 3 approches majeures :
@@ -377,6 +530,81 @@ Pratique pour les composants dynamiques. Mais : runtime cost, complexité, fall 
 ```
 
 Le standard en 2026 dans la plupart des projets greenfield. Voir [7.6](/07-frameworks-frontend/06-design-systems/).
+
+<Scenario parcours="A" episode="7.1" moment="outro" title="Le problème a un nom">
+Marie sait maintenant ce qu'elle cherche : un outil qui recalcule l'écran à partir de l'état, sans tout reconstruire. Elle hésite encore entre React, Vue et Svelte, mais elle choisit de commencer par React, celui qu'elle croise dans neuf offres d'emploi sur dix.
+
+Elle garde son `panier.ts` : les fonctions `ajouter` et `totalPanier`, sans dépendance au DOM, vont passer telles quelles dans les composants.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.1"
+  path="/panier"
+  done={[
+    'État du panier réduit aux lignes',
+    'Compteur, total et liste dérivés de cet état',
+    'Un seul chemin de mise à jour de l’écran',
+  ]}
+  todo={[
+    'Rendu reconstruit en entier à chaque clic',
+  ]}
+  commit="refactor: état unique du panier"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.1"
+  path="/planning"
+  done={[
+    'État du planning cartographié : créneaux, filtres, réservation',
+    'Critères de choix du framework posés',
+  ]}
+  todo={[
+    'Places restantes désynchronisées à quatre endroits',
+  ]}
+  commit="docs: architecture de l’état"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.1"
+  path="/catalogue"
+  done={[
+    'Modèles de réactivité comparés',
+    'Critères posés : SEO, i18n, durée de vie de trois ans',
+  ]}
+  todo={[
+    'Framework à choisir',
+  ]}
+  commit="docs: notes sur la réactivité"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.1"
+  path="/demandes"
+  done={[
+    'État partagé cartographié : feed, chat, profils, filtres',
+  ]}
+  todo={[
+    'Application vanilla devenue ingérable',
+  ]}
+  commit="docs: architecture de l’état"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.1"
+  path="/board"
+  done={[
+    'Critères posés pour savoir quand un framework est superflu',
+  ]}
+  todo={[
+    'Board en JavaScript pur à migrer',
+  ]}
+  commit="docs: notes sur les frameworks"
+/>
 
 ## Auto-évaluation
 

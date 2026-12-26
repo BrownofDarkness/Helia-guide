@@ -4,6 +4,7 @@ description: Firebase, Supabase, Appwrite, AWS Amplify, Pocketbase — backend p
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -14,27 +15,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="15">
+<Scenario parcours="A" episode="10.1" title="Supabase, ou pas ?">
 Marie hésite à utiliser Supabase plutôt que coder son backend Hono. Pour Lina, ce serait plus rapide. Mais elle veut comprendre Hono + Postgres pour pouvoir lire du code en boîte plus tard. Compromis : Better Auth (auth managée) + Hono + Drizzle (DB en main).
 </Scenario>
 
-<Scenario parcours="B" episode="14">
+<Scenario parcours="B" episode="10.1" title="Tout-en-un, mais pas tout">
 Hugo regarde Supabase pour Studio Pulse — auth + DB + storage tout-en-un. Tentant. Mais il aime contrôler son backend (transactions complexes pour les réservations). Compromis : Supabase pour le storage des photos profs, Hono custom pour le reste.
 </Scenario>
 
-<Scenario parcours="C" episode="15">
+<Scenario parcours="C" episode="10.1" title="Pas de BaaS, par principe">
 Sami choisit volontairement de NE PAS utiliser un BaaS complet. GreenBox a un budget serré et un risque de vendor lock-in à éviter (un BaaS qui meurt = projet mort). Postgres + Hono + Cloudflare R2 + Stripe = stack composable, chaque brique remplaçable.
 </Scenario>
 
-<Scenario parcours="D" episode="15">
+<Scenario parcours="D" episode="10.1" title="Supabase pour les photos">
 Léa pour CoupDeMain regarde Supabase Realtime pour le chat — séduisant. Mais Yjs CRDT lui faut un serveur custom (Hocuspocus). Elle utilise Supabase pour Auth + Storage des photos uniquement, le reste en Node + Postgres.
 </Scenario>
 
-<Scenario parcours="E" episode="15">
+<Scenario parcours="E" episode="10.1" title="Une stack lisible">
 Yanis garde Tasky en Hono + Postgres custom (cohérent avec l'exo `taskly-api`). Pas de BaaS pour cette app — son CV bénéficie d'une stack composée et lisible.
 </Scenario>
 
-> 🎯 **Objectif** : choisir un BaaS adapté à ton projet, et savoir ce qu'il fait à ta place — pour pouvoir migrer plus tard si besoin.
+> **Objectif** : choisir un BaaS adapté à ton projet, et savoir ce qu'il fait à ta place — pour pouvoir migrer plus tard si besoin.
 
 <ObjectiveList items={[
   "Comparer Firebase, Supabase, Appwrite, AWS Amplify, Pocketbase",
@@ -65,11 +66,11 @@ Le compromis : **vendor lock-in**. Tu perds 1 mois de travail si tu migres, mais
 
 | Plateforme | Open source | DB sous-jacente | Realtime | Self-host | Free tier |
 |-----------|-------------|------------------|----------|-----------|-----------|
-| **Firebase** | ❌ | Firestore (NoSQL) ou Realtime DB | ✅ natif | ❌ | Généreux (Spark) |
-| **Supabase** | ✅ | **PostgreSQL** | ✅ via Postgres replication | ✅ | Très généreux |
-| **Appwrite** | ✅ | MariaDB ou collections | ✅ | ✅ (dispo Docker) | Cloud limité |
-| **AWS Amplify** | ❌ (mais composants OS) | DynamoDB / Aurora | ✅ AppSync | ❌ | AWS classique |
-| **Pocketbase** | ✅ | SQLite (intégré) | ✅ | ✅ (un seul binaire Go) | — (self-host only) |
+| **Firebase** | Non | Firestore (NoSQL) ou Realtime DB | Oui, natif | Non | Généreux (Spark) |
+| **Supabase** | Oui | **PostgreSQL** | Oui, via Postgres replication | Oui | Très généreux |
+| **Appwrite** | Oui | MariaDB ou collections | Oui | Oui (dispo Docker) | Cloud limité |
+| **AWS Amplify** | Non (mais composants OS) | DynamoDB / Aurora | Oui, AppSync | Non | AWS classique |
+| **Pocketbase** | Oui | SQLite (intégré) | Oui | Oui (un seul binaire Go) | — (self-host only) |
 
 **Verdict 2026** :
 
@@ -300,6 +301,76 @@ unzip pocketbase_*
 - Performance **critique** (latency < 50 ms requise).
 
 À ce moment-là, tu **migres** vers un backend custom (axe 8). C'est pour ça qu'il vaut mieux choisir un BaaS open source / standard (Supabase) que propriétaire (Firebase).
+
+<ProjectSnapshot
+  parcours="A"
+  step="10.1"
+  path="/"
+  done={[
+    'Supabase évalué, backend Hono conservé',
+    'Authentification déléguée à Better Auth',
+  ]}
+  todo={[
+    'Paiement en ligne',
+  ]}
+  commit="docs: choix de l’architecture"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="10.1"
+  path="/"
+  done={[
+    'Photos des profs stockées dans Supabase Storage',
+    'Réservations gardées dans l’API Hono',
+  ]}
+  todo={[
+    'Carnets de cours payants',
+  ]}
+  commit="feat: stockage des photos"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="10.1"
+  path="/"
+  done={[
+    'Stack composable : Postgres, Hono, R2, Stripe',
+    'Chaque brique documentée avec son remplaçant',
+  ]}
+  todo={[
+    'Services de paiement et d’analytics',
+  ]}
+  commit="docs: architecture composable"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="10.1"
+  path="/"
+  done={[
+    'Supabase pour l’auth et les photos',
+    'Serveur Hocuspocus pour le CRDT',
+  ]}
+  todo={[
+    'Notifications push et modération',
+  ]}
+  commit="feat: auth et stockage"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="10.1"
+  path="/"
+  done={[
+    'Backend Hono et Postgres conservés',
+    'Choix documenté pour les futurs bénévoles',
+  ]}
+  todo={[
+    'Monitoring et alertes',
+  ]}
+  commit="docs: choix de la stack"
+/>
 
 ## Auto-évaluation
 

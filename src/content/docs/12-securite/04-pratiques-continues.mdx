@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : intégrer la sécurité dans tes pratiques quotidiennes plutôt qu'en audit ponctuel. **DevSecOps** = sécurité cuite dans le pipeline.
+> **Objectif** : intégrer la sécurité dans tes pratiques quotidiennes plutôt qu'en audit ponctuel. **DevSecOps** = sécurité cuite dans le pipeline.
 
 <ObjectiveList items={[
   "Activer Dependabot ou Renovate pour les CVE de dépendances",
@@ -289,10 +289,10 @@ app.get('/me/export', requireAuth, async (req, res) => {
 Tracking, newsletters, cookies non-essentiels → **opt-in**, pas opt-out.
 
 ```html
-<!-- ❌ Cookies de tracking par défaut -->
+<!-- Cookies de tracking par défaut -->
 <script src="https://www.googletagmanager.com/gtag/js?id=G-XXX"></script>
 
-<!-- ✅ Bannière, chargement uniquement après accept -->
+<!-- Bannière, chargement uniquement après accept -->
 <button onclick="loadTracking()">J'accepte</button>
 ```
 

@@ -16,27 +16,27 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="13b">
+<Scenario parcours="A" episode="8.2" title="Et si c’était Django ?">
 Marie hésite : et si elle utilisait Python plutôt que Node ? Lina a un voisin développeur Django qui lui a parlé de l'admin auto-généré. Pour son cas (boulangerie locale, faible volume), Django serait excellent : panel admin gratuit, ORM solide, communauté FR forte.
 </Scenario>
 
-<Scenario parcours="B" episode="12b">
+<Scenario parcours="B" episode="8.2" title="La tentation FastAPI">
 Hugo a une cousine data scientist qui lui parle de FastAPI. Il regarde — c'est tentant : OpenAPI auto-généré, validation Pydantic, async natif. Mais il reste sur Hono pour cohérence avec son frontend TypeScript.
 </Scenario>
 
-<Scenario parcours="C" episode="13b">
+<Scenario parcours="C" episode="8.2" title="Retour aux sources Python">
 Sami vient du monde Python (carrière précédente). Pour GreenBox, Django avec son admin auto-généré pour Sami serait un bon choix. Mais il a déjà investi dans Cloudflare Workers + Hono → il garde son écosystème JS unique.
 </Scenario>
 
-<Scenario parcours="D" episode="13b">
+<Scenario parcours="D" episode="8.2" title="FastAPI, la matière de la fac">
 Léa étudie Python à la fac. Elle pourrait tout faire en FastAPI + Pydantic. Mais l'écosystème Yjs + WebSocket reste meilleur en Node, donc elle reste cohérente avec Hono. Bon à savoir si elle change de stack un jour.
 </Scenario>
 
-<Scenario parcours="E" episode="13b">
+<Scenario parcours="E" episode="8.2" title="Django, une ligne de CV">
 Yanis voit que beaucoup d'apps internes en boîte sont en Django (admin gratuit, opinionated). Il sait que c'est une compétence côté CV — mais Tasky reste sur Hono pour réutiliser l'exo `taskly-api`. Le parcours Python l'intéresse pour sa culture générale.
 </Scenario>
 
-> 🎯 **Objectif** : choisir entre Django, Flask et FastAPI selon le contexte, et savoir lire du code dans chacun. Tu auras besoin du parcours détaillé d'**un seul** des trois en pratique.
+> **Objectif** : choisir entre Django, Flask et FastAPI selon le contexte, et savoir lire du code dans chacun. Tu auras besoin du parcours détaillé d'**un seul** des trois en pratique.
 
 <ObjectiveList items={[
   "Connaître les versions Python actuelles et l'écosystème d'outils 2026",
@@ -206,7 +206,7 @@ CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "800
 
 L'exercice de référence sera implémenté en **FastAPI** (le plus moderne et le plus pertinent pour une API en 2026). Si tu choisis Django, tu devras adapter — le sous-parcours Django propose un projet équivalent.
 
-> 📁 **Code** : `exercises/08-backend/02-python/fastapi/taskly-api/`
+> **Code** : `exercises/08-backend/02-python/fastapi/taskly-api/`
 
 ## Auto-évaluation
 

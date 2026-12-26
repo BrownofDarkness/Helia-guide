@@ -4,12 +4,68 @@ description: Mobile, temps réel, 3D, IA appliquée, edge & WASM, Web3 — chois
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : choisir une ou deux spécialisations pour te démarquer après avoir solidifié les axes 1 à 15. Chaque sous-section présente le marché, les briques, et le piège classique du domaine.
+> **Objectif global** : choisir une ou deux spécialisations pour te démarquer après avoir solidifié les axes 1 à 15. Chaque sous-section présente le marché, les briques, et le piège classique du domaine.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="16" moment="arc" title="Les touches finales">
+Trois épisodes attendent Marie dans cet axe :
+
+1. **16.1 · Le site comme une app.** Un manifeste et un service worker : la boutique s’installe.
+2. **16.2 · Trois personnes regardent ce pain.** Un indicateur discret en Server-Sent Events.
+3. **16.4 · Sans gluten ?** Un assistant qui répond aux questions sur les horaires et le sans gluten.
+
+À la fin de l’axe, la boutique de Lina est complète, sans fonctionnalité superflue.
+</Scenario>
+
+<Scenario parcours="B" episode="16" moment="arc" title="Studio Pulse au-delà du web">
+Trois épisodes attendent Hugo dans cet axe :
+
+1. **16.1 · 80 % de la valeur, 20 % du coût.** Une PWA avec rappels plutôt qu’une app native.
+2. **16.2 · Une place restante, en direct.** Les places restantes mises à jour en direct.
+3. **16.4 · Le cours qu’on vous suggère.** Des suggestions de cours par similarité.
+
+À la fin de l’axe, Studio Pulse rend des services d’application native, sans en être une.
+</Scenario>
+
+<Scenario parcours="C" episode="16" moment="arc" title="Les différenciateurs de GreenBox">
+Trois épisodes attendent Sami dans cet axe :
+
+1. **16.1 · Une PWA pour les livreurs.** Une PWA hors ligne pour les livreurs.
+2. **16.2 · Le livreur sur la carte.** La position du livreur en Server-Sent Events.
+3. **16.4 · L’assistant écoresponsable.** Un assistant écoresponsable sur la doc produit.
+
+À la fin de l’axe, GreenBox se distingue de la concurrence.
+</Scenario>
+
+<Scenario parcours="D" episode="16" moment="arc" title="Le cœur de CoupDeMain">
+Trois épisodes attendent Léa dans cet axe :
+
+1. **16.1 · La PWA au cœur du projet.** La PWA, au centre du projet.
+2. **16.2 · Le chat entre voisins.** Chat en CRDT, présence et fan-out Redis.
+3. **16.4 · Pré-modérer les signalements.** Pré-modération des signalements par Claude Haiku.
+
+À la fin de l’axe, Léa est la spécialiste du temps réel du guide.
+</Scenario>
+
+<Scenario parcours="E" episode="16" moment="arc" title="Tasky collaboratif">
+Trois épisodes attendent Yanis dans cet axe :
+
+1. **16.1 · Le kanban dans le bus.** Le kanban consultable hors ligne.
+2. **16.2 · Deux coachs, un board.** Deux coachs déplacent des tâches en même temps.
+3. **16.4 · Le résumé du vendredi.** Un résumé hebdomadaire généré pour le président.
+
+À la fin de l’axe, Tasky est un outil collaboratif.
+</Scenario>
 
 ## Prérequis
 
@@ -70,7 +126,7 @@ Avoir fini la majorité des axes 1 à 14 — la spécialisation suppose un tronc
 - **Edge / WASM** : API mondiale Cloudflare Workers + traitement image WASM.
 - **Web3** : SIWE + dashboard de tokens lus via The Graph.
 
-<Aside type="tip" title="🎯 Tu peux attaquer ce projet dès la fin de 16.4">
+<Aside type="tip" title="Tu peux attaquer ce projet dès la fin de 16.4">
 Le projet **Assistant RAG** s'appuie uniquement sur **16.4 (IA appliquée)**. Les sous-axes 16.5 (Edge/WASM) et 16.6 (Web3) sont des spécialisations **alternatives** qui ne servent pas à ce projet précis.
 
 Deux trajectoires valides :

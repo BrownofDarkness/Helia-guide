@@ -4,12 +4,58 @@ description: IDE, Git, gestionnaires de paquets, Docker, terminal — l'environn
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : disposer d'un environnement de travail reproductible, versionné et confortable.
+> **Objectif global** : disposer d'un environnement de travail reproductible, versionné et confortable.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="4" moment="arc" title="Un poste de travail propre">
+Un épisode attend Marie dans cet axe :
+
+1. **4.4 · Postgres sans rien installer.** Postgres en une commande, et supprimé sans laisser de trace.
+
+À la fin de l’axe, Marie a un poste prêt pour le backend.
+</Scenario>
+
+<Scenario parcours="B" episode="4" moment="arc" title="Un environnement partagé">
+Un épisode attend Hugo dans cet axe :
+
+1. **4.4 · Un copain, une commande.** Un `compose.yml` pour que son ami lance Studio Pulse en trente secondes.
+
+À la fin de l’axe, Studio Pulse s’installe partout pareil.
+</Scenario>
+
+<Scenario parcours="C" episode="4" moment="arc" title="L’environnement de GreenBox">
+Un épisode attend Sami dans cet axe :
+
+1. **4.4 · Trois services en local.** Postgres, Redis et le worker orchestrés en local.
+
+À la fin de l’axe, le développement local reproduit la production.
+</Scenario>
+
+<Scenario parcours="D" episode="4" moment="arc" title="Le même environnement pour tous">
+Un épisode attend Léa dans cet axe :
+
+1. **4.4 · Mac, Windows et Linux.** Des testeurs sur trois systèmes, une seule version de Node.
+
+À la fin de l’axe, les bugs « chez moi ça marche » disparaissent.
+</Scenario>
+
+<Scenario parcours="E" episode="4" moment="arc" title="Un projet qui s’installe tout seul">
+Un épisode attend Yanis dans cet axe :
+
+1. **4.4 · Cloner et lancer en cinq minutes.** `docker compose up`, et le prochain bénévole est opérationnel.
+
+À la fin de l’axe, Tasky s’installe en cinq minutes.
+</Scenario>
 
 ## Prérequis
 

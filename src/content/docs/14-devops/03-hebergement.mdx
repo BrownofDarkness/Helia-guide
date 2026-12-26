@@ -4,6 +4,7 @@ description: PaaS (Vercel, Render, Fly.io), IaaS (AWS, GCP, OVH, Hetzner), VPS +
 sidebar:
   order: 3
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -15,27 +16,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="22">
+<Scenario parcours="A" episode="14.3" title="0 € par mois">
 Marie déploie sur Vercel + Neon (Postgres serverless). Total : 0 €/mois en free tier, ce qui suffit à Lina pour les 2 premières années (faible volume). Si ça décolle, elle paiera ~ 25 €/mois.
 </Scenario>
 
-<Scenario parcours="B" episode="21">
+<Scenario parcours="B" episode="14.3" title="Pas de serveur à gérer">
 Studio Pulse passe sur Vercel (Next.js natif), Postgres + Redis sur Neon + Upstash. ~ 30 €/mois pour 200 membres actifs. Hugo n'a pas à gérer de serveur.
 </Scenario>
 
-<Scenario parcours="C" episode="22">
+<Scenario parcours="C" episode="14.3" title="L’edge pour 50 commandes">
 Sami déploie GreenBox sur Cloudflare Pages + Workers (edge mondial) + Neon. Il vise 50 commandes/jour — l'edge tient ça largement, et le coût reste sous 50 €/mois. Si ça décolle, l'edge scale automatiquement.
 </Scenario>
 
-<Scenario parcours="D" episode="22">
+<Scenario parcours="D" episode="14.3" title="Fly.io ou Hetzner">
 Léa hésite Fly.io vs VPS Hetzner pour CoupDeMain. Fly multi-région européen pour latence chat, Hetzner moins cher mais mono-région. Elle prend Fly (3 régions) — 40 €/mois, latence < 100 ms partout en Europe.
 </Scenario>
 
-<Scenario parcours="E" episode="22">
+<Scenario parcours="E" episode="14.3" title="15 € par mois pour l’asso">
 Yanis suit l'exo 14.1 du guide : déploie Tasky sur Fly.io. Total : ~ 15 €/mois pour l'asso. Multi-région inutile vu la cible géo, mais le pipeline IaC + monitoring est en place pour scale facilement.
 </Scenario>
 
-> 🎯 **Objectif** : choisir un hébergement adapté à ton projet — pas le plus cool, ni le moins cher, ni celui qui revient le plus dans les podcasts. Le bon est celui qui correspond à ta charge, ton équipe et ton budget.
+> **Objectif** : choisir un hébergement adapté à ton projet — pas le plus cool, ni le moins cher, ni celui qui revient le plus dans les podcasts. Le bon est celui qui correspond à ta charge, ton équipe et ton budget.
 
 <ObjectiveList items={[
   "Distinguer Serverless / PaaS / IaaS / VPS et leurs trade-offs",
@@ -281,10 +282,10 @@ Le prix affiché ne dit pas tout. Liste à cocher avant de signer :
 
 | Plate-forme | Niveau de lock | Échappatoire |
 |-------------|----------------|--------------|
-| Docker image + PaaS | 🟢 Faible | Toute autre PaaS prend la même image |
-| Serverless avec API spécifique (Lambda, Workers) | 🟡 Moyen | Refactorer pour Hono / Hono adapter |
-| BaaS (Firebase, Supabase) | 🟠 Fort | Schéma de DB exportable, mais Auth / Functions à refaire |
-| AWS-only (DynamoDB, SQS, EventBridge…) | 🔴 Très fort | Réécriture quasi complète |
+| Docker image + PaaS | Faible | Toute autre PaaS prend la même image |
+| Serverless avec API spécifique (Lambda, Workers) | Moyen | Refactorer pour Hono / Hono adapter |
+| BaaS (Firebase, Supabase) | Fort | Schéma de DB exportable, mais Auth / Functions à refaire |
+| AWS-only (DynamoDB, SQS, EventBridge…) | Très fort | Réécriture quasi complète |
 
 **Stratégie défensive** : encapsuler les services tiers derrière une interface (un module `storage`, `email`, `auth`). Le jour du switch, tu changes l'implémentation.
 
@@ -350,6 +351,77 @@ Géant cible — > 10 M utilisateurs / multi-région
 ```
 
 ---
+
+<ProjectSnapshot
+  parcours="A"
+  step="14.3"
+  path="/"
+  done={[
+    'Site sur Vercel, base Postgres sur Neon',
+    '0 € par mois avec les offres gratuites',
+    'Coût estimé à 25 € par mois si le trafic décolle',
+  ]}
+  todo={[
+    'Application installable (axe 16)',
+  ]}
+  commit="chore: hébergement de production"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="14.3"
+  path="/"
+  done={[
+    'Vercel, Neon et Upstash',
+    'Environ 30 € par mois pour 200 membres actifs',
+  ]}
+  todo={[
+    'Notifications de rappel sur mobile',
+  ]}
+  commit="chore: hébergement Studio Pulse"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="14.3"
+  path="/"
+  done={[
+    'Cloudflare Pages et Workers, base Neon',
+    'Moins de 50 € par mois pour 50 commandes par jour',
+  ]}
+  todo={[
+    'PWA pour les livreurs',
+  ]}
+  commit="chore: hébergement edge"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="14.3"
+  path="/"
+  done={[
+    'Fly.io sur trois régions européennes',
+    'Latence sous 100 ms partout en Europe, 40 € par mois',
+  ]}
+  todo={[
+    'PWA complète',
+  ]}
+  commit="chore: hébergement multi-région"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="14.3"
+  path="/"
+  done={[
+    'Tasky sur Fly.io, environ 15 € par mois',
+    'Infrastructure décrite en code, monitoring en place',
+  ]}
+  todo={[
+    'Mode hors ligne',
+  ]}
+  commit="chore: hébergement Tasky"
+/>
 
 ## Auto-évaluation
 

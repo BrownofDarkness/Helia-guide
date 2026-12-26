@@ -4,12 +4,63 @@ description: CI/CD, IaC, hébergement, conteneurs en prod, observabilité, fiabi
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : construire une chaîne de livraison automatisée et savoir exploiter ce qu'on déploie — pipeline reproductible, infra versionnée, observabilité solide, et un plan quand ça part en vrille.
+> **Objectif global** : construire une chaîne de livraison automatisée et savoir exploiter ce qu'on déploie — pipeline reproductible, infra versionnée, observabilité solide, et un plan quand ça part en vrille.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="14" moment="arc" title="Mettre en ligne sans y penser">
+Deux épisodes attendent Marie dans cet axe :
+
+1. **14.1 · Déployer sans y penser.** Un push sur main, et le site est à jour quatre minutes plus tard, tests compris.
+2. **14.3 · 0 € par mois.** Vercel et Neon : gratuit au début, environ 25 € par mois si ça décolle.
+
+À la fin de l’axe, Marie ne déploie plus à la main, et Lina ne paie presque rien.
+</Scenario>
+
+<Scenario parcours="B" episode="14" moment="arc" title="Studio Pulse en production">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **14.1 · Deux tests cassés, merge bloqué.** Lint, typecheck, tests et déploiement : la CI bloque deux tests cassés.
+2. **14.3 · Pas de serveur à gérer.** Vercel, Neon et Upstash pour 200 membres actifs.
+
+À la fin de l’axe, Hugo n’a aucun serveur à gérer.
+</Scenario>
+
+<Scenario parcours="C" episode="14" moment="arc" title="Déployer GreenBox en edge">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **14.1 · Un jeton qui ne sait que déployer.** Un jeton à portée minimale, Trivy et un seuil Lighthouse dans la CI.
+2. **14.3 · L’edge pour 50 commandes.** Cloudflare Pages, Workers et Neon.
+
+À la fin de l’axe, GreenBox se déploie sans clé secrète stockée.
+</Scenario>
+
+<Scenario parcours="D" episode="14" moment="arc" title="CoupDeMain en Europe">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **14.1 · Une URL par pull request.** Une URL de preview par pull request pour les testeurs.
+2. **14.3 · Fly.io ou Hetzner.** Fly.io sur trois régions européennes.
+
+À la fin de l’axe, le chat répond en moins de 100 ms partout en Europe.
+</Scenario>
+
+<Scenario parcours="E" episode="14" moment="arc" title="Tasky comme en entreprise">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **14.1 · Une CI de scale-up.** L’exercice 14.1 de bout en bout : Trivy, SBOM, Sentry.
+2. **14.3 · 15 € par mois pour l’asso.** Fly.io pour environ 15 € par mois.
+
+À la fin de l’axe, la CI de Tasky vaut celle de sa boîte.
+</Scenario>
 
 ## Prérequis
 
@@ -63,13 +114,13 @@ Axes 4 (Docker), 8, 11.
 
 ## Projet de l'axe
 
-**Déploiement complet de `taskly-api`** — pipeline DevOps de bout en bout : Dockerfile multi-stage, CI GitHub Actions avec OIDC (zéro secret long-lived), OpenTofu pour Fly + Sentry, preview par PR, observabilité (Sentry + Prometheus + Better Stack), 2 SLO documentés avec multi-burn-rate, runbooks copy-pastables. Total free tier : ~10 €/mo.
+**Déploiement complet de `taskly-api`** — pipeline DevOps de bout en bout : Dockerfile multi-stage, CI GitHub Actions avec des secrets à portée minimale, OpenTofu pour Fly + Sentry, preview par PR, observabilité (Sentry + Prometheus + Better Stack), 2 SLO documentés avec multi-burn-rate, runbooks copy-pastables. Total free tier : ~10 €/mo.
 
 <ExerciseDownload
   axe="14-devops"
   slug="01-deploiement-complet"
   title="Déploiement complet — taskly-api en prod"
-  description="Pré-requis : compte Fly.io + Sentry + Better Stack (free tier) + flyctl + tofu. Tu transformes une API qui tourne en local en service ops-ready : containers, CI/CD avec OIDC, IaC, monitoring, SLO chiffrés, post-mortem blameless. La discipline qui distingue un dev d'un dev qui sait opérer."
+  description="Pré-requis : compte Fly.io + Sentry + Better Stack (free tier) + flyctl + tofu. Tu transformes une API qui tourne en local en service ops-ready : containers, CI/CD aux secrets limités, IaC, monitoring, SLO chiffrés, post-mortem blameless. La discipline qui distingue un dev d'un dev qui sait opérer."
 />
 
 ## Ressources clés

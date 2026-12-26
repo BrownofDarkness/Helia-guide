@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : comprendre les étapes par lesquelles passe une page HTML pour devenir une interface visible et interactive, et savoir où interviennent les optimisations de performance.
+> **Objectif** : comprendre les étapes par lesquelles passe une page HTML pour devenir une interface visible et interactive, et savoir où interviennent les optimisations de performance.
 
 <ObjectiveList items={[
   "Décrire le pipeline de rendu : parsing → DOM → CSSOM → render tree → layout → paint → composite",
@@ -98,19 +98,19 @@ Modifier le DOM ou le CSS ne déclenche pas toujours tout le pipeline.
 
 | Modif | Étapes affectées | Coût |
 |-------|------------------|------|
-| Changer `transform` ou `opacity` | composite uniquement | 🟢 ~ instantané |
-| Changer `color`, `background-color` | paint + composite | 🟡 modéré |
-| Changer `width`, `height`, `top` | layout + paint + composite | 🔴 cher |
-| Insérer/supprimer un élément | layout + paint + composite | 🔴 cher |
+| Changer `transform` ou `opacity` | composite uniquement | ~ instantané |
+| Changer `color`, `background-color` | paint + composite | modéré |
+| Changer `width`, `height`, `top` | layout + paint + composite | cher |
+| Insérer/supprimer un élément | layout + paint + composite | cher |
 
 **Conséquence** : pour animer fluide à 60 FPS (16 ms par frame), privilégie `transform` et `opacity`. Évite d'animer `width`, `height`, `top`.
 
 ```css
-/* ❌ Animation chère — déclenche layout */
+/* Animation chère — déclenche layout */
 .box { transition: top 0.3s; }
 .box.move { top: 100px; }
 
-/* ✅ Animation cheap — composite seul */
+/* Animation cheap — composite seul */
 .box { transition: transform 0.3s; }
 .box.move { transform: translateY(100px); }
 ```

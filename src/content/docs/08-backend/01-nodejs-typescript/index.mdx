@@ -4,6 +4,8 @@ description: Hono comme défaut moderne, Express 5 / Fastify / NestJS comparés,
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../../components/ObjectiveList.astro';
 import Quiz from '../../../../components/Quiz.astro';
@@ -17,27 +19,27 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="13">
+<Scenario parcours="A" episode="8.1" title="L’API des commandes">
 Marie écrit son premier `app.post('/orders', handler)` en Hono. Choix de stack : Node 24 (TypeScript natif) + Hono + Drizzle + Postgres + Better Auth. Premier endpoint : créer une commande pour Lina, valider avec Zod, persister en DB, retourner l'ID. Elle trip un peu sur les types Drizzle, mais le compilateur la guide.
 </Scenario>
 
-<Scenario parcours="B" episode="12">
+<Scenario parcours="B" episode="8.1" title="Zéro surréservation">
 Studio Pulse en Hono : l'endpoint `POST /bookings` doit être **transactionnel** (vérifier la place + insérer + décrémenter). Hugo découvre `db.transaction()` de Drizzle. Plus de bug overbooking. Plus tard : webhook Stripe avec signature vérifiée.
 </Scenario>
 
-<Scenario parcours="C" episode="13">
+<Scenario parcours="C" episode="8.1" title="Une API en edge">
 Sami code l'API GreenBox sur Cloudflare Workers (edge mondial) avec Hono. Drizzle + Neon serverless driver pour la DB. Il découvre que Workers ne supporte pas TCP direct vers Postgres — il route via le HTTP driver Neon. Latence mondiale < 50 ms.
 </Scenario>
 
-<Scenario parcours="D" episode="13">
+<Scenario parcours="D" episode="8.1" title="Isoler, modérer, synchroniser">
 Léa monte le backend CoupDeMain en Hono + Yjs server. Pour les messages privés : RLS Postgres pour l'isolation au niveau DB. Pour la modération : queue BullMQ qui pousse vers Claude Haiku puis vers une file de modération humaine.
 </Scenario>
 
-<Scenario parcours="E" episode="13">
+<Scenario parcours="E" episode="8.1" title="Forker taskly-api">
 Yanis fork **directement le code de l'exercice `taskly-api`** du guide. Hono + Drizzle + Postgres + Better Auth. Il l'adapte à son asso : ajoute des rôles, du RBAC, un endpoint admin, des notifications Resend.
 </Scenario>
 
-> 🎯 **Objectif** : construire des APIs Node.js modernes en TypeScript strict — choisir le bon framework selon le contexte, structurer un projet, valider, authentifier, tester.
+> **Objectif** : construire des APIs Node.js modernes en TypeScript strict — choisir le bon framework selon le contexte, structurer un projet, valider, authentifier, tester.
 
 <ObjectiveList items={[
   "Choisir entre Hono, Fastify, Express 5, NestJS selon le projet",
@@ -169,6 +171,34 @@ export class UsersController {
 | Performance Node serveur, schema-driven | **Fastify** |
 | Grosse équipe, structure imposée, architecture par modules | **NestJS** |
 
+<Scenario parcours="C" episode="8.1" moment="checkpoint" title="Hono sur Workers, Postgres en HTTP">
+Cloudflare Workers ne laisse pas ouvrir une connexion TCP classique vers Postgres depuis n'importe quel pilote. Sami utilise le pilote HTTP de Neon, qui envoie chaque requête SQL en HTTPS :
+
+```ts
+import { Hono } from 'hono';
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { eq } from 'drizzle-orm';
+import { produits } from './schema';
+
+type Env = { Bindings: { DATABASE_URL: string } };
+const app = new Hono<Env>();
+
+app.get('/products/:slug', async (c) => {
+  const db = drizzle(neon(c.env.DATABASE_URL));
+  const [produit] = await db
+    .select()
+    .from(produits)
+    .where(eq(produits.slug, c.req.param('slug')));
+  return produit ? c.json(produit) : c.notFound();
+});
+
+export default app;
+```
+
+Les secrets arrivent par `c.env`, pas par `process.env`. Et le pilote HTTP ne gère pas les transactions interactives : pour la création de commande, qui en a besoin, Sami passera par le pilote WebSocket de Neon.
+</Scenario>
+
 ## Structure de projet typique
 
 Pour une API moyenne, voici une structure qui passe à l'échelle sans framework imposant :
@@ -271,11 +301,106 @@ const tasks = await db
   .limit(20);
 ```
 
-✅ Plus proche du SQL → contrôle total.
-✅ Bundle minuscule, edge-ready.
-❌ Moins de magie : à toi d'écrire les jointures complexes.
+- **Avantage** : plus proche du SQL → contrôle total.
+- **Avantage** : bundle minuscule, edge-ready.
+- **Limite** : moins de magie : à toi d'écrire les jointures complexes.
 
 **Choix par défaut 2026** : **Drizzle** pour edge ou perfs ; **Prisma 7** pour productivité maximale et migrations DSL.
+
+<Scenario parcours="A" episode="8.1" moment="checkpoint" title="Le serveur ne croit pas le navigateur">
+Au moment d'écrire `POST /orders`, Marie se souvient de l'épisode 6.3 : n'importe qui peut modifier son `localStorage`. Le navigateur n'envoie donc que des identifiants et des quantités, et le serveur va chercher les prix lui-même.
+
+```ts
+import { Hono } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
+import { inArray } from 'drizzle-orm';
+import { db } from './db';
+import { commandes, produits } from './schema';
+
+const CommandeSchema = z.object({
+  lignes: z
+    .array(z.object({ produitId: z.string(), quantite: z.number().int().min(1).max(50) }))
+    .min(1),
+  retrait: z.coerce.date(),
+});
+
+app.post('/orders', zValidator('json', CommandeSchema), async (c) => {
+  const { lignes, retrait } = c.req.valid('json');
+  const ids = [...new Set(lignes.map((l) => l.produitId))];
+
+  const catalogue = await db.select().from(produits).where(inArray(produits.id, ids));
+  if (catalogue.length !== ids.length) {
+    return c.json({ erreur: 'Produit inconnu' }, 422);
+  }
+
+  const prix = new Map(catalogue.map((p) => [p.id, p.prixCentimes]));
+  const totalCentimes = lignes.reduce((t, l) => t + prix.get(l.produitId)! * l.quantite, 0);
+
+  const [commande] = await db
+    .insert(commandes)
+    .values({ clientId: c.get('user').id, retrait, totalCentimes, statut: 'recue' })
+    .returning({ id: commandes.id });
+
+  return c.json(commande, 201);
+});
+```
+
+Une cliente qui bricolerait un croissant à 1 centime dans son navigateur paierait quand même 1,20 €. Les lignes de commande et leur enregistrement atomique viendront à l'axe 9.
+</Scenario>
+
+<Scenario parcours="B" episode="8.1" moment="checkpoint" title="La dernière place, en une requête">
+Lire le nombre de places, vérifier, puis écrire : entre la lecture et l'écriture, une autre requête peut passer. Hugo fait tout en une seule instruction, que Postgres exécute de façon atomique :
+
+```ts
+import { and, eq, lt, sql } from 'drizzle-orm';
+
+const resultat = await db.transaction(async (tx) => {
+  const [creneau] = await tx
+    .update(creneaux)
+    .set({ reservees: sql`${creneaux.reservees} + 1` })
+    .where(and(eq(creneaux.id, creneauId), lt(creneaux.reservees, creneaux.capacite)))
+    .returning({ id: creneaux.id });
+
+  if (!creneau) return { ok: false, raison: 'complet' } as const;
+
+  await tx.insert(reservations).values({ creneauId, eleveId });
+  return { ok: true } as const;
+});
+```
+
+Si deux élèves réservent la dernière place au même instant, Postgres verrouille la ligne : la seconde mise à jour revérifie la condition après la première, ne trouve plus de place, et ne modifie rien. La contrainte `UNIQUE (creneau_id, eleve_id)` empêchera la double inscription à l'axe 9.
+</Scenario>
+
+<Scenario parcours="D" episode="8.1" moment="checkpoint" title="La modération hors de la requête">
+Classer un signalement avec Claude Haiku prend une à deux secondes, et l'API peut être indisponible. Léa ne le fait pas pendant la requête : elle ajoute une tâche dans une file, traitée par un worker à part.
+
+```ts
+import { Queue, Worker } from 'bullmq';
+
+const connection = { host: env.REDIS_HOST, port: 6379 };
+export const moderation = new Queue('moderation', { connection });
+
+// Dans la route POST /signalements : on répond tout de suite
+await moderation.add(
+  'classer',
+  { signalementId },
+  { attempts: 3, backoff: { type: 'exponential', delay: 5000 } }
+);
+
+// Dans un processus séparé
+new Worker(
+  'moderation',
+  async (job) => {
+    const verdict = await classerAvecHaiku(job.data.signalementId);
+    if (verdict !== 'ok') await envoyerEnRevueHumaine(job.data.signalementId, verdict);
+  },
+  { connection }
+);
+```
+
+La voisine qui signale reçoit une réponse immédiate. Si l'API d'Anthropic est indisponible, la tâche est retentée trois fois, après 5, 10 puis 20 secondes. Aucun signalement n'est perdu, et un humain tranche toujours les cas que l'IA ne classe pas en « ok ».
+</Scenario>
 
 ## Tests d'intégration
 
@@ -310,6 +435,88 @@ Avec **Hono**, `app.request()` te permet de tester sans démarrer un vrai serveu
 
 Pour les tests bout-en-bout sur **vraie DB** : **Testcontainers** (lance un Postgres temporaire en Docker pour les tests). Robuste, mais lent.
 
+<Challenge id="8-1-admin" title="L'écran de Lina" time="25 min">
+Écris les deux routes de l'écran d'administration :
+
+1. `GET /admin/orders` renvoie les commandes dont le retrait est aujourd'hui ou plus tard, triées par heure de retrait ;
+2. `PATCH /admin/orders/:id` change le statut en `prete` ou `retiree`, et rien d'autre ;
+3. les deux routes répondent 401 sans session et 403 si l'utilisateur n'est pas `admin`.
+
+Écris la vérification du rôle une seule fois, sous forme de middleware.
+
+<Fragment slot="hint">
+`createMiddleware` (de `hono/factory`) crée un middleware typé. Better Auth expose `auth.api.getSession({ headers })` pour retrouver la session à partir des en-têtes de la requête. Avec Drizzle, `gte` et `eq` construisent les conditions, `orderBy` trie.
+</Fragment>
+
+<Fragment slot="solution">
+```ts
+import { createMiddleware } from 'hono/factory';
+import { and, eq, gte } from 'drizzle-orm';
+
+const exigerAdmin = createMiddleware(async (c, next) => {
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  if (!session) return c.json({ erreur: 'Non connecté' }, 401);
+  if (session.user.role !== 'admin') return c.json({ erreur: 'Accès refusé' }, 403);
+  c.set('user', session.user);
+  await next();
+});
+
+app.get('/admin/orders', exigerAdmin, async (c) => {
+  const debutDuJour = new Date();
+  debutDuJour.setHours(0, 0, 0, 0); // heure du serveur : fixe TZ=Europe/Paris
+  const liste = await db
+    .select()
+    .from(commandes)
+    .where(gte(commandes.retrait, debutDuJour))
+    .orderBy(commandes.retrait);
+  return c.json(liste);
+});
+
+const StatutSchema = z.object({ statut: z.enum(['prete', 'retiree']) });
+
+app.patch('/admin/orders/:id', exigerAdmin, zValidator('json', StatutSchema), async (c) => {
+  const [maj] = await db
+    .update(commandes)
+    .set({ statut: c.req.valid('json').statut })
+    .where(eq(commandes.id, c.req.param('id')))
+    .returning();
+  return maj ? c.json(maj) : c.json({ erreur: 'Introuvable' }, 404);
+});
+```
+
+Le champ `role` n'existe pas d'office : il s'ajoute au schéma utilisateur de Better Auth (son plugin `admin` le fournit). Le schéma Zod du `PATCH` n'accepte que `statut` : impossible de modifier le total par la même route.
+</Fragment>
+</Challenge>
+
+<Scenario parcours="E" episode="8.1" moment="checkpoint" title="Prévenir sans faire échouer">
+Quand une tâche est assignée, la personne reçoit un e-mail. Yanis l'envoie **après** l'enregistrement, et un échec d'envoi ne doit pas annuler l'assignation :
+
+```ts
+import { Resend } from 'resend';
+
+const resend = new Resend(env.RESEND_API_KEY);
+
+app.patch('/taches/:id/assignation', exiger('assigner'), async (c) => {
+  const tache = await assigner(c.req.param('id'), (await c.req.json()).assigneId);
+
+  try {
+    await resend.emails.send({
+      from: 'Tasky <notifications@tasky.club>',
+      to: tache.assigne.email,
+      subject: `Nouvelle tâche : ${tache.titre}`,
+      text: `${c.get('user').nom} t'a assigné « ${tache.titre} », à faire avant le ${tache.echeance}.`,
+    });
+  } catch (erreur) {
+    logger.warn({ erreur, tacheId: tache.id }, 'e-mail d’assignation non envoyé');
+  }
+
+  return c.json(tache);
+});
+```
+
+Son tech lead lui fait remarquer qu'un e-mail perdu ne sera jamais renvoyé. La version suivante passera par une file, comme chez Léa. Pour l'association, le log suffit le temps de la V1.
+</Scenario>
+
 ## Bun et Deno — alternatives à Node
 
 | Runtime | État 2026 | Quand l'envisager |
@@ -319,6 +526,87 @@ Pour les tests bout-en-bout sur **vraie DB** : **Testcontainers** (lance un Post
 | **Node 24** | LTS, **TS natif via type stripping** depuis Node 24 | Le défaut universel, valeur sûre |
 
 Hono (et beaucoup de libs modernes) tournent sur les **trois** runtimes sans modification.
+
+<Scenario parcours="A" episode="8.1" moment="outro" title="Prête à retirer">
+Samedi, 7 h 10. Lina ouvre `/admin` sur la tablette posée près de la caisse : onze commandes, triées par heure de retrait. Elle touche « Prête » sur la première, celle de Madame Dupond, qui reçoit un e-mail dans la minute.
+
+Marie, elle, regarde la table `commandes` et s'inquiète : le total est enregistré, mais pas le détail des pains. Et si deux requêtes arrivent en même temps ? C'est le sujet de l'axe 9.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="8.1"
+  path="/admin"
+  done={[
+    'POST /orders validé par Zod, prix recalculés côté serveur',
+    'Écran /admin réservé à Lina',
+    'Commandes marquées « prêtes à retirer »',
+  ]}
+  todo={[
+    'Lignes de commande et transactions (axe 9)',
+  ]}
+  commit="feat: api des commandes et écran de Lina"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="8.1"
+  path="/reserver"
+  done={[
+    'POST /bookings dans une transaction Drizzle',
+    'Plus aucune surréservation',
+    'Signature du webhook Stripe vérifiée',
+  ]}
+  todo={[
+    'Schéma de base à optimiser (axe 9)',
+  ]}
+  commit="feat: réservations transactionnelles"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="8.1"
+  path="/api"
+  done={[
+    'API Hono sur Cloudflare Workers',
+    'Postgres Neon via le driver HTTP',
+    'Latence mondiale sous 50 ms',
+  ]}
+  todo={[
+    'Index et requêtes à optimiser (axe 9)',
+  ]}
+  commit="feat: API en edge"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="8.1"
+  path="/api"
+  done={[
+    'Backend Hono et serveur Yjs',
+    'Messages privés isolés par RLS Postgres',
+    'Modération : file BullMQ, Claude Haiku, puis relecture humaine',
+  ]}
+  todo={[
+    'Schéma de base à consolider (axe 9)',
+  ]}
+  commit="feat: backend CoupDeMain"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="8.1"
+  path="/api"
+  done={[
+    'Fork de taskly-api : Hono, Drizzle, Postgres, Better Auth',
+    'Rôles et RBAC de l’association',
+    'Notifications par e-mail avec Resend',
+  ]}
+  todo={[
+    'Migrations et index (axe 9)',
+  ]}
+  commit="feat: API Tasky"
+/>
 
 ## Auto-évaluation
 
@@ -369,7 +657,7 @@ Hono (et beaucoup de libs modernes) tournent sur les **trois** runtimes sans mod
 
 ---
 
-## 🛠 Exercice — Taskly API
+## Exercice — Taskly API
 
 <ExerciseDownload
   axe="08-backend"

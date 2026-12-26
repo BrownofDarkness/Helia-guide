@@ -4,17 +4,78 @@ description: Trois écosystèmes complets et parallèles — Node.js/TypeScript,
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : construire des serveurs web robustes en choisissant *un* écosystème principal, et comprendre les autres assez pour pouvoir lire leur code.
+> **Objectif global** : construire des serveurs web robustes en choisissant *un* écosystème principal, et comprendre les autres assez pour pouvoir lire leur code.
 
 <Aside type="caution" title="Bagage SQL conseillé avant de commencer">
 Cet axe utilise des **ORM** (Drizzle, SQLAlchemy, Eloquent) qui génèrent du SQL pour toi. Si tu n'as pas de bagage SQL pratique, **lis [9.1 — Bases relationnelles (SQL)](/09-bases-de-donnees/01-sql/) avant d'attaquer l'exercice taskly-api**. Sans ça, tu vas écrire du `db.execute(...)` sans comprendre ce que fait l'ORM en dessous, ni pourquoi un index suffit ou pas.
 
 Si tu as déjà fait du SQL en école / au taf, tu peux y aller direct et lire 9.1 en survol après.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="8" moment="arc" title="Le serveur de la boulangerie">
+Quatre épisodes attendent Marie dans cet axe :
+
+1. **8.0 · Voir les commandes en direct.** Les commandes doivent quitter le navigateur : routes REST, comptes clients en lien magique, cookie de session.
+2. **8.1 · L’API des commandes.** Hono, Zod et Drizzle ; le serveur recalcule les prix et Lina voit ses commandes du jour sur /admin.
+3. **8.2 · Et si c’était Django ?** Détour : l’admin auto-généré de Django aurait-il suffi ?
+4. **8.3 · La pâtisserie en Laravel.** Détour : ce que Laravel aurait apporté, et pourquoi Marie reste en TypeScript.
+
+À la fin de l’axe, Lina reçoit chaque commande sur son écran, et aucun client ne voit celles des autres.
+</Scenario>
+
+<Scenario parcours="B" episode="8" moment="arc" title="Le backend de Studio Pulse">
+Quatre épisodes attendent Hugo dans cet axe :
+
+1. **8.0 · Studio Pulse passe en production.** Rôles, réservation transactionnelle, webhook Stripe idempotent, e-mails.
+2. **8.1 · Zéro surréservation.** `POST /bookings` dans une transaction Drizzle.
+3. **8.2 · La tentation FastAPI.** Détour : FastAPI et Pydantic, regardés de près.
+4. **8.3 · Tout est inclus dans Laravel.** Détour : Sanctum, Cashier et Mail dans Laravel.
+
+À la fin de l’axe, deux élèves ne peuvent plus réserver la même dernière place.
+</Scenario>
+
+<Scenario parcours="C" episode="8" moment="arc" title="L’API de GreenBox">
+Quatre épisodes attendent Sami dans cet axe :
+
+1. **8.0 · Un contrat d’API propre.** REST, idempotence, Zod, JWT et file d’attente pour les e-mails.
+2. **8.1 · Une API en edge.** Hono sur Cloudflare Workers et Postgres via le driver HTTP de Neon.
+3. **8.2 · Retour aux sources Python.** Détour : Django, que Sami connaît par cœur.
+4. **8.3 · Laravel pour un SaaS.** Détour : Laravel, Inertia et Filament.
+
+À la fin de l’axe, l’API de GreenBox répond en moins de 50 ms partout dans le monde.
+</Scenario>
+
+<Scenario parcours="D" episode="8" moment="arc" title="Le backend de CoupDeMain">
+Quatre épisodes attendent Léa dans cet axe :
+
+1. **8.0 · Des messages privés à protéger.** Cookies HttpOnly, RLS Postgres et webhooks entrants.
+2. **8.1 · Isoler, modérer, synchroniser.** Hono, serveur Yjs, RLS et file de modération.
+3. **8.2 · FastAPI, la matière de la fac.** Détour : tout refaire en FastAPI ?
+4. **8.3 · Symfony pour la modération.** Détour : Symfony pour l’administration et les signalements.
+
+À la fin de l’axe, les messages privés sont isolés au niveau de la base.
+</Scenario>
+
+<Scenario parcours="E" episode="8" moment="arc" title="Le backend de Tasky">
+Quatre épisodes attendent Yanis dans cet axe :
+
+1. **8.0 · Les concepts avant le code.** Pipeline middleware, validation, cookie de session et RBAC.
+2. **8.1 · Forker taskly-api.** Hono, Drizzle, Better Auth et Resend, adaptés à l’association.
+3. **8.2 · Django, une ligne de CV.** Détour : Django, omniprésent dans les apps internes.
+4. **8.3 · Lire du Symfony legacy.** Détour : lire le PHP des applications legacy.
+
+À la fin de l’axe, Tasky a une API avec rôles et notifications.
+</Scenario>
 
 ## Prérequis
 
@@ -44,7 +105,7 @@ HTTP, REST, middleware, validation, auth, files de messages — voir [Concepts c
 
 ### Phase 2 — Backend senior (pour Lead/Staff)
 
-> 💡 Ces deux sous-axes sont **culturels et orientés décision** — moins de code, plus de critères de choix. À lire **après** avoir terminé un parcours backend de la phase 1.
+> Ces deux sous-axes sont **culturels et orientés décision** — moins de code, plus de critères de choix. À lire **après** avoir terminé un parcours backend de la phase 1.
 
 | Sous-axe | Couvre |
 |----------|--------|

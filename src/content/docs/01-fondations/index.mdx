@@ -4,12 +4,63 @@ description: Comprendre la machine, le terminal, les données et l'algorithmie a
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-> 🎯 **Objectif global** : disposer du socle minimal de culture informatique sans lequel tout le reste sera flou.
+> **Objectif global** : disposer du socle minimal de culture informatique sans lequel tout le reste sera flou.
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="1" moment="arc" title="Avant le site de Lina">
+Deux épisodes attendent Marie dans cet axe :
+
+1. **1.2 · Le terminal fait peur.** Marie n’a jamais ouvert de terminal. Vingt commandes suffisent pour tout ce qui suit.
+2. **1.3 · Pourquoi « é » devient « Ã© »** Le premier fichier de Lina s’affiche mal : encodage, octets et UTF-8.
+
+À la fin de l’axe, Marie sait ce qui se passe dans la machine quand elle tape une commande.
+</Scenario>
+
+<Scenario parcours="B" episode="1" moment="arc" title="Les bases d’un commercial">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **1.1 · Ce qu’il y a dans la boîte.** Hugo vendait des logiciels sans savoir ce qu’est un processus. Il comble le trou.
+2. **1.2 · Le terminal, au quotidien.** Naviguer, chercher, enchaîner des commandes avec des pipes.
+
+À la fin de l’axe, Hugo parle le même vocabulaire que les développeurs qu’il croisait en clientèle.
+</Scenario>
+
+<Scenario parcours="C" episode="1" moment="arc" title="Réviser, pas découvrir">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **1.3 · Les octets, encore.** Sami connaît le binaire depuis les télécoms ; il révise JSON, YAML et UTF-8.
+2. **1.4 · La complexité d’une recherche.** Filtrer 200 produits n’est rien ; 200 000, si. Il garde la notation O en tête.
+
+À la fin de l’axe, Sami sait quels réflexes d’ingénieur réseau s’appliquent au web.
+</Scenario>
+
+<Scenario parcours="D" episode="1" moment="arc" title="Ce que la fac n’a pas dit">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **1.2 · Le terminal comme outil.** Léa a vu Bash en TP ; elle apprend à l’utiliser pour de vrai.
+2. **1.4 · Des algorithmes utiles.** Distance entre deux voisins, tri d’un feed : la théorie retrouve un usage.
+
+À la fin de l’axe, Léa relie ses cours aux besoins de CoupDeMain.
+</Scenario>
+
+<Scenario parcours="E" episode="1" moment="arc" title="Les fondations d’un junior">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **1.1 · Pourquoi mon laptop rame.** Processus, mémoire et threads, enfin compris.
+2. **1.4 · La complexité en revue de code.** Une boucle imbriquée sur les tâches : son tech lead la repère, Yanis apprend à la voir.
+
+À la fin de l’axe, Yanis comprend les remarques de ses revues de code.
+</Scenario>
 
 ## Prérequis
 
@@ -56,7 +107,7 @@ Aucun. Cet axe est le point de départ pour un débutant complet.
 **Script de tri automatique des téléchargements.**
 Un script shell qui range les fichiers d'un dossier `Downloads` dans des sous-dossiers (`Images`, `Documents`, `Vidéos`, `Code`, `Archives`, `Autres`) selon l'extension.
 
-<Aside type="tip" title="🎯 Tu peux attaquer ce projet dès la fin de 1.2">
+<Aside type="tip" title="Tu peux attaquer ce projet dès la fin de 1.2">
 La **ligne de commande (1.2)** suffit pour 80 % de l'exercice. Les sous-axes 1.3 (données) et 1.4 (algorithmie) apportent du contexte utile — structures, complexité, le `case` du `categorie()` — mais ne sont **pas bloquants**.
 
 Deux trajectoires valides :

@@ -1,46 +1,107 @@
 ---
 /**
- * Composant Scenario — bloc d'épisode du fil rouge.
+ * Scenario — un moment du fil rouge, affiché seulement pour le parcours choisi.
  *
- * Le contenu n'est affiché côté client que si le parcours choisi par
- * le lecteur (stocké dans localStorage par <ScenarioTabs/> ou
- * <ScenarioPicker/>) correspond au parcours du bloc.
- *
- * Tant qu'aucun choix n'est fait, le parcours A est affiché par défaut.
+ * Trois moments par chapitre :
+ *   intro       — ouverture : le problème concret que le personnage rencontre
+ *   checkpoint  — au milieu : le personnage applique ce que tu viens de lire
+ *   outro       — clôture : ce qui a changé, et ce qui l'attend ensuite
+ *   arc         — page d'axe : les épisodes à venir (episode = numéro de l'axe)
  *
  * Usage :
- *   <Scenario parcours="A" episode="1">
- *     Marie commence par maquetter la page d'accueil…
- *   </Scenario>
+ *   <Scenario parcours="A" episode="5.1">…</Scenario>
+ *   <Scenario parcours="A" episode="5.1" moment="checkpoint" title="Marie remplace ses div">…</Scenario>
  */
+import PersonaAvatar from './PersonaAvatar.astro';
+import Icon from './Icon.astro';
+import { PERSONAS, type ParcoursId } from '../data/personas';
 
 interface Props {
-  parcours: 'A' | 'B' | 'C' | 'D' | 'E';
+  parcours: ParcoursId;
   episode: number | string;
   title?: string;
+  moment?: 'intro' | 'checkpoint' | 'outro' | 'arc';
 }
 
-const { parcours, episode, title } = Astro.props;
+const { parcours, episode, title, moment = 'intro' } = Astro.props;
+const p = PERSONAS[parcours];
 
-const META: Record<string, { name: string; icon: string; subject: string }> = {
-  A: { name: 'Marie', icon: '🥖', subject: 'la Boulangerie de Lina' },
-  B: { name: 'Hugo',  icon: '🧘', subject: 'Studio Pulse' },
-  C: { name: 'Sami',  icon: '🥬', subject: 'GreenBox' },
-  D: { name: 'Léa',   icon: '🤝', subject: 'CoupDeMain' },
-  E: { name: 'Yanis', icon: '📋', subject: 'Tasky' },
-};
-
-const meta = META[parcours];
-const finalTitle = title ?? `Où en est ${meta.name}`;
+const MOMENT = {
+  intro: { label: `Épisode ${episode}`, fallback: `Où en est ${p.name}` },
+  checkpoint: { label: 'Mise en pratique', fallback: `${p.name} applique` },
+  outro: { label: 'Fin d’épisode', fallback: `Ce qui a changé pour ${p.name}` },
+  arc: { label: `Axe ${episode}`, fallback: `Ce qui attend ${p.name}` },
+}[moment];
 ---
 
-<aside class="scenario" data-parcours={parcours} aria-label={`Épisode ${episode} — ${meta.subject}`}>
+<aside
+  class:list={['scenario', `scenario--${moment}`]}
+  data-parcours={parcours}
+  aria-label={`${MOMENT.label} — ${p.name}, ${p.project}`}
+>
   <header class="scenario-header">
-    <span class="scenario-icon" aria-hidden="true">{meta.icon}</span>
-    <span class="scenario-title">{finalTitle}</span>
-    <span class="scenario-episode">épisode {episode} · {meta.subject}</span>
+    <PersonaAvatar parcours={parcours} size={moment === 'intro' || moment === 'arc' ? 44 : 36} decorative />
+    <div class="scenario-heading">
+      <span class="scenario-meta">
+        <Icon name={p.icon} size={13} />
+        <span>{p.project}</span>
+        <span class="scenario-dot" aria-hidden="true">·</span>
+        <span>{MOMENT.label}</span>
+      </span>
+      <span class="scenario-title">{title ?? MOMENT.fallback}</span>
+    </div>
   </header>
   <div class="scenario-body">
     <slot />
   </div>
 </aside>
+
+<style>
+  .scenario {
+    position: relative;
+    margin: 2rem 0;
+    padding: 1.25rem 1.4rem 1.3rem;
+    border: 1px solid color-mix(in oklab, var(--persona) 28%, var(--h-border));
+    border-radius: var(--h-radius-lg);
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--persona) 9%, var(--h-surface)), var(--h-surface) 70%);
+  }
+  .scenario--checkpoint,
+  .scenario--outro {
+    padding: 1rem 1.25rem 1.1rem;
+    border-radius: var(--h-radius);
+    background: color-mix(in oklab, var(--persona) 6%, var(--h-surface));
+  }
+  .scenario--checkpoint { border-inline-start: 3px solid var(--persona); }
+
+  .scenario-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.75rem;
+  }
+  .scenario-heading { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .scenario-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--persona) 70%, var(--h-ink));
+  }
+  .scenario-dot { opacity: 0.5; }
+  .scenario-title {
+    font-weight: 650;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    color: var(--h-ink);
+    line-height: 1.3;
+  }
+  .scenario-body { color: var(--h-ink-2); }
+  .scenario-body :global(:is(p, ul, ol):first-child) { margin-top: 0; }
+  .scenario-body :global(:is(p, ul, ol):last-child) { margin-bottom: 0; }
+  .scenario-body :global(strong) { color: var(--h-ink); }
+</style>

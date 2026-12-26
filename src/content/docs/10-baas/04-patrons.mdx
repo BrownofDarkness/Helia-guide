@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : assembler les briques d'une architecture composable cohérente, et savoir migrer quand le BaaS ne suffit plus.
+> **Objectif** : assembler les briques d'une architecture composable cohérente, et savoir migrer quand le BaaS ne suffit plus.
 
 <ObjectiveList items={[
   "Décrire le pattern JAMstack et ses limites",
@@ -62,11 +62,11 @@ JAMstack = **J**avaScript + **A**PIs + **M**arkup. Au lieu d'un serveur Rails/Dj
 
 | Type de site | JAMstack ? |
 |--------------|-----------|
-| Blog, marketing, docs | ✅✅✅ |
-| E-commerce léger (< 1000 produits) | ✅✅ |
-| SaaS dashboard | 🟡 (mieux avec SSR via Next.js + Vercel) |
-| App temps réel (chat) | ❌ |
-| Outils internes massifs | ❌ |
+| Blog, marketing, docs | ★★★ |
+| E-commerce léger (< 1000 produits) | ★★ |
+| SaaS dashboard | (mieux avec SSR via Next.js + Vercel) |
+| App temps réel (chat) | Non |
+| Outils internes massifs | Non |
 
 ## Le compromis moderne : SSR/ISR au lieu de JAMstack pur
 

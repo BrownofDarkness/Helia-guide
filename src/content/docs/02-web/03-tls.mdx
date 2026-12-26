@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : comprendre ce qui se passe pendant le **TLS handshake**, ce qu'est un certificat, et comment configurer HTTPS proprement (HSTS, redirections, mixed content).
+> **Objectif** : comprendre ce qui se passe pendant le **TLS handshake**, ce qu'est un certificat, et comment configurer HTTPS proprement (HSTS, redirections, mixed content).
 
 <ObjectiveList items={[
   "Expliquer ce qui se passe pendant un TLS handshake",
@@ -194,10 +194,10 @@ Une fois envoyé, le navigateur le mémorise. Si tu casses HTTPS plus tard, tu p
 Une page **HTTPS** qui charge des ressources **HTTP** (images, scripts) :
 
 ```html
-<!-- ❌ MAUVAIS : mixed content -->
+<!-- MAUVAIS : mixed content -->
 <img src="http://cdn.example.com/logo.png">
 
-<!-- ✅ BON -->
+<!-- BON -->
 <img src="https://cdn.example.com/logo.png">
 <!-- ou URL relative au protocole (vieux) -->
 <img src="//cdn.example.com/logo.png">

@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside, Code } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : être capable de lire et de construire à la main une requête HTTP, comprendre tous les codes de statut et les en-têtes courants, et savoir gérer cookies et CORS.
+> **Objectif** : être capable de lire et de construire à la main une requête HTTP, comprendre tous les codes de statut et les en-têtes courants, et savoir gérer cookies et CORS.
 
 <ObjectiveList items={[
   "Décrire l'anatomie d'une requête et d'une réponse HTTP",
@@ -64,13 +64,13 @@ Set-Cookie: session=xyz789; HttpOnly; Secure; SameSite=Lax
 
 | Méthode | Sémantique | Idempotente ? | Corps ? |
 |---------|------------|---------------|---------|
-| `GET` | Lire une ressource | ✅ | Non |
-| `POST` | Créer ou action arbitraire | ❌ | Oui |
-| `PUT` | Remplacer entièrement | ✅ | Oui |
-| `PATCH` | Modifier partiellement | ❌ usuellement | Oui |
-| `DELETE` | Supprimer | ✅ | Optionnel |
-| `HEAD` | Comme GET, sans le corps | ✅ | Non |
-| `OPTIONS` | Capacités du serveur (préflight CORS) | ✅ | Non |
+| `GET` | Lire une ressource | Oui | Non |
+| `POST` | Créer ou action arbitraire | Non | Oui |
+| `PUT` | Remplacer entièrement | Oui | Oui |
+| `PATCH` | Modifier partiellement | Non, usuellement | Oui |
+| `DELETE` | Supprimer | Oui | Optionnel |
+| `HEAD` | Comme GET, sans le corps | Oui | Non |
+| `OPTIONS` | Capacités du serveur (préflight CORS) | Oui | Non |
 
 <Aside type="note" title="Idempotence — un mot, une promesse">
 **Une méthode est idempotente si l'appeler N fois a le même effet que l'appeler 1 fois.** GET, PUT, DELETE le sont (en théorie). POST ne l'est pas : poster 3 fois un formulaire = 3 commandes créées.
@@ -173,10 +173,10 @@ Set-Cookie: session=abc123; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=8640
 
 | Mécanisme | Capacité | Accessible en JS | Envoyé au serveur | Cas d'usage |
 |-----------|----------|------------------|-------------------|-------------|
-| **Cookie HttpOnly** | ~4 Ko | ❌ | ✅ à chaque requête | Session, JWT côté serveur |
-| **localStorage** | ~5 Mo | ✅ | ❌ | Préférences UI, cache |
-| **sessionStorage** | ~5 Mo | ✅ | ❌ | État éphémère d'un onglet |
-| **IndexedDB** | 50–80 % du disque | ✅ | ❌ | Données structurées offline |
+| **Cookie HttpOnly** | ~4 Ko | Non | Oui, à chaque requête | Session, JWT côté serveur |
+| **localStorage** | ~5 Mo | Oui | Non | Préférences UI, cache |
+| **sessionStorage** | ~5 Mo | Oui | Non | État éphémère d'un onglet |
+| **IndexedDB** | 50–80 % du disque | Oui | Non | Données structurées offline |
 
 <Aside type="caution" title="Ne stocke pas un JWT en localStorage">
 Si une faille XSS est exploitée, l'attaquant accède à `localStorage` et vole le token. Préfère un cookie `HttpOnly Secure SameSite=Lax`. Le token est invisible au JS mais auto-envoyé au serveur.

@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : écrire une doc **qu'on lit vraiment**. Une doc obsolète est pire que pas de doc : elle ment.
+> **Objectif** : écrire une doc **qu'on lit vraiment**. Une doc obsolète est pire que pas de doc : elle ment.
 
 <ObjectiveList items={[
   "Rédiger un README qui amène un nouveau dev à `npm run dev` en 5 minutes",
@@ -86,10 +86,10 @@ MIT — voir [LICENSE](./LICENSE).
 
 ### Anti-patterns à éviter
 
-- 📛 **Histoire du projet** (« Initié en 2019 par X… ») — personne ne lit.
-- 📛 **Captures floues**, vidéos qui ne marchent plus.
-- 📛 **Liens vers le wiki interne** (404 pour 80 % des lecteurs).
-- 📛 **Étapes d'installation manuelles** que `npm install` fait déjà.
+- **Histoire du projet** (« Initié en 2019 par X… ») — personne ne lit.
+- **Captures floues**, vidéos qui ne marchent plus.
+- **Liens vers le wiki interne** (404 pour 80 % des lecteurs).
+- **Étapes d'installation manuelles** que `npm install` fait déjà.
 
 ## Le CHANGELOG — qui change quoi quand
 
@@ -151,10 +151,10 @@ ce qui dépasse la limite. Drizzle est compatible Workers natif.
 Migration progressive vers Drizzle. Co-existence pendant 1 sprint, puis suppression.
 
 ## Conséquences
-✅ Bundle Workers passe de 12 Mo à 1.5 Mo
-✅ Schema déclaratif comme Prisma
-❌ Migration coût ~3 jours
-❌ Drizzle ORM moins de magie (relations explicites)
+Bundle Workers passe de 12 Mo à 1.5 Mo
+Schema déclaratif comme Prisma
+Migration coût ~3 jours
+Drizzle ORM moins de magie (relations explicites)
 
 ## Alternatives
 - Garder Prisma + Edge Runtime preview : retardé indéfiniment côté Vercel
@@ -242,11 +242,11 @@ export const Loading: Story = {
 };
 ```
 
-✅ Designers et devs partagent le même langage visuel.
-✅ Tu vois tous les états sans avoir à recréer le contexte applicatif.
-✅ Tu testes l'a11y et la responsivité par composant.
+- **Avantage** : designers et devs partagent le même langage visuel.
+- **Avantage** : tu vois tous les états sans avoir à recréer le contexte applicatif.
+- **Avantage** : tu testes l'a11y et la responsivité par composant.
 
-❌ Maintenance non triviale sur de gros design systems.
+- **Limite** : maintenance non triviale sur de gros design systems.
 
 **Verdict** : utile pour les **design systems d'entreprise** (équipes 10+ devs). Surdimensionné pour un side-project ou un MVP.
 

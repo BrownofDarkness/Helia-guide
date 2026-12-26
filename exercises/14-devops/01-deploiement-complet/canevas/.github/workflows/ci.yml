@@ -9,9 +9,10 @@
 # 7. déploiement Fly (sur main → prod ; sur PR → preview app)
 #
 # Sécurité :
-# - permissions: minimum requis (contents: read, packages: write, id-token: write)
+# - permissions: minimum requis (contents: read, packages: write, pull-requests: write)
 # - concurrency : cancel-in-progress
-# - secrets via OIDC (FLY_API_TOKEN éphémère ou flyctl deploy avec FLY_API_TOKEN scope)
+# - FLY_API_TOKEN : jeton de déploiement limité à l'app (fly tokens create deploy --app taskly-api --expiry 720h),
+#   rangé dans l'environnement protégé « production »
 
 name: CI
 

@@ -4,6 +4,8 @@ description: HTTP, REST, middlewares, validation, auth, files de messages — to
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../../components/Challenge.astro';
 
 import Diagram from '../../../../components/Diagram.astro';
 import ObjectiveList from '../../../../components/ObjectiveList.astro';
@@ -19,27 +21,27 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="12">
+<Scenario parcours="A" episode="8.0" title="Voir les commandes en direct">
 Lina arrive un matin chez Marie : « j'aimerais voir mes commandes du jour, sans qu'un client puisse voir celles des autres ». Marie réalise qu'elle a besoin d'**un vrai backend** : pas seulement un endpoint, mais des **utilisateurs authentifiés**, des **rôles** (Lina = admin, clients = users), une **file** pour envoyer les emails de confirmation, des **logs** pour debugger. Elle plonge dans HTTP, REST, middlewares, auth.
 </Scenario>
 
-<Scenario parcours="B" episode="11">
+<Scenario parcours="B" episode="8.0" title="Studio Pulse passe en production">
 Studio Pulse passe en prod. Hugo doit gérer : auth (élève / prof / admin), réservation **transactionnelle** (pas d'overbooking), paiement Stripe avec webhook idempotent, email Resend. Tous ces sujets sont **agnostiques au langage** — il les comprend ici avant de plonger dans Hono/Express.
 </Scenario>
 
-<Scenario parcours="C" episode="12">
+<Scenario parcours="C" episode="8.0" title="Un contrat d’API propre">
 Sami structure le backend de GreenBox : produits, panier, commandes, créneaux livraison. Il veut une <Term>API</Term> <Term>REST</Term> propre (méthodes, codes, idempotence), validation systématique avec Zod, <Term>JWT</Term> pour l'auth, et une queue pour les emails de confirmation.
 </Scenario>
 
-<Scenario parcours="D" episode="12">
+<Scenario parcours="D" episode="8.0" title="Des messages privés à protéger">
 Léa code l'API de CoupDeMain : demandes, profils, messages privés, signalements. Sécurité critique (messages privés = RGPD). Elle apprend les patterns auth (cookies HttpOnly), <Term>RLS</Term> Postgres pour l'isolation par utilisateur, et les <Term>webhook</Term> entrants.
 </Scenario>
 
-<Scenario parcours="E" episode="12">
+<Scenario parcours="E" episode="8.0" title="Les concepts avant le code">
 Yanis attaque le backend Tasky. Il ouvre l'exo `taskly-api` du guide (axe 8.1) qu'il va reprendre. Avant de plonger dans Hono, il veut comprendre les **concepts agnostiques** : pipeline middleware → handler, validation Zod, auth cookie, RBAC (président / coach / bénévole).
 </Scenario>
 
-> 🎯 **Objectif** : maîtriser le **vocabulaire et les patterns** que tu retrouveras à l'identique dans Node, Python ou PHP. Ces 6 thèmes couvrent **80 %** de ce qu'on fait sur un backend web.
+> **Objectif** : maîtriser le **vocabulaire et les patterns** que tu retrouveras à l'identique dans Node, Python ou PHP. Ces 6 thèmes couvrent **80 %** de ce qu'on fait sur un backend web.
 
 <ObjectiveList items={[
   "Décrire le pipeline d'une requête : middlewares → handler → réponse",
@@ -144,6 +146,35 @@ GET /tasks?status=done&sort=-created_at&page=2&limit=20
 }
 ```
 
+<Scenario parcours="C" episode="8.0" moment="checkpoint" title="Commander deux fois sans payer deux fois">
+Sur un réseau mobile, la réponse à `POST /orders` peut se perdre alors que la commande a bien été créée. Le client réessaie, et la cliente est débitée deux fois. Sami rend la création **idempotente** avec une clé fournie par le client :
+
+```ts
+app.post('/orders', async (c) => {
+  const cle = c.req.header('Idempotency-Key');
+  if (!cle) return c.json({ erreur: 'En-tête Idempotency-Key requis' }, 400);
+
+  const existante = await db.query.commandes.findFirst({
+    where: eq(commandes.cleIdempotence, cle),
+  });
+  if (existante) return c.json(existante, 200); // même réponse, rien de recréé
+
+  const [commande] = await db
+    .insert(commandes)
+    .values({ ...donnees, cleIdempotence: cle }) // colonne UNIQUE
+    .returning();
+  return c.json(commande, 201);
+});
+```
+
+```js
+// Côté client : une clé par tentative de commande, réutilisée à chaque nouvel essai
+const cle = crypto.randomUUID();
+```
+
+La contrainte `UNIQUE` sur la colonne couvre le dernier cas : deux essais qui arrivent exactement en même temps. Le second échoue à l'insertion au lieu de créer un doublon. C'est le mécanisme qu'utilise l'API de Stripe.
+</Scenario>
+
 ### Versioning
 
 3 façons de versionner une API :
@@ -190,6 +221,34 @@ paths:
 
 REST reste le **défaut universel** en 2026. Les autres ont leur niche.
 
+<Challenge id="8-0-routes" title="Les routes des commandes" time="15 min">
+Voici ce que la boutique doit permettre. Pour chaque besoin, propose une méthode HTTP, un chemin et les codes de réponse principaux :
+
+1. une cliente passe une commande ;
+2. elle consulte la liste de ses commandes ;
+3. elle consulte le détail d'une commande ;
+4. Lina liste les commandes à retirer un jour donné ;
+5. Lina marque une commande « prête » ;
+6. une cliente annule, mais seulement avant 18 h la veille du retrait.
+
+<Fragment slot="hint">
+Les chemins désignent des ressources (des noms), les méthodes disent ce qu'on en fait. Réfléchis à ce que doit répondre le serveur quand une cliente demande la commande d'une autre : faut-il lui révéler qu'elle existe ?
+</Fragment>
+
+<Fragment slot="solution">
+| Besoin | Requête | Réponses |
+|---|---|---|
+| Passer commande | `POST /orders` | 201 avec l'identifiant, 422 si invalide |
+| Mes commandes | `GET /orders` | 200, filtré sur la cliente connectée |
+| Détail | `GET /orders/:id` | 200, ou 404 si elle n'existe pas **ou** appartient à quelqu'un d'autre |
+| Commandes du jour | `GET /admin/orders?date=2026-12-27` | 200, 403 si on n'est pas Lina |
+| Marquer prête | `PATCH /admin/orders/:id` avec `{ "statut": "prete" }` | 200 |
+| Annuler | `POST /orders/:id/cancel` | 200, ou 409 si le délai est dépassé |
+
+Répondre 404 plutôt que 403 sur la commande d'une autre évite de confirmer qu'un identifiant existe. L'annulation est une action métier avec une règle : un `POST` dédié l'exprime mieux qu'un `DELETE`, et la commande reste en base pour la comptabilité.
+</Fragment>
+</Challenge>
+
 ## C. Validation et sérialisation
 
 > **Règle absolue** : **valider TOUS les inputs** côté serveur. Le client est hostile par défaut.
@@ -230,10 +289,10 @@ const body = CreateTaskSchema.parse(await req.json());
 Quand tu retournes une ressource, **tu choisis** ce que tu exposes :
 
 ```ts
-// ❌ Tu exposes le password hash, l'IP de connexion, le token de reset…
+// Tu exposes le password hash, l'IP de connexion, le token de reset…
 res.json(await db.user.findById(id));
 
-// ✅ Tu exposes uniquement ce qui doit l'être
+// Tu exposes uniquement ce qui doit l'être
 const user = await db.user.findById(id);
 res.json({
   id: user.id,
@@ -272,9 +331,9 @@ Deux questions distinctes, à ne pas confondre.
 4. Logout : suppression du cookie
 ```
 
-✅ Inaccessible au JS (donc pas volable par XSS).
-✅ Auto-envoyé sur toutes les requêtes.
-✅ `SameSite=Lax` protège du CSRF.
+- **Avantage** : inaccessible au JS (donc pas volable par XSS).
+- **Avantage** : auto-envoyé sur toutes les requêtes.
+`SameSite=Lax` protège du CSRF.
 
 ### Hash des mots de passe
 
@@ -282,10 +341,10 @@ Deux questions distinctes, à ne pas confondre.
 
 | Algo | Avis |
 |------|------|
-| **argon2id** | ✅ Recommandé en 2026 |
-| **bcrypt** | ✅ Toujours valide |
-| **scrypt** | ✅ Acceptable |
-| MD5, SHA-1, SHA-256 | ❌ Cassés ou trop rapides |
+| **argon2id** | Oui, Recommandé en 2026 |
+| **bcrypt** | Oui, Toujours valide |
+| **scrypt** | Oui, Acceptable |
+| MD5, SHA-1, SHA-256 | Non, Cassés ou trop rapides |
 
 ```ts
 import { hash, verify } from '@node-rs/argon2';
@@ -294,6 +353,23 @@ const hashed = await hash(plainPassword);
 // ...
 const ok = await verify(hashed, plainPassword);
 ```
+
+<Scenario parcours="A" episode="8.0" moment="checkpoint" title="Des comptes sans mot de passe">
+Les clientes de Lina commandent deux fois par semaine ; aucune n'a envie d'un mot de passe de plus, et Marie n'a pas envie d'en stocker. Elle choisit le **lien magique** : on saisit son e-mail, on reçoit un lien à usage unique valable quinze minutes, et on est connecté.
+
+Une fois le lien cliqué, le serveur pose un cookie de session :
+
+```http
+Set-Cookie: session=4f9c…; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000
+```
+
+- `HttpOnly` : le JavaScript de la page ne peut pas lire le cookie, donc un script injecté ne peut pas le voler.
+- `Secure` : il ne voyage qu'en HTTPS.
+- `SameSite=Lax` : un autre site ne peut pas déclencher une commande en arrière-plan avec la session de la cliente.
+- `Max-Age=2592000` : trente jours, pour ne pas redemander l'e-mail à chaque visite.
+
+Lina a le rôle `admin`, les clientes le rôle `client`. Chaque route vérifiera l'un ou l'autre.
+</Scenario>
 
 ### Autorisation — RBAC et ABAC
 
@@ -314,6 +390,52 @@ function canEditTask(user: User, task: Task): boolean {
   return false;
 }
 ```
+
+<Scenario parcours="D" episode="8.0" moment="checkpoint" title="Lire un message, si on en fait partie">
+Un rôle ne suffit pas pour les messages privés : tous les voisins ont le même. La règle dépend de la ressource, c'est de l'ABAC. Léa l'écrit directement dans la requête :
+
+```ts
+app.get('/messages/:id', async (c) => {
+  const moi = c.get('user').id;
+
+  const message = await db.query.messages.findFirst({
+    where: and(
+      eq(messages.id, c.req.param('id')),
+      or(eq(messages.expediteurId, moi), eq(messages.destinataireId, moi))
+    ),
+  });
+
+  if (!message) return c.json({ erreur: 'Introuvable' }, 404);
+  return c.json(message);
+});
+```
+
+Filtrer dans la requête plutôt qu'après coup garantit qu'un message d'un autre ne quitte jamais la base. À l'axe 9, elle ajoutera une seconde barrière : des politiques RLS dans Postgres, pour qu'un oubli dans le code ne suffise pas à ouvrir la porte.
+</Scenario>
+
+<Scenario parcours="E" episode="8.0" moment="checkpoint" title="Une permission par route">
+Yanis reprend la table de permissions de l'épisode 6.4 (président = `admin`, coach = `editor`, bénévole = `viewer`) et en fait un middleware :
+
+```ts
+import { createMiddleware } from 'hono/factory';
+
+type Variables = { user: { id: string; role: Role } };
+
+const exiger = (action: Action) =>
+  createMiddleware<{ Variables: Variables }>(async (c, next) => {
+    const user = c.get('user');
+    if (!user) return c.json({ erreur: 'Non connecté' }, 401);
+    if (!peut(user.role, action)) return c.json({ erreur: 'Action non autorisée' }, 403);
+    await next();
+  });
+
+app.post('/taches', exiger('creer'), creerTache);
+app.patch('/taches/:id/assignation', exiger('assigner'), assignerTache);
+app.delete('/taches/:id', exiger('supprimer'), supprimerTache);
+```
+
+Chaque route déclare ce qu'elle exige, et la règle vit à un seul endroit. Le jour où l'association crée un rôle « trésorier », il modifiera la table de permissions, pas quinze routes.
+</Scenario>
 
 ## E. Tâches asynchrones et messagerie
 
@@ -374,6 +496,38 @@ new Worker('emails', async (job) => {
 }, { connection: { host: 'localhost', port: 6379 } });
 ```
 
+<Scenario parcours="B" episode="8.0" moment="checkpoint" title="Un webhook traité une seule fois">
+Stripe peut envoyer le même évènement plusieurs fois : c'est documenté. Sans précaution, une élève recevrait deux carnets de dix cours. Hugo vérifie la signature, puis mémorise chaque évènement traité :
+
+```ts
+app.post('/webhooks/stripe', async (c) => {
+  const signature = c.req.header('stripe-signature');
+  const corps = await c.req.text(); // le texte brut : la signature porte sur ces octets exacts
+
+  let event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(corps, signature!, env.STRIPE_WEBHOOK_SECRET);
+  } catch {
+    return c.text('Signature invalide', 400);
+  }
+
+  const nouveaux = await db
+    .insert(evenementsTraites)
+    .values({ id: event.id }) // clé primaire
+    .onConflictDoNothing()
+    .returning();
+  if (nouveaux.length === 0) return c.text('Déjà traité', 200);
+
+  if (event.type === 'checkout.session.completed') {
+    await activerCarnet(event.data.object);
+  }
+  return c.text('ok', 200);
+});
+```
+
+Répondre 200 à un doublon est important : un code d'erreur ferait réessayer Stripe pendant trois jours. Lire le corps avec `c.req.json()` puis le resérialiser casserait la signature : il faut le texte exact.
+</Scenario>
+
 ## F. Logs, erreurs, configuration
 
 ### 12-factor app — la check-list
@@ -391,10 +545,10 @@ new Worker('emails', async (job) => {
 ### Logs structurés (JSON)
 
 ```ts
-// ❌ Texte plat, dur à parser
+// Texte plat, dur à parser
 console.log('User 42 logged in from 1.2.3.4');
 
-// ✅ JSON structuré
+// JSON structuré
 logger.info({ event: 'user_login', userId: 42, ip: '1.2.3.4' });
 ```
 
@@ -414,7 +568,7 @@ Avec un agrégateur (Datadog, Loki, Sentry), tu peux :
 ### Gestion d'erreur centralisée
 
 ```ts
-// ❌ try/catch dans chaque handler
+// À éviter : try/catch dans chaque handler
 app.get('/users/:id', async (req, res) => {
   try {
     const user = await getUser(req.params.id);
@@ -425,7 +579,7 @@ app.get('/users/:id', async (req, res) => {
   }
 });
 
-// ✅ Middleware d'erreur global
+// Middleware d'erreur global
 app.get('/users/:id', async (req, res) => {
   const user = await getUser(req.params.id);   // throw si problème
   res.json(user);
@@ -440,6 +594,86 @@ app.use((err, req, res, next) => {
 ```
 
 Couplé à **Sentry** ou équivalent : tu vois en quasi-temps réel chaque exception en prod, avec stacktrace, breadcrumbs, contexte utilisateur.
+
+<Scenario parcours="A" episode="8.0" moment="outro" title="Le plan avant le code">
+Marie a sur une feuille les six routes, deux rôles et un cookie. Elle n'a pas écrit une ligne de serveur, mais elle sait exactement ce que chaque requête doit vérifier.
+
+Il reste à choisir les outils. Elle veut rester en TypeScript, du panier jusqu'à la base de données.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="8.0"
+  path="/compte"
+  done={[
+    'Routes REST des commandes définies',
+    'Comptes clients par lien magique',
+    'Session en cookie HttpOnly, Secure, SameSite=Lax',
+  ]}
+  todo={[
+    'API des commandes à écrire',
+  ]}
+  commit="feat: comptes clients"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="8.0"
+  path="/"
+  done={[
+    'Rôles élève, prof et admin définis',
+    'Réservation pensée comme une transaction',
+    'Webhook Stripe idempotent conçu',
+  ]}
+  todo={[
+    'API à écrire en Hono',
+  ]}
+  commit="docs: conception de l’API"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="8.0"
+  path="/"
+  done={[
+    'Routes REST des produits, paniers, commandes et créneaux',
+    'Validation Zod systématique',
+    'File d’attente pour les e-mails de confirmation',
+  ]}
+  todo={[
+    'API à déployer en edge',
+  ]}
+  commit="docs: contrat de l’API"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="8.0"
+  path="/"
+  done={[
+    'Session en cookie HttpOnly',
+    'Isolation des messages privés pensée avec RLS',
+    'Webhooks entrants signés',
+  ]}
+  todo={[
+    'Backend à monter en Hono',
+  ]}
+  commit="docs: sécurité de l’API"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="8.0"
+  path="/"
+  done={[
+    'Pipeline middleware, validation et cookie de session compris',
+    'RBAC président, coach et bénévole',
+  ]}
+  todo={[
+    'Reprendre l’exercice taskly-api',
+  ]}
+  commit="docs: rôles et permissions"
+/>
 
 ## Auto-évaluation
 
@@ -490,22 +724,22 @@ Couplé à **Sentry** ou équivalent : tu vois en quasi-temps réel chaque excep
 
 ---
 
-## 🪤 Pièges réels rencontrés
+## Pièges réels rencontrés
 
 <Pitfall title="hono/jwt verify échoue : « JwtAlgorithmRequired »" category="auth" axe="8.0">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```
 JwtAlgorithmRequired: JWT verification requires "alg" option to be specified
     at verifyToken (src/lib/jwt.ts:22)
 ```
 
-**🔍 Cause**
+**Cause**
 
 Depuis Hono 4.x, `verify(token, secret)` ne prend plus d'algorithme par défaut — il faut le passer explicitement. C'est une **mesure de sécurité** : ne pas spécifier l'algorithme rend l'app vulnérable à l'attaque dite **alg-confusion** (un attaquant qui forge un token avec `alg=none`, ou en HS256 contre une clé RS256 publique).
 
-**🩺 Fix**
+**Fix**
 
 Passer explicitement l'algorithme à `sign` ET `verify` :
 
@@ -520,7 +754,7 @@ export async function verifyToken(token: string) {
 }
 ```
 
-**🧠 Leçon**
+**Leçon**
 
 Pour les libs sécurité, **toujours lire le changelog avant d'upgrader**. Quand une lib bouge ses defaults dans le sens « plus strict », c'est généralement parce qu'on a corrigé une vulnérabilité connue.
 
@@ -528,18 +762,18 @@ Pour les libs sécurité, **toujours lire le changelog avant d'upgrader**. Quand
 
 <Pitfall title="@hono/zod-validator renvoie 400 au lieu de 422" category="tests" axe="8.0">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```ts
 expect(res.status).toBe(422);
 // AssertionError: expected 400 to be 422
 ```
 
-**🔍 Cause**
+**Cause**
 
 Le `zValidator` de Hono renvoie un **400 Bad Request** par défaut quand la validation échoue. Mais la convention REST moderne dit que **422 Unprocessable Entity** est plus précis quand la requête est syntaxiquement valide mais sémantiquement invalide (un email mal formé, un champ requis absent…).
 
-**🩺 Fix**
+**Fix**
 
 Wrapper `zValidator` dans un helper qui force 422 :
 
@@ -565,13 +799,13 @@ export function validate<T extends ZodSchema>(
 
 Puis dans les routes : `validate('json', MySchema)` au lieu de `zValidator(...)`.
 
-**🧠 Leçon**
+**Leçon**
 
 Quand un framework expose des defaults qui ne matchent pas ta convention (codes HTTP, format d'erreur, schéma de réponse), **wrap-le dans un helper** plutôt que de l'utiliser brut partout. Tu écris la convention **une fois**, et tu peux la changer **une fois** au lieu de 30 fois.
 
 </Pitfall>
 
-> 🔍 Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
+> Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
 
 ---
 

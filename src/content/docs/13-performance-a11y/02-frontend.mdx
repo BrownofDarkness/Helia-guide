@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : appliquer les leviers qui font passer une page de 4 s à 1,5 s. Images, fonts, CSS, JS, cache, edge — chacun pèse, et leur combinaison fait la différence.
+> **Objectif** : appliquer les leviers qui font passer une page de 4 s à 1,5 s. Images, fonts, CSS, JS, cache, edge — chacun pèse, et leur combinaison fait la différence.
 
 <ObjectiveList items={[
   "Servir des images modernes (AVIF/WebP) avec srcset et fetchpriority",
@@ -214,15 +214,15 @@ const Editor = lazy(() => import('./MarkdownEditor'));
 ### Tree-shaking et imports nominaux
 
 ```ts
-// ❌ Importe TOUTE la lib (~70 KB)
+// Importe TOUTE la lib (~70 KB)
 import _ from 'lodash';
 _.debounce(fn, 200);
 
-// ✅ ~2 KB
+// ~2 KB
 import debounce from 'lodash/debounce';
 debounce(fn, 200);
 
-// ✅ Mieux encore : lodash-es ou la fonction native
+// Mieux encore : lodash-es ou la fonction native
 ```
 
 Inspecte ton bundle :
@@ -277,12 +277,12 @@ import Counter from './Counter.svelte';
 Le main thread doit rendre la main aux interactions toutes les 50 ms. Si tu as un calcul lourd :
 
 ```ts
-// ❌ Bloque 200 ms — INP catastrophique
+// Bloque 200 ms — INP catastrophique
 function processItems(items) {
   for (const item of items) heavyWork(item);
 }
 
-// ✅ Yield au navigateur entre chaque batch
+// Yield au navigateur entre chaque batch
 async function processItems(items) {
   for (let i = 0; i < items.length; i++) {
     heavyWork(items[i]);

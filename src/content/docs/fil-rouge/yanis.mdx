@@ -1,27 +1,31 @@
 ---
-title: 📋 Yanis · Tasky
+title: Yanis · Tasky
 description: Yanis, dev junior, développe un task manager pour son association sportive. Réutilise les exercices taskly-api du guide.
 sidebar:
   order: 5
   label: Yanis
 ---
 
+import PersonaHeader from '../../../components/PersonaHeader.astro';
+import PersonaJourney from '../../../components/PersonaJourney.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-## Le pitch
+<PersonaHeader
+  parcours="E"
+  quote="Je passe mes dimanches à relancer les bénévoles par e-mail."
+/>
 
-**Yanis**, 26 ans, fraîchement embauché comme dev junior dans une scale-up parisienne. À côté, il est **bénévole dans une asso sportive locale** (basket, 4 équipes, ~ 60 licenciés). L'asso galère à coordonner :
+## Le point de départ
 
-- planning des matchs et entraînements,
-- courses des bénévoles (gourdes, plots, dossards),
-- communications parents / coachs / arbitres,
-- bilans financiers à présenter en AG.
+Yanis a 26 ans. Il vient d'être embauché comme développeur junior dans une scale-up parisienne, où il découvre les revues de code, les sprints et les post-mortems. Le week-end, il est bénévole dans un club de basket : quatre équipes, une soixantaine de licenciés, et un président qui coordonne tout par e-mail.
 
-Yanis propose de coder **Tasky**, un task manager collaboratif sur mesure — petit projet pour l'asso, gros pour son CV.
+Plannings des matchs, courses des bénévoles, messages aux parents, bilans pour l'assemblée générale : rien n'est centralisé. Yanis propose de coder **Tasky**, un gestionnaire de tâches sur mesure. Petit projet pour l'association, gros projet pour son CV.
 
-## Le projet : « Tasky »
+Il part de l'exercice `taskly-api` du guide plutôt que d'une page blanche, et s'impose les standards de son entreprise : TypeScript strict, tests, CI, monitoring.
 
-| | |
+## Le projet
+
+| Aspect | Choix |
 |---|---|
 | **Type** | Task manager multi-rôles (président, coachs, bénévoles, parents) |
 | **Cible** | Association sportive locale, ~ 60-100 utilisateurs |
@@ -33,73 +37,21 @@ Yanis propose de coder **Tasky**, un task manager collaboratif sur mesure — pe
 | **Paiement** | Aucun (interne asso) |
 | **Hébergement** | Fly.io — **réutilise la config IaC axe 14** |
 
-## L'arc narratif (axes 5 à 8)
+## Le parcours, épisode par épisode
 
-### Axe 5 — Vitrine
+Chaque épisode ouvre un chapitre du guide. Yanis y rencontre un problème réel ; le chapitre t'apprend ce qu'il faut pour le résoudre ; il l'applique, et le projet avance.
 
-| Sous-axe | Épisode |
-|---|---|
-| 5.1 HTML | Yanis monte la page de connexion + le tableau des tâches du sprint. |
-| 5.2 CSS | Grid pour le board kanban, Flex pour les cards de tâche. |
-| 5.3 A11y | Le drag & drop kanban doit être accessible au clavier. Yanis ajoute les contrôles ARIA + alternatives boutons. |
+<PersonaJourney parcours="E" />
 
-### Axe 6 — JS / TS
+<Aside type="tip" title="Le parcours le plus utile pour le CV">
+À la fin, tu as un projet GitHub réel, déployé, avec CI, monitoring et documentation, construit sur les exercices du guide. C'est ce qu'un employeur attend d'un junior.
+</Aside>
 
-| Sous-axe | Épisode |
-|---|---|
-| 6.1 JS | Création de tâche, marquer comme fait, filtrer par owner, par projet, par statut. |
-| 6.2 Async | Synchronisation entre onglets (BroadcastChannel) : si un coach ajoute une tâche, les autres la voient sans refresh. |
-| 6.3 APIs navigateur | Notifications du navigateur quand une tâche t'est assignée. Drag & drop API native. |
-| 6.4 TypeScript | Yanis type strictement : Task, User, Project, Status, Role. Pas de `any`, pas de bug de type en prod. |
-
-### Axe 7 — Frameworks
-
-| Sous-axe | Épisode |
-|---|---|
-| 7.1 Concepts communs | Multi-utilisateurs en temps quasi-réel = framework obligatoire. |
-| 7.2 React | Composants : KanbanBoard, TaskCard, TaskDrawer, ProjectSelector. |
-| 7.3 Alternatives | Yanis évalue Svelte mais reste sur React (vivier de mainteneurs futurs dans l'asso). |
-| 7.4 Next.js | App Router + Server Actions pour les mutations de tâche. |
-| 7.5 Build | Bundle initial 60 KB, perf Lighthouse 95+. |
-| 7.6 Design system | Tailwind v4 + Radix UI pour les menus contextuels et drawers. |
-
-### Axe 8 — Backend
-
-| Sous-axe | Épisode |
-|---|---|
-| 8.0 Concepts communs | **Yanis reprend exactement le code `taskly-api` de l'exercice 8.1** comme base. |
-| 8.1 Node + Hono | Endpoints CRUD tâches, projets, utilisateurs. Validation Zod. |
-| 8.2 Auth + sécu | Magic link + Google OAuth. RBAC : président (admin), coach (éditeur), bénévole (lecteur + ses tâches). |
-| 8.3 Notifications | Email Resend quand une tâche est assignée ou en retard de plus de 48 h. |
-
-## Bonus — réutilise les exercices du guide
-
-C'est le **seul parcours** qui s'enchaîne directement sur les exercices fournis :
-
-| Axe | Exercice du guide | Lien avec Yanis |
-|---|---|---|
-| 8.1 | `exercises/08-backend/01-nodejs-typescript/taskly-api/` | Backend de référence — Yanis le forke |
-| 14.1 | `exercises/14-devops/01-deploiement-complet/` | Yanis applique : CI GitHub Actions + Fly.io + Sentry + Better Stack |
-| 15.1 | `exercises/15-methodes-soft-skills/01-faux-sprint/` | Yanis simule un sprint avec 2 autres bénévoles devs |
-
-Cette réutilisation t'évite de réécrire 3 projets — tu en as **un** que tu enrichis au fil du guide.
-
-## Incidents naturels qu'on rencontre plus loin
-
-- **Axe 12 sécu** : un coach injecte du `<script>` dans le titre d'une tâche → XSS qui s'exécute chez les autres. Yanis comprend l'échappement strict.
-- **Axe 13 perf** : kanban à 300 tâches → ramme. Virtualisation + pagination par projet.
-- **Axe 13 a11y** : drag & drop accessible au clavier (Tab + flèches). Yanis utilise dnd-kit.
-- **Axe 14 DevOps** : Yanis suit l'exo 14.1 à la lettre — déploiement Fly.io, OIDC, Sentry, runbooks.
-- **Axe 15 méthodes** : faux sprint à 3 dans l'asso — review de PR, ADR (« pourquoi Drizzle plutôt que Prisma »), post-mortem sur l'incident XSS.
-- **Axe 16** : pour le **collab temps réel** sur le kanban (à la Linear), Yanis bascule sur le parcours **Léa** (Yjs).
-
-## Pourquoi Yanis te conviendrait
+## Pourquoi suivre Yanis
 
 - Tu te projettes en **dev pro junior** dans une vraie boîte.
 - Tu veux **réutiliser le code des exercices** pour avoir un projet portfolio prêt.
 - Tu veux toucher aux **enjeux d'équipe** (sprint, code review, post-mortem) très concrètement.
 - Tu cherches un **fil rouge cohérent** avec le reste du guide.
 
-<Aside type="tip">
-**Le parcours le plus utilitaire** côté CV : à la fin tu as un projet GitHub réel, déployé, avec CI, monitoring, runbooks. C'est exactement ce qu'un employeur veut voir d'un junior.
-</Aside>
+Tu peux changer de personnage à tout moment, depuis le bouton en bas à droite de chaque page. Le contenu technique reste le même : seul le projet change.

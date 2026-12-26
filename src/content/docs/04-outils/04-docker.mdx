@@ -4,6 +4,7 @@ description: Images, conteneurs, volumes, réseaux, multi-stage builds, Docker C
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -16,27 +17,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="0b">
+<Scenario parcours="A" episode="4.4" title="Postgres sans rien installer">
 Marie a besoin de Postgres en local pour développer le backend de Lina. Pas envie d'installer un serveur de DB complet sur son Mac. Docker lui permet de lancer Postgres en 1 commande, isolé, et de tout supprimer à la fin sans pollution.
 </Scenario>
 
-<Scenario parcours="B" episode="0b">
+<Scenario parcours="B" episode="4.4" title="Un copain, une commande">
 Hugo veut développer Studio Pulse en partageant son setup avec un copain dev. Plutôt que « installe Postgres + Redis + Node version X », il pose un `docker-compose.yml` : son ami clone, fait `docker compose up`, l'app tourne en 30 secondes.
 </Scenario>
 
-<Scenario parcours="C" episode="0b">
+<Scenario parcours="C" episode="4.4" title="Trois services en local">
 Sami sait qu'il déploiera GreenBox sur Cloudflare Workers. Mais en local, Postgres + Redis + le worker = orchestration. Docker Compose résout ça. Au build de prod, il containerisera son app pour la pipeline CI.
 </Scenario>
 
-<Scenario parcours="D" episode="0b">
+<Scenario parcours="D" episode="4.4" title="Mac, Windows et Linux">
 Léa développe sur un MacBook, ses voisins testeurs sur Windows et Linux. Sans Docker, chacun a une version de Node différente — bugs subtils. Avec Docker Compose : même environnement partout, même Postgres, même Redis pour Yjs.
 </Scenario>
 
-<Scenario parcours="E" episode="0b">
+<Scenario parcours="E" episode="4.4" title="Cloner et lancer en cinq minutes">
 Yanis veut une stack reproductible pour Tasky. Le futur dev qui le rejoindra dans l'asso doit pouvoir cloner et lancer en 5 minutes. `docker-compose up` : Postgres + Redis + Hono + Next. Aucune installation locale.
 </Scenario>
 
-> 🎯 **Objectif** : pouvoir conteneuriser n'importe quelle stack web et lancer un environnement complet (front + back + DB + cache) avec une seule commande.
+> **Objectif** : pouvoir conteneuriser n'importe quelle stack web et lancer un environnement complet (front + back + DB + cache) avec une seule commande.
 
 <ObjectiveList items={[
   "Distinguer image, conteneur, volume, réseau",
@@ -339,7 +340,7 @@ services:
       - "3000:3000"
     volumes:
       - ./api:/app           # bind mount pour hot-reload
-      - /app/node_modules    # ⚠ ne pas écraser node_modules du conteneur
+      - /app/node_modules    # ne pas écraser node_modules du conteneur
     depends_on:
       db:
         condition: service_healthy
@@ -449,11 +450,11 @@ Pour les stacks complexes (api + web + db), tu peux utiliser `docker-compose.yml
 Avec un `devcontainer.json` dans le repo, tu peux ouvrir GitHub Codespaces (gratuit 60 h/mois) **depuis n'importe quel navigateur** — y compris un Chromebook ou un iPad. C'est le futur de l'onboarding pour les contributions open-source.
 
 <Aside type="tip" title="Quand utiliser Dev Containers ?">
-- ✅ **Équipe ≥ 2 devs** sur des OS différents
-- ✅ **Onboarding fréquent** (open-source, stages, missions courtes)
-- ✅ **Stack avec dépendances natives** (Postgres avec pgvector, Python avec libs C, Ruby avec gems natives)
-- ❌ **Solo dev sur 1 machine** — overkill, Compose dev seul suffit
-- ❌ **App ultra-simple** (page HTML statique) — install Node local plus rapide
+- **Avantage** : **Équipe ≥ 2 devs** sur des OS différents
+- **Avantage** : **Onboarding fréquent** (open-source, stages, missions courtes)
+- **Avantage** : **Stack avec dépendances natives** (Postgres avec pgvector, Python avec libs C, Ruby avec gems natives)
+- **Limite** : **Solo dev sur 1 machine** — overkill, Compose dev seul suffit
+- **Limite** : **App ultra-simple** (page HTML statique) — install Node local plus rapide
 </Aside>
 
 ## Compose profiles — un seul `compose.yml` pour dev et prod
@@ -557,6 +558,76 @@ BuildKit parallélise les stages indépendants et cache plus efficacement.
 
 **Honnêtement** : 95 % des projets web n'en ont pas besoin. PaaS comme Vercel, Render, Fly.io abstraient tout cela. Apprends K8s **quand** ton équipe en a besoin, pas avant.
 
+<ProjectSnapshot
+  parcours="A"
+  step="4.4"
+  path="/"
+  done={[
+    'Postgres 17 lancé dans un conteneur',
+    'Données dans un volume nommé, supprimables à tout moment',
+  ]}
+  todo={[
+    'Backend à écrire (axe 8)',
+  ]}
+  commit="chore: postgres en local"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="4.4"
+  path="/"
+  done={[
+    'compose.yml : Postgres, Redis et l’application',
+    'Projet lancé en trente secondes chez un autre développeur',
+  ]}
+  todo={[
+    'Planning interactif (axe 6)',
+  ]}
+  commit="chore: docker compose"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="4.4"
+  path="/"
+  done={[
+    'Postgres, Redis et le worker orchestrés en local',
+    'Image de production prévue pour la CI',
+  ]}
+  todo={[
+    'Pipeline de déploiement (axe 14)',
+  ]}
+  commit="chore: environnement local"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="4.4"
+  path="/"
+  done={[
+    'Même environnement sur Mac, Windows et Linux',
+    'Redis prêt pour la synchronisation Yjs',
+  ]}
+  todo={[
+    'Feed interactif (axe 6)',
+  ]}
+  commit="chore: environnement reproductible"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="4.4"
+  path="/"
+  done={[
+    'Postgres, Redis, Hono et Next.js dans un seul compose.yml',
+    'Installation en cinq minutes documentée',
+  ]}
+  todo={[
+    'Board interactif (axe 6)',
+  ]}
+  commit="chore: stack reproductible"
+/>
+
 ## Auto-évaluation
 
 <Quiz
@@ -602,11 +673,11 @@ BuildKit parallélise les stages indépendants et cache plus efficacement.
 - *Awesome Compose* — [github.com/docker/awesome-compose](https://github.com/docker/awesome-compose) — exemples de stacks
 - *Snyk — 10 best practices* — [snyk.io/blog/10-docker-image-security-best-practices](https://snyk.io/blog/10-docker-image-security-best-practices/)
 
-## 🪤 Pièges réels rencontrés
+## Pièges réels rencontrés
 
 <Pitfall title="better-sqlite3 ne compile pas sur Windows + Node 24" category="build" axe="4.4">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```
 npm error gyp ERR! stack ... node-gyp rebuild
@@ -614,11 +685,11 @@ better-sqlite3 ... not ok
 node -v v24.14.1
 ```
 
-**🔍 Cause**
+**Cause**
 
 `better-sqlite3` est un module **natif C++** : il doit être compilé via `node-gyp`. Sous Windows, ça exige les Visual C++ Build Tools (~ 5 GB). Sous Node 24 (très récent), les binaires prébuilds ne sont pas toujours encore publiés au moment de la sortie de Node, ce qui force la compilation locale — laquelle échoue si l'environnement de build n'est pas configuré.
 
-**🩺 Fix**
+**Fix**
 
 Trois options par ordre de préférence :
 
@@ -626,13 +697,13 @@ Trois options par ordre de préférence :
 2. Installer les Build Tools Windows : `npm install --global windows-build-tools` ou via Visual Studio Installer → « C++ Build Tools ».
 3. Downgrader Node à 22 LTS où les prébuilds existent.
 
-**🧠 Leçon**
+**Leçon**
 
 Pour un projet pédagogique ou multi-plateforme, **éviter les modules natifs** quand un équivalent pure-JS / WASM existe. La friction d'installation tue les contributions. `@libsql/client`, `@noble/hashes`, `@node-rs/argon2` (lui-même prébuild) sont des bons défauts 2026.
 
 </Pitfall>
 
-> 🔍 Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
+> Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
 
 ---
 

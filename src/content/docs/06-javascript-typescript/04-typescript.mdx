@@ -4,6 +4,8 @@ description: Types, génériques, utility types, discriminated unions — typer 
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -18,27 +20,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="5">
+<Scenario parcours="A" episode="6.4" title="Un pain sans prix">
 Marie a un bug en prod : un produit s'est ajouté au panier **avec un prix `undefined`**. Total : `NaN €`. Embarrassant pour Lina. Elle découvre que JavaScript laisse passer ces erreurs silencieusement. Avec TypeScript, un `Product` doit avoir `prix: number` — le bug aurait été refusé à la compilation. Marie type tout son code panier.
 </Scenario>
 
-<Scenario parcours="B" episode="4">
+<Scenario parcours="B" episode="6.4" title="Deux élèves, une place">
 Hugo a un cas vicieux : **deux clients réservent simultanément la dernière place** d'un cours. Son code accepte les deux. Catastrophe. Il sait qu'un type `Slot` strict avec `capacity` et `booked` aurait clarifié l'intention, mais surtout qu'il faut maintenant typer son contrat API pour éviter les divergences front/back. Bienvenue dans TypeScript.
 </Scenario>
 
-<Scenario parcours="C" episode="5">
+<Scenario parcours="C" episode="6.4" title="Strict dès le premier jour">
 Sami est ingénieur — il **veut un système de types strict dès le début** (pas après 6 mois de bugs). Il met `strict: true` dans tsconfig, type ses produits, son panier, ses commandes. Bonus : son IDE auto-complète tout, et le refactor « renommer `price_eur` en `priceEur` » se fait en 1 clic safe.
 </Scenario>
 
-<Scenario parcours="D" episode="5">
+<Scenario parcours="D" episode="6.4" title="Trois sortes de demandes">
 Léa veut typer son domaine CoupDeMain : `Demande` peut être de type `objet`, `service` ou `info`, chacune avec ses champs propres. Elle découvre les **discriminated unions** : `type Demande = { kind: 'objet'; ... } | { kind: 'service'; ... } | { kind: 'info'; ... }`. Le compilateur force à gérer chaque cas — fini les `if (kind === 'foo' && undefined)`.
 </Scenario>
 
-<Scenario parcours="E" episode="5">
+<Scenario parcours="E" episode="6.4" title="Des rôles sans fautes de frappe">
 Yanis sait que dans une vraie boîte, `noImplicitAny` et `strict: true` sont des prérequis. Il type son domaine : `Task`, `Project`, `User`, `Role`. Pour les rôles, il fait un type strict `'admin' | 'editor' | 'viewer'` plutôt que des strings libres. Le compilateur l'aide à oublier zéro permission.
 </Scenario>
 
-> 🎯 **Objectif** : pouvoir typer correctement une vraie application — fonctions, données API, formulaires, hooks — sans `any` et sans douleur.
+> **Objectif** : pouvoir typer correctement une vraie application — fonctions, données API, formulaires, hooks — sans `any` et sans douleur.
 
 <Aside type="tip" title="Cet axe peut attendre — tu n'es pas obligé de le faire avant l'axe 7">
 Beaucoup de devs apprennent **React/Vue en JS pur** d'abord, puis ajoutent TypeScript après quelques semaines de pratique. C'est un parcours **valide** et souvent plus confortable :
@@ -133,6 +135,34 @@ const double = (x: number) => x * 2;  // retour inféré
 
 **Bonne pratique** : annoter **les paramètres** de fonction et **les types d'API publique** ; laisser TypeScript inférer le reste.
 
+<Scenario parcours="A" episode="6.4" moment="checkpoint" title="Le compilateur refuse le pain sans prix">
+Marie renomme `panier.js` en `panier.ts` et décrit ce qu'est un produit :
+
+```ts
+type Produit = {
+  id: string;
+  nom: string;
+  prixCentimes: number;
+};
+
+type LignePanier = {
+  produit: Produit;
+  quantite: number;
+};
+
+function totalPanier(lignes: LignePanier[]): number {
+  return lignes.reduce((t, l) => t + l.produit.prixCentimes * l.quantite, 0);
+}
+
+const painAuxNoix = { id: 'noix', nom: 'Pain aux noix' };
+totalPanier([{ produit: painAuxNoix, quantite: 1 }]);
+// Erreur : la propriété 'prixCentimes' est absente du type
+// '{ id: string; nom: string; }' mais obligatoire dans le type 'Produit'.
+```
+
+Le bug de production n'aurait jamais quitté son éditeur. Mais il reste une faille : le catalogue arrive d'un fichier JSON, et TypeScript ne vérifie rien à l'exécution. Pour ça, il faudra Zod, un peu plus bas.
+</Scenario>
+
 ## interface vs type
 
 ```ts
@@ -154,8 +184,8 @@ Quasi équivalents. Différences marginales :
 | | `interface` | `type` |
 |---|---|---|
 | Étendre | `extends` | `&` (intersection) |
-| Fusion automatique | ✅ (déclarative) | ❌ |
-| Unions, primitifs, tuples | ❌ | ✅ |
+| Fusion automatique | Oui (déclarative) | Non |
+| Unions, primitifs, tuples | Non | Oui |
 | Performance | Légèrement mieux pour le compilateur | |
 
 **Règle pratique** : `interface` pour les **objets**, `type` pour les **unions, alias, tuples**.
@@ -199,6 +229,32 @@ function handle(result: Result<User>) {
 
 Le compilateur **affine** (narrowing) le type selon le `ok` — tu ne peux pas faire d'erreur.
 
+<Scenario parcours="B" episode="6.4" moment="checkpoint" title="Le contrat de la réservation">
+Hugo écrit les types partagés par le planning et l'API. Le résultat d'une réservation est une union : soit elle a réussi, soit elle a échoué pour une raison connue.
+
+```ts
+type Creneau = {
+  id: string;
+  debut: Date;
+  capacite: number;
+  reservees: number;
+};
+
+const placesRestantes = (c: Creneau) => c.capacite - c.reservees;
+
+type ResultatReservation =
+  | { ok: true; reservationId: string }
+  | { ok: false; raison: 'complet' | 'deja-inscrit' | 'annule' };
+
+function message(r: ResultatReservation) {
+  if (r.ok) return 'Réservation confirmée.';
+  return r.raison === 'complet' ? 'Plus de place sur ce cours.' : 'Vous êtes déjà inscrite.';
+}
+```
+
+Le compilateur l'oblige à traiter l'échec avant d'accéder à `reservationId`. Mais aucun type n'empêche deux requêtes simultanées de prendre la dernière place : ce verrou-là se pose dans la base, à l'axe 8.
+</Scenario>
+
 ## Génériques
 
 Une fonction qui marche pour **n'importe quel type**, sans perdre l'information :
@@ -223,7 +279,7 @@ function getProperty<T extends object, K extends keyof T>(obj: T, key: K): T[K] 
 const user = { name: 'Alice', age: 30 };
 getProperty(user, 'name');   // string
 getProperty(user, 'age');    // number
-getProperty(user, 'email');  // ❌ erreur : 'email' n'existe pas dans T
+getProperty(user, 'email');  // À éviter : erreur : 'email' n'existe pas dans T
 ```
 
 ### Composants génériques (React)
@@ -324,11 +380,39 @@ function isUser(v: unknown): v is User {
 
 const data: unknown = await response.json();
 if (isUser(data)) {
-  console.log(data.email);   // ✅ TS sait que data est User
+  console.log(data.email);   // TS sait que data est User
 }
 ```
 
 `v is User` est une **type predicate** : la valeur de retour de la fonction renseigne le compilateur.
+
+<Scenario parcours="D" episode="6.4" moment="checkpoint" title="Aucun type de demande oublié">
+Léa décrit les trois sortes de demandes, et une fonction qui les résume pour le feed. Le `default` vérifie que tous les cas sont couverts :
+
+```ts
+type Demande =
+  | { kind: 'objet'; objet: string; retourLe: Date }
+  | { kind: 'service'; dureeHeures: number }
+  | { kind: 'info'; question: string };
+
+function resume(d: Demande): string {
+  switch (d.kind) {
+    case 'objet':
+      return `Prêt : ${d.objet}`;
+    case 'service':
+      return `Coup de main, ${d.dureeHeures} h`;
+    case 'info':
+      return d.question;
+    default: {
+      const jamais: never = d; // erreur si un cas manque
+      return jamais;
+    }
+  }
+}
+```
+
+Quand elle ajoute le type `{ kind: 'don'; … }` deux mois plus tard, le compilateur signale chaque `switch` qui ne le traite pas encore. Dans chaque branche, TypeScript sait quels champs existent : `d.objet` n'est accessible que dans le cas `'objet'`.
+</Scenario>
 
 ## `satisfies` — typer sans perdre l'inférence
 
@@ -339,7 +423,7 @@ Opérateur introduit en **TS 4.9** (2022), devenu standard. Résout un problème
 ```ts
 type Palette = Record<string, string | [number, number, number]>;
 
-// ❌ Avec annotation classique : tu perds le type littéral
+// Avec annotation classique : tu perds le type littéral
 const palette: Palette = {
   red: [255, 0, 0],
   green: '#00ff00',
@@ -355,7 +439,7 @@ L'annotation `: Palette` **élargit** le type à l'union — TS oublie que `red`
 ### La solution `satisfies`
 
 ```ts
-// ✅ Avec satisfies : contrainte vérifiée + types littéraux préservés
+// Avec satisfies : contrainte vérifiée + types littéraux préservés
 const palette = {
   red: [255, 0, 0],
   green: '#00ff00',
@@ -376,7 +460,7 @@ const routes = {
   user: { path: '/user/:id', exact: false },
 } satisfies Record<string, RouteConfig>;
 
-routes.home.exact;  // boolean ✅ (vs `boolean` perdu sans satisfies)
+routes.home.exact;  // boolean (vs `boolean` perdu sans satisfies)
 
 // 2. Map de constantes typées
 const STATUS = {
@@ -400,11 +484,37 @@ const schema = {
 
 | Syntaxe | Vérifie ? | Garde inférence ? | Quand |
 |---------|-----------|-------------------|-------|
-| `const x: T = ...` | ✅ | ❌ (élargit à T) | Tu veux le type abstrait T partout |
-| `const x = ... as T` | ❌ (assertion non vérifiée, dangereux) | ❌ | Sortie d'un `unknown`, dernier recours |
-| `const x = ... satisfies T` | ✅ | ✅ | **Le défaut moderne** pour les configs/constantes |
+| `const x: T = ...` | Oui | Non (élargit à T) | Tu veux le type abstrait T partout |
+| `const x = ... as T` | Non (assertion non vérifiée, dangereux) | Non | Sortie d'un `unknown`, dernier recours |
+| `const x = ... satisfies T` | Oui | Oui | **Le défaut moderne** pour les configs/constantes |
 
 **Règle 2026** : utilise `satisfies` quand tu écris une **valeur littérale** que tu veux contraindre. Réserve l'annotation `:` aux **paramètres de fonction** et aux types de retour.
+
+<Scenario parcours="E" episode="6.4" moment="checkpoint" title="Des permissions vérifiées à la compilation">
+Yanis déclare les rôles une seule fois, et en déduit le type. La table des permissions doit couvrir chaque rôle, sans perdre le détail de ses valeurs :
+
+```ts
+const ROLES = ['admin', 'editor', 'viewer'] as const;
+type Role = (typeof ROLES)[number]; // 'admin' | 'editor' | 'viewer'
+
+type Action = 'creer' | 'assigner' | 'supprimer';
+
+const PERMISSIONS = {
+  admin: ['creer', 'assigner', 'supprimer'],
+  editor: ['creer', 'assigner'],
+  viewer: [],
+} satisfies Record<Role, readonly Action[]>;
+
+function peut(role: Role, action: Action): boolean {
+  return (PERMISSIONS[role] as readonly Action[]).includes(action);
+}
+
+peut('editor', 'supprimer'); // false
+peut('editeur', 'creer');    // erreur : 'editeur' n'est pas un Role
+```
+
+Avec `satisfies`, oublier `viewer` dans la table ou écrire `'suprimer'` est une erreur de compilation. Le tableau `ROLES` sert aussi au formulaire d'invitation : la liste déroulante et le type ne peuvent plus diverger.
+</Scenario>
 
 ## Types branchés (branded types)
 
@@ -419,11 +529,31 @@ function findUser(id: UserId) { ... }
 const userId = 'u123' as UserId;
 const productId = 'p456' as ProductId;
 
-findUser(userId);     // ✅
-findUser(productId);  // ❌ erreur même si c'est techniquement une string
+findUser(userId);     // 
+findUser(productId);  // À éviter : erreur même si c'est techniquement une string
 ```
 
 Permet d'éviter qu'on passe un ID de produit à une fonction qui attend un ID utilisateur.
+
+<Scenario parcours="C" episode="6.4" moment="checkpoint" title="Des centimes qui ne se mélangent pas">
+Sami a déjà eu le bug classique : un prix en euros additionné à un prix en centimes. Les deux sont des `number`, TypeScript ne voit rien. Il crée un type « marqué » :
+
+```ts
+type Centimes = number & { readonly __marque: 'Centimes' };
+
+const centimes = (n: number) => Math.round(n) as Centimes;
+
+function total(lignes: { prix: Centimes; quantite: number }[]): Centimes {
+  return centimes(lignes.reduce((t, l) => t + l.prix * l.quantite, 0));
+}
+
+total([{ prix: centimes(390), quantite: 2 }]); // 780
+total([{ prix: 3.9, quantite: 2 }]);
+// Erreur : 'number' n'est pas assignable au type 'Centimes'.
+```
+
+À l'exécution, un `Centimes` reste un simple nombre : la marque n'existe que pour le compilateur. La seule façon d'en fabriquer un est la fonction `centimes`, qui arrondit au passage. Dans son `tsconfig.json`, il active aussi `noUncheckedIndexedAccess`, qui fait de `produits[i]` un `Produit | undefined`.
+</Scenario>
 
 ## any vs unknown
 
@@ -433,9 +563,9 @@ a.toUpperCase();       // pas d'erreur, mais aucun contrôle
 a.foo.bar.baz;         // pas d'erreur ! 💥 catastrophe en runtime
 
 const b: unknown = 'hello';
-b.toUpperCase();       // ❌ erreur : il faut narrowing avant
+b.toUpperCase();       // À éviter : erreur : il faut narrowing avant
 if (typeof b === 'string') {
-  b.toUpperCase();     // ✅
+  b.toUpperCase();     // 
 }
 ```
 
@@ -463,13 +593,50 @@ const user = UserSchema.parse(data);      // throw si invalide
 
 C'est le combo gagnant 2026 : Zod + TypeScript = un seul schéma pour valider et typer.
 
+<Challenge id="6-4-zod" title="Un catalogue qu'on ne croit pas sur parole" time="20 min">
+Le catalogue de Lina est chargé avec `fetch('/catalogue.json')`. Avec Zod :
+
+1. Décris un produit : `id` et `nom` non vides, `prixCentimes` entier strictement positif.
+2. Valide le tableau reçu ; en cas d'erreur, affiche « Catalogue indisponible » au lieu de planter.
+3. Déduis le type `Produit` du schéma, sans le réécrire à la main.
+
+<Fragment slot="hint">
+`z.object({...})` décrit un objet, `z.array(schema)` un tableau. `safeParse` renvoie `{ success, data }` ou `{ success, error }` sans lever d'exception. `z.infer<typeof Schema>` produit le type TypeScript.
+</Fragment>
+
+<Fragment slot="solution">
+```ts
+import { z } from 'zod';
+
+const ProduitSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().min(1),
+  prixCentimes: z.number().int().positive(),
+});
+type Produit = z.infer<typeof ProduitSchema>;
+
+async function chargerCatalogue(): Promise<Produit[] | null> {
+  const reponse = await fetch('/catalogue.json');
+  const resultat = z.array(ProduitSchema).safeParse(await reponse.json());
+  if (!resultat.success) {
+    console.error(resultat.error.issues);
+    return null; // l'appelant affiche « Catalogue indisponible »
+  }
+  return resultat.data;
+}
+```
+
+Le schéma devient la source unique de vérité : le type et la validation ne peuvent plus diverger.
+</Fragment>
+</Challenge>
+
 ## Erreurs courantes et solutions
 
 ### "Object is possibly 'undefined'"
 
 ```ts
 const user = users.find(u => u.id === 1);
-console.log(user.name);  // ❌ user peut être undefined
+console.log(user.name);  // À éviter : user peut être undefined
 
 // Solutions
 console.log(user?.name);
@@ -479,13 +646,13 @@ if (user) console.log(user.name);
 ### "Argument of type 'X' is not assignable to type 'Y'"
 
 ```ts
-// ❌
+// 
 const status: 'success' | 'error' = response.status;  // si type est plus large
 
-// ✅ assertion explicite
+// Bon : assertion explicite
 const status = response.status as 'success' | 'error';
 
-// ✅ mieux : valider d'abord
+// Bon : mieux : valider d'abord
 if (response.status === 'success' || response.status === 'error') {
   const status = response.status;  // narrowing
 }
@@ -500,12 +667,92 @@ type Pet = { type: 'cat'; lives: number } | { type: 'dog'; barks: boolean };
 
 function info(pet: Pet) {
   if (pet.type === 'cat') {
-    console.log(pet.lives);   // ✅
+    console.log(pet.lives);   // 
   } else {
-    console.log(pet.barks);   // ✅
+    console.log(pet.barks);   // 
   }
 }
 ```
+
+<Scenario parcours="A" episode="6.4" moment="outro" title="Plus jamais NaN €">
+Le pain aux noix retrouve son prix, et le site affiche « Catalogue indisponible » plutôt qu'un total absurde si le fichier est abîmé. Marie a maintenant un panier qui marche, persiste et se défend.
+
+Elle a aussi 800 lignes de JavaScript où chaque changement du panier met à jour trois endroits du DOM à la main. Ajouter une page « Mes commandes » lui fait peur. C'est le problème que résolvent les frameworks : axe 7.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="6.4"
+  path="/panier"
+  done={[
+    'Panier écrit en TypeScript strict',
+    'Catalogue validé par Zod au chargement',
+    'Type Produit déduit du schéma',
+  ]}
+  todo={[
+    'Mises à jour du DOM écrites à la main',
+    'Commandes réelles côté serveur',
+  ]}
+  commit="refactor: panier en TypeScript"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="6.4"
+  path="/planning"
+  done={[
+    'Types Slot et Booking partagés entre le front et l’API',
+    'Capacité restante calculée et typée',
+  ]}
+  todo={[
+    'Verrou serveur contre la double réservation (axe 8)',
+  ]}
+  commit="refactor: typage du planning"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="6.4"
+  path="/catalogue"
+  done={[
+    'strict: true sur tout le projet',
+    'Produits, panier et commandes typés',
+    'Renommages sûrs depuis l’IDE',
+  ]}
+  todo={[
+    'Validation des réponses de l’API à l’exécution',
+  ]}
+  commit="chore: TypeScript strict"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="6.4"
+  path="/demandes"
+  done={[
+    'Union discriminée objet, service et info',
+    'Chaque type de demande traité, vérifié par le compilateur',
+  ]}
+  todo={[
+    'Échanges en temps réel entre voisins (axe 16)',
+  ]}
+  commit="refactor: domaine typé"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="6.4"
+  path="/board"
+  done={[
+    'strict et noImplicitAny activés',
+    'Rôles admin, editor et viewer en union stricte',
+    'Task, Project et User typés',
+  ]}
+  todo={[
+    'Réécriture des vues en React (axe 7)',
+  ]}
+  commit="chore: typage strict du domaine"
+/>
 
 ## Auto-évaluation
 
@@ -552,11 +799,11 @@ function info(pet: Pet) {
 - *Type Challenges* — [github.com/type-challenges/type-challenges](https://github.com/type-challenges/type-challenges)
 - *Zod* — [zod.dev](https://zod.dev/)
 
-## 🪤 Pièges réels rencontrés
+## Pièges réels rencontrés
 
 <Pitfall title="Zod 4 incompatible avec @hono/zod-validator" category="deps" axe="6.4">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```
 npm error code ERESOLVE
@@ -564,24 +811,24 @@ peer zod@"^3.19.1" from @hono/zod-validator@0.4.3
 Found: zod@4.4.1
 ```
 
-**🔍 Cause**
+**Cause**
 
 Zod 4 a introduit des breaking changes dans son API interne. Beaucoup de libs de l'écosystème (validators, ORM intégrations) ont des peer dependencies fixées sur Zod 3 et n'ont pas encore publié de version compatible Zod 4.
 
-**🩺 Fix**
+**Fix**
 
 Deux options :
 
 - **Conservateur** — downgrade Zod à `^3.23.8` dans `package.json` : fonctionne avec tout l'écosystème actuel.
 - **Bleeding edge** — vérifier si `@hono/zod-validator@0.5+` est sorti, qui supporte Zod 4. Idem pour les autres libs concernées.
 
-**🧠 Leçon**
+**Leçon**
 
 Avant d'upgrader une dépendance « cœur » (Zod, React, TypeScript, ORM), faire `npm ls` ou `npm-check-updates --doctor` pour repérer les peer-deps qui ne suivront pas. **Une migration majeure ne se fait jamais seule** — elle entraîne tout son écosystème.
 
 </Pitfall>
 
-> 🔍 Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
+> Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
 
 ---
 

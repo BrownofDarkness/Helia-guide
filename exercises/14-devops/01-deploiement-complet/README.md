@@ -13,7 +13,7 @@ Cet exercice utilise des services externes pour rester réaliste. Tous proposent
 
 | Service | Pourquoi | Lien |
 |---------|----------|------|
-| GitHub | repo + Actions + OIDC | déjà ouvert si tu lis ça |
+| GitHub | repo + Actions + environnements protégés | déjà ouvert si tu lis ça |
 | Fly.io | déploiement de l'API + Postgres managé | https://fly.io/app/sign-up |
 | Sentry | erreurs applicatives | https://sentry.io/signup/ |
 | Better Stack | uptime + status page | https://betterstack.com |
@@ -36,7 +36,7 @@ gh --version            # GitHub CLI, optionnel mais pratique
 
 ## 🎯 Objectifs pédagogiques
 
-- Construire un **pipeline CI/CD complet** avec OIDC (zéro secret long-lived).
+- Construire un **pipeline CI/CD complet** avec des secrets à portée minimale.
 - **Containeriser** l'API avec un Dockerfile production-ready.
 - **Versionner l'infrastructure** avec OpenTofu (Fly app + Postgres + Sentry project).
 - Déployer sur **Fly.io** avec preview par PR + prod automatique.
@@ -62,7 +62,7 @@ Tu repars de `taskly-api` (exercice 8.1). Tu dois la livrer en production de bou
 |---------|--------|
 | `Dockerfile` | multi-stage, non-root, scan Trivy 0 CRITICAL |
 | `.github/workflows/ci.yml` | lint/test/build/scan, durée < 10 min |
-| OIDC pour Fly | `FLY_API_TOKEN` n'est pas un secret long-lived (token éphémère ou IAM-like) |
+| Jeton Fly | `FLY_API_TOKEN` limité à l'app, avec expiration, dans l'environnement `production` |
 | `infra/main.tf` | crée app + Postgres + secret JWT + dump healthcheck |
 | Preview par PR | URL postée en commentaire automatiquement |
 | Sentry | source maps uploadées, environnement = `prod` / `preview` |
@@ -88,7 +88,7 @@ Tu repars de `taskly-api` (exercice 8.1). Tu dois la livrer en production de bou
 | **0. Comptes Fly + Sentry + Better Stack + tooling CLI** | 2 h | 4 h | OpenTofu install + auth, vérifs |
 | **1. Dockerfile multi-stage + scan Trivy local** | 2 h | 3 h | + `.dockerignore`, healthcheck |
 | **2. CI lint+typecheck+test (3 jobs)** | 3 h | 5 h | Postgres service container, cache npm |
-| **3. CI build image + push GHCR + Trivy + SBOM** | 3 h | 5 h | OIDC config GitHub ↔ Fly |
+| **3. CI build image + push GHCR + Trivy + SBOM** | 3 h | 5 h | Jeton Fly et environnement protégé |
 | **4. OpenTofu : Fly app + Postgres + secrets + Sentry** | 4 h | 8 h | `tofu init`, debug providers, backend S3 |
 | **5. Premier `flyctl deploy` réussi** | 2 h | 4 h | DB connection string, healthchecks Fly |
 | **6. Preview par PR (workflow + cleanup)** | 2 h | 4 h | `flyctl apps destroy` au close de PR |
@@ -103,7 +103,7 @@ Tu repars de `taskly-api` (exercice 8.1). Tu dois la livrer en production de bou
 
 | Choix | Version minimale | Version complète |
 |-------|-------------------|---------------------|
-| OIDC | `FLY_API_TOKEN` long-lived dans Secrets | OIDC trust policy Fly |
+| Jeton Fly | Jeton d'organisation dans les secrets du dépôt | Jeton de déploiement limité à l'app, 30 jours, environnement protégé |
 | IaC | `flyctl launch` + `flyctl secrets set` à la main | OpenTofu complet versionné |
 | Preview PR | Manuel (déploie depuis branche) | Auto + comment URL sur PR |
 | SBOM | Skippé | Anchore + scan Trivy bloquant |
@@ -158,7 +158,7 @@ curl https://taskly-api.fly.dev/health
 <summary>1. Plan d'attaque conseillé</summary>
 
 1. **Dockerfile** (1-2 h) — multi-stage, scan local.
-2. **CI** (3-4 h) — lint/test/build/scan, OIDC, push image.
+2. **CI** (3-4 h) — lint/test/build/scan, jeton Fly limité, push image.
 3. **IaC Fly** (3-4 h) — provisionner app + Postgres + secret.
 4. **Deploy** (1-2 h) — main → prod, PR → preview.
 5. **Observabilité** (3-4 h) — Sentry + métriques + Better Stack.

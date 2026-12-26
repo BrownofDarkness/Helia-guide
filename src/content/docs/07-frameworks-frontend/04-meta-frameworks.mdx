@@ -4,6 +4,7 @@ description: Next.js, Nuxt, SvelteKit, Remix — SSR, SSG, ISR, RSC, edge. Compr
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -16,27 +17,27 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="9">
+<Scenario parcours="A" episode="7.4" title="Le blog des recettes">
 Lina veut un blog de recettes — pour le SEO local. Marie sait que <Term>SSR</Term> ou <Term>SSG</Term> est obligatoire (Google n'indexe pas bien le JS-only). Elle choisit Astro pour le blog (statique, parfait pour des recettes peu changeantes) et garde sa vitrine + panier en React. Le blog s'indexe en quelques jours sur Google.
 </Scenario>
 
-<Scenario parcours="B" episode="8">
+<Scenario parcours="B" episode="7.4" title="Yoga prénatal Lyon">
 Studio Pulse a besoin de pages SEO pour chaque cours (« Yoga prénatal Lyon »). Hugo migre tout en Next.js 16 App Router : pages SSR pour le SEO, Server Actions pour les réservations. Les espaces membres restent client-side avec authentification cookie.
 </Scenario>
 
-<Scenario parcours="C" episode="9">
+<Scenario parcours="C" episode="7.4" title="Google Shopping">
 Sami doit indexer 200 fiches produit sur Google Shopping. <Term>SSR</Term> avec ISR (revalidation toutes les 6h) sur Cloudflare Pages : ses pages se génèrent côté serveur, sont mises en cache edge, et l'index Google les digère parfaitement. Bundle initial 0 JS sur les pages catalogue (RSC).
 </Scenario>
 
-<Scenario parcours="D" episode="9">
+<Scenario parcours="D" episode="7.4" title="Installable et indexable">
 CoupDeMain doit être **installable comme PWA**. Léa choisit Next.js 16 + manifeste PWA. App Router lui permet de pré-rendre la page d'accueil (SEO), tout en gardant le feed live en client-side avec Server Components pour l'initial fetch.
 </Scenario>
 
-<Scenario parcours="E" episode="9">
+<Scenario parcours="E" episode="7.4" title="Plus besoin d’API REST">
 Yanis migre Tasky en Next.js 16 + Server Actions. Pour créer une tâche : `'use server'` sur la fonction, plus besoin d'API REST séparée. Vraiment plus simple. Il déploie sur Fly.io en multi-région.
 </Scenario>
 
-> 🎯 **Objectif** : choisir lucidement entre rendu côté serveur, statique, hybride, edge — et utiliser Next.js (le plus répandu) en confiance.
+> **Objectif** : choisir lucidement entre rendu côté serveur, statique, hybride, edge — et utiliser Next.js (le plus répandu) en confiance.
 
 <ObjectiveList items={[
   "Distinguer CSR, SSR, SSG, ISR, edge rendering — et savoir quand chacun est pertinent",
@@ -89,9 +90,9 @@ C'est **le concept clé** à maîtriser.
 3. L'utilisateur voit quelque chose
 ```
 
-✅ Simple à mettre en place.
-❌ **Mauvais SEO** (Google voit du vide initial).
-❌ **Lent** au premier affichage (LCP).
+- **Avantage** : simple à mettre en place.
+- **Limite** : **Mauvais SEO** (Google voit du vide initial).
+- **Limite** : **Lent** au premier affichage (LCP).
 
 C'est ce que fait une SPA pure (Create React App, Vite + React).
 
@@ -103,10 +104,10 @@ C'est ce que fait une SPA pure (Create React App, Vite + React).
 3. JS s'hydrate ensuite pour rendre interactif
 ```
 
-✅ SEO parfait.
-✅ LCP rapide.
-❌ Charge serveur à chaque requête.
-❌ Latence de génération.
+- **Avantage** : SEO parfait.
+- **Avantage** : LCP rapide.
+- **Limite** : charge serveur à chaque requête.
+- **Limite** : latence de génération.
 
 ### SSG — Static Site Generation
 
@@ -115,9 +116,9 @@ C'est ce que fait une SPA pure (Create React App, Vite + React).
 2. À la requête : on sert le fichier statique depuis un CDN
 ```
 
-✅ **Plus rapide possible** (CDN).
-✅ Coût d'hébergement minimal.
-❌ Données figées au build → pas adapté à du contenu très dynamique.
+- **Avantage** : **Plus rapide possible** (CDN).
+- **Avantage** : coût d'hébergement minimal.
+- **Limite** : données figées au build → pas adapté à du contenu très dynamique.
 
 Idéal pour : blogs, marketing, docs (ce site est en SSG).
 
@@ -133,16 +134,16 @@ Idéal pour : blogs, marketing, docs (ce site est en SSG).
 export const revalidate = 60;   // regénère après 60 s
 ```
 
-✅ Compromis SSG + données fraîches.
-✅ Tient des milliers de pages.
+- **Avantage** : compromis SSG + données fraîches.
+- **Avantage** : tient des milliers de pages.
 
 ### Edge rendering
 
 SSR exécuté sur un **edge node** (Cloudflare Workers, Vercel Edge Functions) proche de l'utilisateur.
 
-✅ Latence très faible (~10 ms vs 100+ ms pour un serveur centralisé).
-✅ Auto-scale mondial.
-❌ Limites techniques (pas tous les modules Node, taille du bundle, durée d'exécution).
+- **Avantage** : latence très faible (~10 ms vs 100+ ms pour un serveur centralisé).
+- **Avantage** : auto-scale mondial.
+- **Limite** : limites techniques (pas tous les modules Node, taille du bundle, durée d'exécution).
 
 ### Choisir
 
@@ -154,6 +155,36 @@ SSR exécuté sur un **edge node** (Cloudflare Workers, Vercel Edge Functions) p
 | Dashboard admin perso | SSR |
 | Page de profil utilisateur | SSR ou Edge |
 | App temps réel (chat) | CSR ou hybride |
+
+<Scenario parcours="A" episode="7.4" moment="checkpoint" title="Une recette, une page, zéro serveur">
+Les recettes changent une fois par mois : inutile de les calculer à chaque visite. Marie les écrit en Markdown dans une collection de contenu, et Astro génère une page HTML par recette au moment du build.
+
+```astro
+---
+// src/pages/recettes/[slug].astro
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const recettes = await getCollection('recettes');
+  return recettes.map((recette) => ({
+    params: { slug: recette.id },
+    props: { recette },
+  }));
+}
+
+const { recette } = Astro.props;
+const { Content } = await render(recette);
+---
+
+<Layout title={recette.data.titre} description={recette.data.resume}>
+  <h1>{recette.data.titre}</h1>
+  <Content />
+</Layout>
+```
+
+Google reçoit du HTML complet, titre et description compris. La contrepartie : publier une recette demande un nouveau build. Marie l'automatisera à l'axe 14.
+</Scenario>
 
 ## Next.js — App Router
 
@@ -308,6 +339,81 @@ export const config = {
 };
 ```
 
+<Scenario parcours="B" episode="7.4" moment="checkpoint" title="Une page par cours, un titre par page">
+Chaque cours a sa page, avec un titre et une description propres pour Google :
+
+```tsx
+// app/cours/[slug]/page.tsx
+import type { Metadata } from 'next';
+import { getCours, getTousLesCours } from '@/lib/cours';
+
+export async function generateStaticParams() {
+  const cours = await getTousLesCours();
+  return cours.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const cours = await getCours(slug);
+  return {
+    title: `${cours.titre} à Lyon · Studio Pulse`,
+    description: cours.resume,
+  };
+}
+
+export default async function PageCours({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const cours = await getCours(slug);
+  return <h1>{cours.titre}</h1>;
+}
+```
+
+`generateStaticParams` fait pré-générer chaque page au build. Le planning, qui change tous les jours, reste rendu à la demande sur une autre route : chaque page choisit son mode de rendu.
+</Scenario>
+
+<Scenario parcours="D" episode="7.4" moment="checkpoint" title="Statique dehors, vivant dedans">
+La page d'accueil de CoupDeMain présente le projet : elle est pré-rendue. Le feed, lui, est un composant client qui se connecte en direct.
+
+```tsx
+// app/page.tsx
+import { Feed } from './Feed';
+
+export const dynamic = 'force-static';
+
+export default function Accueil() {
+  return (
+    <>
+      <h1>CoupDeMain</h1>
+      <p>L'entraide entre voisins, sans le bruit des groupes de discussion.</p>
+      <Feed />
+    </>
+  );
+}
+```
+
+Le manifeste de la PWA est un simple fichier de route :
+
+```ts
+// app/manifest.ts
+import type { MetadataRoute } from 'next';
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'CoupDeMain',
+    short_name: 'CoupDeMain',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#0f1115',
+    theme_color: '#0f1115',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+  };
+}
+```
+</Scenario>
+
 ## Server Actions — au-delà de l'API REST
 
 Au lieu d'écrire un endpoint POST + un client `fetch`, tu peux exposer une **fonction serveur** appelable directement depuis le client :
@@ -332,11 +438,63 @@ export default function Page() {
 }
 ```
 
-✅ Pas d'endpoint à écrire, pas de client fetch.
-✅ Marche sans JS (le formulaire est natif).
-✅ Validation côté serveur native.
+- **Avantage** : pas d'endpoint à écrire, pas de client fetch.
+- **Avantage** : marche sans JS (le formulaire est natif).
+- **Avantage** : validation côté serveur native.
 
 **Attention sécurité** : une server action est appelable depuis n'importe où. Toujours **valider** et **autoriser** dedans (Zod + check de session).
+
+<Scenario parcours="C" episode="7.4" moment="checkpoint" title="Revalider quand le stock change">
+Les fiches produit sont régénérées toutes les six heures. Mais quand un produit passe en rupture, attendre six heures n'est pas acceptable : Sami force la régénération au moment du changement.
+
+```tsx
+// app/produits/[slug]/page.tsx
+export const revalidate = 21600; // 6 h, en secondes
+```
+
+```ts
+// app/admin/actions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function mettreAJourStock(slug: string, stock: number) {
+  await exigerAdmin();
+  await db.update(produits).set({ stock }).where(eq(produits.slug, slug));
+  revalidatePath(`/produits/${slug}`); // la prochaine visite reçoit une page à jour
+}
+```
+
+Six heures, c'est le filet de sécurité ; `revalidatePath`, la règle. Sur Cloudflare, Sami passe par l'adaptateur OpenNext, qui fait fonctionner ce cache sur l'infrastructure de Cloudflare.
+</Scenario>
+
+<Scenario parcours="E" episode="7.4" moment="checkpoint" title="Une Server Action est une route publique">
+Yanis crée les tâches avec une Server Action, sans route d'API à écrire :
+
+```tsx
+// app/board/actions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function creerTache(formData: FormData) {
+  const session = await exigerSession(); // lève une erreur si personne n'est connecté
+  const titre = String(formData.get('titre') ?? '').trim();
+  if (!titre || titre.length > 120) return;
+
+  await db.insert(taches).values({ titre, colonne: 'a-faire', auteurId: session.user.id });
+  revalidatePath('/board');
+}
+```
+
+```tsx
+<form action={creerTache}>
+  <label htmlFor="titre">Nouvelle tâche</label>
+  <input id="titre" name="titre" required maxLength={120} />
+  <button type="submit">Ajouter</button>
+</form>
+```
+
+Son tech lead insiste sur un point en revue : une Server Action est exposée comme une route HTTP. N'importe qui peut l'appeler sans passer par le formulaire. Session et validation y sont donc obligatoires, comme dans une API.
+</Scenario>
 
 ## Nuxt — l'équivalent Vue
 
@@ -391,6 +549,86 @@ export async function action({ request }) {
 ```
 
 Très bien pour les apps qui doivent **marcher sans JS**. Maintenu par Shopify (ils ont absorbé Remix en 2022).
+
+<Scenario parcours="A" episode="7.4" moment="outro" title="Pain de campagne maison">
+Trois semaines après la mise en ligne, la recette du pain de campagne arrive en deuxième page de Google. Deux clientes en parlent à Lina au comptoir.
+
+Marie lance `npm run build` pour publier la quatrième recette et lit la dernière ligne du terminal : 280 Ko de JavaScript. Pour un panier.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="7.4"
+  path="/recettes/pain-de-campagne"
+  done={[
+    'Blog de recettes généré en statique',
+    'Une page par recette depuis des fichiers Markdown',
+    'Titre et description propres à chaque page',
+  ]}
+  todo={[
+    '280 Ko de JavaScript au build',
+  ]}
+  commit="feat: blog de recettes"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="7.4"
+  path="/cours/yoga-prenatal"
+  done={[
+    'Une page rendue côté serveur par cours',
+    'Réservations par Server Actions',
+    'Espace membre côté client, session par cookie',
+  ]}
+  todo={[
+    'Lighthouse mobile à 67',
+  ]}
+  commit="feat: migration Next.js"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="7.4"
+  path="/produits/tomates-anciennes"
+  done={[
+    '200 fiches rendues côté serveur, revalidées toutes les 6 h',
+    'Pages mises en cache en edge',
+  ]}
+  todo={[
+    'Budget de performance surveillé à la main',
+  ]}
+  commit="feat: fiches produit SSR et ISR"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="7.4"
+  path="/"
+  done={[
+    'Accueil pré-rendu pour le SEO',
+    'Feed en direct côté client',
+    'Manifeste PWA sous Next.js 16',
+  ]}
+  todo={[
+    'Poids du bundle sur mobile',
+  ]}
+  commit="feat: migration Next.js"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="7.4"
+  path="/board"
+  done={[
+    'Migration vers Next.js 16',
+    'Création de tâche par Server Action',
+    'Déploiement multi-région sur Fly.io',
+  ]}
+  todo={[
+    'Bundle à 320 Ko',
+  ]}
+  commit="feat: migration Next.js"
+/>
 
 ## Auto-évaluation
 

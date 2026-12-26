@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : choisir le style d'architecture qui correspond à ton projet et à ton équipe — pas celui qui fait le buzz. Et savoir documenter cette décision pour qu'on s'en souvienne dans 6 mois.
+> **Objectif** : choisir le style d'architecture qui correspond à ton projet et à ton équipe — pas celui qui fait le buzz. Et savoir documenter cette décision pour qu'on s'en souvienne dans 6 mois.
 
 <ObjectiveList items={[
   "Distinguer monolithe, microservices, serverless, event-driven, JAMstack",
@@ -194,11 +194,11 @@ Les services communiquent par **événements asynchrones** plutôt que par requ�
 
 | Critère | Monolithe | Microservices | Serverless | Event-driven | JAMstack |
 |---------|-----------|---------------|------------|--------------|----------|
-| Time-to-market | ⭐⭐⭐ | ⭐ | ⭐⭐⭐ | ⭐ | ⭐⭐⭐ |
-| Complexité opérationnelle | 🟢 | 🔴 | 🟡 | 🔴 | 🟢 |
-| Scaling | 🟡 | 🟢 | 🟢 | 🟢 | 🟢 |
-| Coût (faible trafic) | 🟢 | 🔴 | 🟢 | 🟡 | 🟢 |
-| Coût (gros trafic) | 🟢 | 🟢 | 🔴 | 🟢 | 🟢 |
+| Time-to-market | ★★★ | ★ | ★★★ | ★ | ★★★ |
+| Complexité opérationnelle | Favorable | Défavorable | Moyen | Défavorable | Favorable |
+| Scaling | Moyen | Favorable | Favorable | Favorable | Favorable |
+| Coût (faible trafic) | Favorable | Défavorable | Favorable | Moyen | Favorable |
+| Coût (gros trafic) | Favorable | Favorable | Défavorable | Favorable | Favorable |
 | Equipe minimale viable | 1 | 10+ | 1 | 5+ | 1 |
 
 ## Découpage en couches
@@ -247,10 +247,10 @@ Les requêtes analytiques (reporting) sont fréquentes.
 Utiliser PostgreSQL 16 comme base principale, avec Prisma comme ORM.
 
 ## Conséquences
-✅ Cohérence ACID, jointures performantes, écosystème riche
-✅ Outil mature, beaucoup de talents disponibles
-❌ Schéma rigide à faire évoluer (gérable avec migrations)
-❌ Scaling vertical d'abord, sharding plus complexe que MongoDB
+Cohérence ACID, jointures performantes, écosystème riche
+Outil mature, beaucoup de talents disponibles
+Schéma rigide à faire évoluer (gérable avec migrations)
+Scaling vertical d'abord, sharding plus complexe que MongoDB
 
 ## Alternatives considérées
 - MongoDB : flexibilité du schéma rejetée car notre modèle est très structuré

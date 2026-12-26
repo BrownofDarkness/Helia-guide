@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : configurer une sécurité **réelle** dans un BaaS. Le piège n°1 : se croire sécurisé parce qu'on utilise une plateforme renommée.
+> **Objectif** : configurer une sécurité **réelle** dans un BaaS. Le piège n°1 : se croire sécurisé parce qu'on utilise une plateforme renommée.
 
 <ObjectiveList items={[
   "Écrire des Row-Level Security (RLS) en PostgreSQL/Supabase",
@@ -242,12 +242,12 @@ initializeAppCheck(app, {
 
 | Clé | Public ? | Usage |
 |-----|----------|-------|
-| `SUPABASE_ANON_KEY` | ✅ | Côté client, soumis au RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | ❌ | Côté serveur, **bypass RLS** — danger absolu si exposée |
-| `STRIPE_PUBLISHABLE_KEY` (`pk_...`) | ✅ | Affichage formulaire paiement |
-| `STRIPE_SECRET_KEY` (`sk_...`) | ❌ | Côté serveur uniquement |
-| `CLERK_PUBLISHABLE_KEY` | ✅ | Côté client |
-| `CLERK_SECRET_KEY` | ❌ | Côté serveur |
+| `SUPABASE_ANON_KEY` | Oui | Côté client, soumis au RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | Non | Côté serveur, **bypass RLS** — danger absolu si exposée |
+| `STRIPE_PUBLISHABLE_KEY` (`pk_...`) | Oui | Affichage formulaire paiement |
+| `STRIPE_SECRET_KEY` (`sk_...`) | Non | Côté serveur uniquement |
+| `CLERK_PUBLISHABLE_KEY` | Oui | Côté client |
+| `CLERK_SECRET_KEY` | Non | Côté serveur |
 
 ### Convention Next.js
 
