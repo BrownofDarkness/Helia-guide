@@ -4,6 +4,7 @@ description: Intégration LLM (Anthropic, OpenAI, Mistral), RAG avec vector DB, 
 sidebar:
   order: 4
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="25">
+<Scenario parcours="A" episode="16.4" title="Sans gluten ?">
 Marie ajoute un **chatbot d'aide** qui répond aux questions fréquentes (« horaires ? livraison ? sans gluten ? ») via un <Term>RAG</Term> sur la doc de Lina. Coût : ~ 5 €/mois pour 200 questions. Lina gagne 2h/jour de réponses téléphoniques.
 </Scenario>
 
-<Scenario parcours="B" episode="24">
+<Scenario parcours="B" episode="16.4" title="Le cours qu’on vous suggère">
 Hugo ajoute **suggestion de cours** : « tu as réservé yoga doux lundi → on te suggère méditation jeudi ». Embedding des cours + similarité. Pas de génération, juste de la recherche sémantique. RGPD-friendly, coût marginal.
 </Scenario>
 
-<Scenario parcours="C" episode="25">
+<Scenario parcours="C" episode="16.4" title="L’assistant écoresponsable">
 Sami ajoute un **« assistant écoresponsable »** : « cet article a une empreinte carbone X g, voici une alternative à Y g ». Chatbot RAG sur la doc produit + bilan carbone calculé. Différenciateur fort sur GreenBox.
 </Scenario>
 
-<Scenario parcours="D" episode="25">
+<Scenario parcours="D" episode="16.4" title="Pré-modérer les signalements">
 **Le cas IA central** : Léa pose Claude Haiku pour la **pré-modération automatique** des signalements. L'IA classe (spam / harcèlement / OK), et seuls les cas litigieux remontent à un modérateur humain. Économie de 80 % du temps modération.
 </Scenario>
 
-<Scenario parcours="E" episode="25">
+<Scenario parcours="E" episode="16.4" title="Le résumé du vendredi">
 Yanis ajoute un **résumé hebdo IA** : Claude Haiku reçoit toutes les tâches Done de la semaine et produit un récap pour le président de l'asso. Gain de 30 min de manuel hebdo.
 </Scenario>
 
@@ -513,6 +514,81 @@ Outils : **promptfoo**, **Langfuse evals**, **Inspect** (UK AI Safety Institute)
 | Pas de monitoring tokens / user | Découverte de l'abus seulement à la facture |
 
 ---
+
+<Scenario parcours="A" episode="16.4" moment="outro" title="Lina décroche moins souvent">
+L’assistant répond aux questions qui faisaient sonner le téléphone : horaires des jours fériés, pain sans gluten (non, et il l’explique), commande pour vingt personnes (oui, 48 h à l’avance). Quand il ne sait pas, il donne le numéro de la boutique plutôt que d’inventer.
+
+Marie a construit, en un an, ce qu’elle n’imaginait pas faire un dimanche soir devant une pile de `<div>`. Il lui reste à le raconter : c’est l’objet de l’axe 17.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="16.4"
+  path="/aide"
+  done={[
+    'Assistant RAG sur les informations de Lina',
+    'Réponses limitées aux documents fournis',
+    'Environ 5 € par mois pour 200 questions',
+  ]}
+  todo={[
+    'Carrière de Marie (axe 17)',
+  ]}
+  commit="feat: assistant de la boutique"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="16.4"
+  path="/planning"
+  done={[
+    'Suggestions de cours par embeddings',
+    'Aucune génération de texte, coût marginal',
+  ]}
+  todo={[
+    'Portfolio de Hugo (axe 17)',
+  ]}
+  commit="feat: suggestions de cours"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="16.4"
+  path="/"
+  done={[
+    'Assistant RAG sur la doc produit et le bilan carbone',
+  ]}
+  todo={[
+    'Portfolio de Sami (axe 17)',
+  ]}
+  commit="feat: assistant écoresponsable"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="16.4"
+  path="/moderation"
+  done={[
+    'Signalements pré-classés par Claude Haiku',
+    'Cas litigieux transmis à un modérateur humain',
+  ]}
+  todo={[
+    'Portfolio de Léa (axe 17)',
+  ]}
+  commit="feat: pré-modération"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="16.4"
+  path="/dashboard"
+  done={[
+    'Résumé hebdomadaire des tâches terminées par Claude Haiku',
+  ]}
+  todo={[
+    'Portfolio de Yanis (axe 17)',
+  ]}
+  commit="feat: résumé hebdomadaire"
+/>
 
 ## Auto-évaluation
 

@@ -4,6 +4,8 @@ description: Core Web Vitals, optimisations frontend/backend, accessibilité ava
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
@@ -20,6 +22,55 @@ Tu as déjà vu :
 
 L'axe 13 (ici) ajoute la **discipline avancée** : Core Web Vitals (LCP/INP/CLS), Lighthouse CI, RUM, profilage backend, EAA 2025, i18n RTL, propriétés logiques CSS. **C'est l'axe pour passer du « ça marche » au « ça respecte les standards 2026 »**.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="13" moment="arc" title="Rapide pour tout le monde">
+Deux épisodes attendent Marie dans cet axe :
+
+1. **13.1 · Cinquante photos de pains.** Cinquante photos, un LCP à 5,4 s : mesurer avant de corriger.
+2. **13.5 · Un client espagnol.** Préparer la boutique à d’autres langues sans la traduire.
+
+À la fin de l’axe, la boutique s’affiche vite même sur un vieux téléphone.
+</Scenario>
+
+<Scenario parcours="B" episode="13" moment="arc" title="Studio Pulse, rapide et bilingue">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **13.1 · De 92 à 67.** Un sélecteur de date de 80 Ko fait chuter Lighthouse.
+2. **13.5 · Des cours en anglais.** next-intl, deux langues et la pluralisation ICU.
+
+À la fin de l’axe, les élèves expatriés réservent en anglais.
+</Scenario>
+
+<Scenario parcours="C" episode="13" moment="arc" title="Performance et Europe">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **13.1 · La CI garde la cible.** Lighthouse CI et données de terrain.
+2. **13.5 · Bruxelles et Amsterdam.** Une structure i18n prête pour Bruxelles et Amsterdam.
+
+À la fin de l’axe, GreenBox est prête à traverser les frontières.
+</Scenario>
+
+<Scenario parcours="D" episode="13" moment="arc" title="Fluide et inclusif">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **13.1 · Android 6 et 2 Go de RAM.** CPU ralenti six fois et une liste virtualisée.
+2. **13.5 · Français, anglais, arabe.** Trois langues, dont une de droite à gauche.
+
+À la fin de l’axe, toutes les voisines peuvent utiliser CoupDeMain.
+</Scenario>
+
+<Scenario parcours="E" episode="13" moment="arc" title="Performance surveillée">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **13.1 · Cinq points de moins.** La CI refuse une baisse de cinq points.
+2. **13.5 · Prêt pour deux langues.** next-intl en prévision.
+
+À la fin de l’axe, la performance ne régresse plus en silence.
+</Scenario>
 
 ## Prérequis
 

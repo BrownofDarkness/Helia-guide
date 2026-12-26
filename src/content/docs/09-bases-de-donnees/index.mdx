@@ -4,6 +4,8 @@ description: SQL, NoSQL, ORM, données opérationnelles — modéliser, requête
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
@@ -17,6 +19,50 @@ L'axe 8 utilise des ORM (Drizzle, SQLAlchemy, Eloquent) qui cachent du SQL. Sans
 
 Ordre conseillé : **… axe 7 → 9.1 SQL → axe 8 (backend) → 9.2-9.4 → axe 10 (BaaS) →**.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="9" moment="arc" title="Les commandes en base">
+Un épisode attend Marie dans cet axe :
+
+1. **9.1 · Trois secondes pour un top 10.** Lignes de commande, transaction, et un index qui fait passer une requête de 3 s à 12 ms.
+
+À la fin de l’axe, chaque commande est complète et cohérente, même sous la charge du samedi.
+</Scenario>
+
+<Scenario parcours="B" episode="9" moment="arc" title="Le planning en tables">
+Un épisode attend Hugo dans cet axe :
+
+1. **9.1 · Deux fois la même séance.** Contrainte UNIQUE et transaction contre la double réservation.
+
+À la fin de l’axe, la base refuse les réservations impossibles.
+</Scenario>
+
+<Scenario parcours="C" episode="9" moment="arc" title="Le schéma de GreenBox">
+Un épisode attend Sami dans cet axe :
+
+1. **9.1 · Un schéma pour 10 000 clients.** Index B-tree, GIN et partiel dès la première version.
+
+À la fin de l’axe, les requêtes chaudes restent rapides.
+</Scenario>
+
+<Scenario parcours="D" episode="9" moment="arc" title="Des données cloisonnées">
+Un épisode attend Léa dans cet axe :
+
+1. **9.1 · Des messages que seul le destinataire lit.** RLS Postgres : la base elle-même protège les messages privés.
+
+À la fin de l’axe, même un bug applicatif ne peut pas exposer un message.
+</Scenario>
+
+<Scenario parcours="E" episode="9" moment="arc" title="Le schéma de Tasky">
+Un épisode attend Yanis dans cet axe :
+
+1. **9.1 · Le tableau de bord du président.** Table des rôles et vue matérialisée pour le tableau de bord.
+
+À la fin de l’axe, le président a son récapitulatif hebdomadaire.
+</Scenario>
 
 ## Prérequis
 

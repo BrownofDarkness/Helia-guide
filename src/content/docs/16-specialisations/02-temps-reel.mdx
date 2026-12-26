@@ -4,6 +4,7 @@ description: WebSockets, Server-Sent Events, WebRTC, mediasoup / LiveKit, CRDT (
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -19,23 +20,23 @@ import Level from '../../../components/Level.astro';
 **Sujet central pour le parcours D (Léa / CoupDeMain)** — chat temps réel et présence sont cœur du produit. Pour Marie, Hugo, Sami, Yanis : le temps réel est plus marginal, ils peuvent s'inspirer de Léa quand le besoin se présente.
 </Aside>
 
-<Scenario parcours="A" episode="24">
+<Scenario parcours="A" episode="16.2" title="Trois personnes regardent ce pain">
 Pour Lina, le temps réel n'est pas central. Mais Marie ajoute un petit indicateur « 3 personnes regardent ce produit » via SSE — sympathique et léger. Pour le reste (chat avec Lina), elle pioche les patterns de Léa si besoin.
 </Scenario>
 
-<Scenario parcours="B" episode="23">
+<Scenario parcours="B" episode="16.2" title="Une place restante, en direct">
 Studio Pulse pourrait offrir des cours en visio. Hugo regarde LiveKit pour ça (SFU vidéo OSS). Plus simple : un lien Zoom. Le real-time WebSocket lui sert plutôt pour le **planning live** (« 1 place restante » qui se met à jour).
 </Scenario>
 
-<Scenario parcours="C" episode="24">
+<Scenario parcours="C" episode="16.2" title="Le livreur sur la carte">
 GreenBox affiche une **livraison en cours** avec position du livreur en temps réel via SSE. Pas de chat, donc pas de WebSocket bidirectionnel — SSE suffit largement et coûte moins cher.
 </Scenario>
 
-<Scenario parcours="D" episode="24">
+<Scenario parcours="D" episode="16.2" title="Le chat entre voisins">
 **Le cœur de CoupDeMain** : chat privé entre voisins avec Yjs (<Term>CRDT</Term>) pour la collaboration sans conflits, présence en ligne via WebSocket, fan-out via Redis pub/sub multi-node Fly.io. Léa devient la spécialiste real-time du guide.
 </Scenario>
 
-<Scenario parcours="E" episode="24">
+<Scenario parcours="E" episode="16.2" title="Deux coachs, un board">
 Yanis ajoute du **collab kanban** à Tasky : 2 coachs déplacent des tâches simultanément, sans conflit. Yjs sur le board (state.tasks). Énorme bénéfice UX, peu de code.
 </Scenario>
 
@@ -421,6 +422,74 @@ setInterval(() => ws.send(JSON.stringify({ type: 'ping' })), 10_000);
 | CRDT pour des entités relationnelles complexes | CRDT bril sur du texte / structures arborescentes ; pour de la donnée transactionnelle, Postgres + WebSocket sont mieux |
 
 ---
+
+<ProjectSnapshot
+  parcours="A"
+  step="16.2"
+  path="/pains/pain-aux-noix"
+  done={[
+    '« 3 personnes regardent ce pain » en Server-Sent Events',
+  ]}
+  todo={[
+    'Réponses automatiques aux questions fréquentes',
+  ]}
+  commit="feat: indicateur en direct"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="16.2"
+  path="/planning"
+  done={[
+    'Places restantes mises à jour en direct par WebSocket',
+    'Cours en visio par lien externe, sans infrastructure vidéo',
+  ]}
+  todo={[
+    'Suggestions de cours',
+  ]}
+  commit="feat: planning en direct"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="16.2"
+  path="/suivi"
+  done={[
+    'Position du livreur en Server-Sent Events',
+  ]}
+  todo={[
+    'Assistant écoresponsable',
+  ]}
+  commit="feat: suivi de livraison"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="16.2"
+  path="/messages"
+  done={[
+    'Chat en CRDT avec Yjs',
+    'Présence en ligne par WebSocket',
+    'Diffusion multi-nœuds par Redis pub/sub',
+  ]}
+  todo={[
+    'Pré-modération automatique',
+  ]}
+  commit="feat: chat temps réel"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="16.2"
+  path="/board"
+  done={[
+    'Board partagé en Yjs, sans conflit entre deux coachs',
+  ]}
+  todo={[
+    'Résumé hebdomadaire',
+  ]}
+  commit="feat: board collaboratif"
+/>
 
 ## Auto-évaluation
 

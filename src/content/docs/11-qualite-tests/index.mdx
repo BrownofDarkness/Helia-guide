@@ -4,6 +4,8 @@ description: Clean Code, SOLID, tests unitaires/intégration/E2E, linting, docum
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
@@ -19,6 +21,50 @@ Tu as déjà vu des tests dans les axes 7 (Vitest+Testing Library), 8 (pytest, P
 
 Si tu n'as jamais écrit un test, va d'abord faire 1.1 et 6.1 — reviens ici quand tu as 5–10 tests à ton actif.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="11" moment="arc" title="Un total qu’on ne casse plus">
+Un épisode attend Marie dans cet axe :
+
+1. **11.2 · Huit cas critiques.** Huit cas critiques du calcul du panier, vérifiés en trois secondes.
+
+À la fin de l’axe, Marie modifie le panier sans trembler.
+</Scenario>
+
+<Scenario parcours="B" episode="11" moment="arc" title="La surréservation, pour de bon">
+Un épisode attend Hugo dans cet axe :
+
+1. **11.2 · La dernière place, en test.** Testcontainers et un vrai Postgres pour prouver que la dernière place n’est vendue qu’une fois.
+
+À la fin de l’axe, le bug de surréservation ne peut plus revenir.
+</Scenario>
+
+<Scenario parcours="C" episode="11" moment="arc" title="La qualité automatisée">
+Un épisode attend Sami dans cet axe :
+
+1. **11.2 · La CI qui bloque.** Vitest, Playwright et une couverture minimale sur le code métier.
+
+À la fin de l’axe, la CI refuse une régression.
+</Scenario>
+
+<Scenario parcours="D" episode="11" moment="arc" title="Tester l’IA aussi">
+Un épisode attend Léa dans cet axe :
+
+1. **11.2 · Un golden set de 30 messages.** Un golden set de trente messages pour la modération.
+
+À la fin de l’axe, une régression de la modération se voit immédiatement.
+</Scenario>
+
+<Scenario parcours="E" episode="11" moment="arc" title="Des permissions vérifiées">
+Un épisode attend Yanis dans cet axe :
+
+1. **11.2 · Un bénévole peut-il assigner le président ?.** Le RBAC testé règle par règle, le drag & drop au clavier et à la souris.
+
+À la fin de l’axe, aucune permission ne change sans qu’un test le dise.
+</Scenario>
 
 ## Prérequis
 

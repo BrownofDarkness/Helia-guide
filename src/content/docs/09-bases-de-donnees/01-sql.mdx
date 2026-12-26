@@ -4,6 +4,8 @@ description: PostgreSQL 17 — DDL, DML, jointures, CTE, fenêtrage, transaction
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
+import Challenge from '../../../components/Challenge.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,23 +17,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="14">
+<Scenario parcours="A" episode="9.1" title="Trois secondes pour un top 10">
 Marie modélise les commandes Lina en SQL : 4 tables (users, products, orders, order_items). Premier piège : sa requête « top 10 produits du mois » fait 3 secondes en local — sans index. Avec un index sur `orders.created_at`, ça tombe à 12 ms.
 </Scenario>
 
-<Scenario parcours="B" episode="13">
+<Scenario parcours="B" episode="9.1" title="Deux fois la même séance">
 Hugo modélise Studio Pulse : users, classes, schedule, bookings, subscriptions. La contrainte UNIQUE `(class_id, user_id)` empêche un élève de réserver 2 fois la même séance. Une transaction garantit qu'on ne dépasse pas la capacité.
 </Scenario>
 
-<Scenario parcours="C" episode="14">
+<Scenario parcours="C" episode="9.1" title="Un schéma pour 10 000 clients">
 Sami a 200 produits, 50 catégories, 10k clients à terme. Schéma soigné dès la V1 : index B-tree sur les FK, GIN sur le full-text search produits, partial index sur `orders.status='pending'` (la requête la plus chaude).
 </Scenario>
 
-<Scenario parcours="D" episode="14">
+<Scenario parcours="D" episode="9.1" title="Des messages que seul le destinataire lit">
 Léa modélise CoupDeMain : users, demandes, messages, signalements. Pour les messages privés : RLS Postgres pour que chaque user ne voie que ses propres messages au niveau DB. Pas même le code applicatif ne peut s'en passer.
 </Scenario>
 
-<Scenario parcours="E" episode="14">
+<Scenario parcours="E" episode="9.1" title="Le tableau de bord du président">
 Yanis reprend le schéma `taskly-api` : users, projects, tasks, comments. Il ajoute la table `roles` pour le RBAC (président / coach / bénévole). Une vue matérialisée pour le dashboard hebdo.
 </Scenario>
 
@@ -287,6 +289,34 @@ BEGIN ISOLATION LEVEL SERIALIZABLE;
 COMMIT;
 ```
 
+<Scenario parcours="A" episode="9.1" moment="checkpoint" title="Une commande, ou rien">
+Depuis l'axe 8, la table `orders` ne garde que le total. Marie ajoute `order_items`, une ligne par produit commandé, avec le prix **au moment de la commande** : si Lina augmente la baguette en janvier, les commandes de décembre ne doivent pas changer.
+
+Enregistrer la commande puis ses lignes en deux requêtes séparées laisserait, en cas de panne entre les deux, une commande sans pains. Marie les regroupe dans une transaction :
+
+```ts
+const commande = await db.transaction(async (tx) => {
+  const [commande] = await tx
+    .insert(orders)
+    .values({ userId, pickupAt, totalCents })
+    .returning({ id: orders.id });
+
+  await tx.insert(orderItems).values(
+    lignes.map((l) => ({
+      orderId: commande.id,
+      productId: l.produitId,
+      quantity: l.quantite,
+      unitPriceCents: prix.get(l.produitId)!,
+    }))
+  );
+
+  return commande; // les deux insertions sont validées ensemble, ou annulées ensemble
+});
+```
+
+Si la seconde insertion échoue, Drizzle annule la transaction et Postgres efface la première. Lina ne verra jamais de commande vide.
+</Scenario>
+
 ## Indexes — la clé de la performance
 
 Sans index, une requête `WHERE email = '...'` fait un **scan séquentiel** de toute la table. Avec un index B-tree, c'est `O(log n)`.
@@ -409,6 +439,35 @@ CREATE INDEX products_color_idx ON products ((metadata->>'color'));
 **Leçon** : si tu utilises JSONB en colonne, **toujours** un index GIN (ou expression) sur ce qui est filtré. Sinon tu as choisi JSONB pour la flexibilité mais tu paies le prix de la lenteur.
 </Pitfall>
 
+<Challenge id="9-1-top10" title="Les dix pains du mois" time="20 min">
+Lina veut savoir quels pains se vendent le mieux ce mois-ci. Avec les tables `orders (id, created_at, …)`, `order_items (order_id, product_id, quantity, …)` et `products (id, name, …)` :
+
+1. écris la requête qui renvoie les dix produits les plus vendus depuis le début du mois, avec la quantité totale ;
+2. propose les index qui l'empêchent de parcourir toute la table quand il y aura 50 000 commandes.
+
+<Fragment slot="hint">
+Il faut deux jointures, un filtre sur la date, un `GROUP BY` par produit, un tri décroissant et `LIMIT`. `date_trunc('month', now())` donne le premier instant du mois. Attention : Postgres ne crée **pas** d'index automatiquement sur les clés étrangères.
+</Fragment>
+
+<Fragment slot="solution">
+```sql
+SELECT p.name, SUM(oi.quantity) AS vendus
+FROM order_items oi
+JOIN orders o   ON o.id = oi.order_id
+JOIN products p ON p.id = oi.product_id
+WHERE o.created_at >= date_trunc('month', now())
+GROUP BY p.id, p.name
+ORDER BY vendus DESC
+LIMIT 10;
+
+CREATE INDEX orders_created_at_idx ON orders (created_at);
+CREATE INDEX order_items_order_id_idx ON order_items (order_id);
+```
+
+Le premier index sert le filtre sur la date, le second la jointure. Vérifie avec `EXPLAIN ANALYZE` : tu dois voir un `Index Scan` ou un `Bitmap Index Scan` sur `orders` à la place d'un `Seq Scan`.
+</Fragment>
+</Challenge>
+
 ## EXPLAIN — comprendre ce que fait Postgres
 
 ```sql
@@ -460,6 +519,84 @@ migrations/
 ```
 
 **Règle d'or** : **jamais modifier une migration déjà appliquée en prod**. Tu crées une nouvelle migration qui annule/corrige la précédente.
+
+<Scenario parcours="A" episode="9.1" moment="outro" title="12 ms">
+Le samedi suivant, 34 commandes arrivent entre 7 h et 9 h. Aucune n’est incomplète, et le tableau « top 10 du mois » s’affiche instantanément sur la tablette de Lina : la baguette tradition, sans surprise, puis le pain aux noix.
+
+Reste un détail que les clientes réclament : payer en ligne, pour ne plus faire la queue à la caisse.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="9.1"
+  path="/admin"
+  done={[
+    'Tables users, products, orders et order_items',
+    'Commande et lignes enregistrées dans une seule transaction',
+    'Top 10 du mois de 3 s à 12 ms grâce aux index',
+  ]}
+  todo={[
+    'Paiement en ligne (axe 10)',
+  ]}
+  commit="feat: lignes de commande transactionnelles"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="9.1"
+  path="/reserver"
+  done={[
+    'Contrainte UNIQUE (class_id, user_id)',
+    'Capacité vérifiée dans une transaction',
+  ]}
+  todo={[
+    'Abonnements et carnets (axe 10)',
+  ]}
+  commit="feat: schéma du planning"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="9.1"
+  path="/catalogue"
+  done={[
+    'Index B-tree sur les clés étrangères',
+    'Recherche plein texte avec un index GIN',
+    'Index partiel sur les commandes en attente',
+  ]}
+  todo={[
+    'Services externes (axe 10)',
+  ]}
+  commit="perf: index du catalogue"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="9.1"
+  path="/messages"
+  done={[
+    'RLS Postgres sur les messages privés',
+    'Tables demandes, messages et signalements',
+  ]}
+  todo={[
+    'Auth et photos (axe 10)',
+  ]}
+  commit="feat: RLS sur les messages"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="9.1"
+  path="/dashboard"
+  done={[
+    'Table roles pour le RBAC',
+    'Vue matérialisée du tableau de bord hebdomadaire',
+  ]}
+  todo={[
+    'Notifications et monitoring (axe 10)',
+  ]}
+  commit="feat: schéma Tasky"
+/>
 
 ## Auto-évaluation
 

@@ -4,6 +4,8 @@ description: OWASP Top 10, hashs, headers, gestion des secrets, RGPD.
 sidebar:
   order: 0
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
@@ -19,6 +21,55 @@ Tu as déjà vu des sujets sécurité dans les axes 8 (hashing argon2id, JWT, co
 
 C'est l'axe pour devenir **auditeur** de ton propre code, pas juste implémenteur.
 </Aside>
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="12" moment="arc" title="Deux alertes, deux leçons">
+Deux épisodes attendent Marie dans cet axe :
+
+1. **12.1 · Un autre nom dans le panier.** Une cliente voit le nom d’une autre : un cache trop généreux.
+2. **12.2 · Un commentaire piégé.** Un avis client qui exécute du JavaScript chez tous les visiteurs.
+
+À la fin de l’axe, la boutique ne fuit plus de données et refuse les scripts injectés.
+</Scenario>
+
+<Scenario parcours="B" episode="12" moment="arc" title="Studio Pulse avant la mise en ligne">
+Deux épisodes attendent Hugo dans cet axe :
+
+1. **12.1 · Si quelqu’un essaie de me pirater.** Relire chaque endpoint avec l’OWASP Top 10.
+2. **12.2 · Un e-mail qui exécute du code.** Un XSS réfléchi dans le formulaire d’inscription.
+
+À la fin de l’axe, Hugo sait répondre à la question d’Inès.
+</Scenario>
+
+<Scenario parcours="C" episode="12" moment="arc" title="Lancer GreenBox sans dette de sécurité">
+Deux épisodes attendent Sami dans cet axe :
+
+1. **12.1 · Le CRA approche.** L’OWASP Top 10 comme checklist de lancement.
+2. **12.2 · Note A sur securityheaders.** CSP avec nonce, HSTS et en-têtes de sécurité.
+
+À la fin de l’axe, GreenBox obtient la note A.
+</Scenario>
+
+<Scenario parcours="D" episode="12" moment="arc" title="Une bêta sous attaque">
+Deux épisodes attendent Léa dans cet axe :
+
+1. **12.1 · Changer un ID dans l’URL.** Un voisin change un identifiant dans l’URL : IDOR.
+2. **12.2 · Du HTML dans une demande.** CSP stricte et Subresource Integrity.
+
+À la fin de l’axe, les messages privés le restent vraiment.
+</Scenario>
+
+<Scenario parcours="E" episode="12" moment="arc" title="L’audit du tech lead">
+Deux épisodes attendent Yanis dans cet axe :
+
+1. **12.1 · Dix catégories en deux semaines.** Dix catégories, une par jour.
+2. **12.2 · Aucun input de confiance.** Même les bénévoles ne sont pas des sources de confiance.
+
+À la fin de l’axe, l’audit est rendu au tech lead.
+</Scenario>
 
 ## Prérequis
 

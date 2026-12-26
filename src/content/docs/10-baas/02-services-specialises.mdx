@@ -4,6 +4,7 @@ description: Auth (Clerk), paiement (Stripe), email (Resend), search, analytics,
 sidebar:
   order: 2
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -14,23 +15,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="16">
+<Scenario parcours="A" episode="10.2" title="Payer à la commande">
 Marie compose son backend Lina : **Stripe** pour le paiement (commande à retirer), **Resend** pour l'email de confirmation, **PostHog** pour comprendre où les clients abandonnent dans le tunnel. Stack composable — chaque service remplaçable.
 </Scenario>
 
-<Scenario parcours="B" episode="15">
+<Scenario parcours="B" episode="10.2" title="Des carnets de cours">
 Hugo intègre **Stripe Subscriptions** pour les carnets de cours, **Resend** pour les emails de rappel J-1, et plus tard **Loops** pour les campagnes marketing d'Inès. Webhook Stripe vérifié par signature, idempotent.
 </Scenario>
 
-<Scenario parcours="C" episode="16">
+<Scenario parcours="C" episode="10.2" title="Paiement, TVA et analytics">
 Sami compose : **Stripe** (paiement + Tax automatique), **Resend** (emails transactionnels), **Plausible** (analytics RGPD-friendly, pas Google), **Cloudflare Images** (CDN images zoomables).
 </Scenario>
 
-<Scenario parcours="D" episode="16">
+<Scenario parcours="D" episode="10.2" title="Auth, push et modération">
 Léa intègre **Better Auth** pour l'auth (magic link + Apple Sign-In), **Pusher Beams** pour les push notifications mobile, **Anthropic API** pour la modération IA des signalements.
 </Scenario>
 
-<Scenario parcours="E" episode="16">
+<Scenario parcours="E" episode="10.2" title="Être prévenu avant l’asso">
 Yanis branche **Resend** pour les notifications email (tâche assignée, retard 48h), **Better Stack** pour le monitoring uptime, **Sentry** pour les erreurs. Pas de paiement (interne asso).
 </Scenario>
 
@@ -289,6 +290,88 @@ STRIPE_SECRET_KEY=sk_...
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 RESEND_API_KEY=re_...
 ```
+
+<Scenario parcours="A" episode="10.2" moment="outro" title="Plus de queue à la caisse">
+Les clientes paient en ligne avec Stripe Checkout : Marie n’a jamais vu un numéro de carte, et c’est exactement ce qu’elle voulait. La commande n’est validée qu’à la réception du webhook signé, pas au retour du navigateur sur la page « merci ».
+
+Deux semaines plus tard, PostHog montre que 30 % des clientes abandonnent sur le choix du créneau. Marie simplifie l’écran ; le chiffre tombe à 12 %.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="10.2"
+  path="/commande"
+  done={[
+    'Paiement Stripe Checkout à la commande',
+    'Webhook signé qui confirme le paiement',
+    'E-mail de confirmation par Resend',
+    'Abandons du tunnel mesurés avec PostHog',
+  ]}
+  todo={[
+    'Calcul du total sans tests',
+  ]}
+  commit="feat: paiement en ligne"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="10.2"
+  path="/carnets"
+  done={[
+    'Carnets de cours en Stripe Subscriptions',
+    'Rappels J-1 par e-mail',
+    'Webhook Stripe signé et idempotent',
+  ]}
+  todo={[
+    'Tests de la réservation concurrente',
+  ]}
+  commit="feat: carnets de cours"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="10.2"
+  path="/"
+  done={[
+    'Stripe avec Stripe Tax',
+    'E-mails transactionnels Resend',
+    'Analytics Plausible, sans cookie tiers',
+  ]}
+  todo={[
+    'Tunnel de paiement sans tests E2E',
+  ]}
+  commit="feat: services externes"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="10.2"
+  path="/"
+  done={[
+    'Better Auth : lien magique et Apple Sign-In',
+    'Notifications push mobiles',
+    'Signalements pré-classés par l’API Anthropic',
+  ]}
+  todo={[
+    'Tests du filtre du feed',
+  ]}
+  commit="feat: services spécialisés"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="10.2"
+  path="/"
+  done={[
+    'Notifications Resend : tâche assignée, retard de 48 h',
+    'Disponibilité surveillée par Better Stack',
+    'Erreurs remontées dans Sentry',
+  ]}
+  todo={[
+    'Tests du RBAC',
+  ]}
+  commit="feat: notifications et monitoring"
+/>
 
 ## Auto-évaluation
 

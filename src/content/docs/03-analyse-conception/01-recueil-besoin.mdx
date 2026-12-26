@@ -4,6 +4,7 @@ description: Interviews, personas, parcours utilisateur, user stories — compre
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -15,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="0">
+<Scenario parcours="A" episode="3.1" title="Un site, c’est tout ?">
 Marie reçoit son premier brief de Lina : « il me faut un site pour ma boulangerie ». C'est tout. Marie sait qu'elle doit creuser : quels produits ? quels horaires ? livraison ou click & collect ? clientèle âgée ? Si elle code sans poser ces questions, elle va livrer un site inutilisable.
 </Scenario>
 
-<Scenario parcours="B" episode="0">
+<Scenario parcours="B" episode="3.1" title="Comme Mindbody, en plus simple">
 Inès dit à Hugo : « il me faut un site pour Studio Pulse, comme Mindbody mais en plus simple ». Hugo ne sait pas ce qu'est Mindbody. Il doit éviter de coder à l'aveugle un clone qui ne servira pas Inès. Recueil du besoin : le métier d'Inès, ses contraintes, ses utilisateurs.
 </Scenario>
 
-<Scenario parcours="C" episode="0">
+<Scenario parcours="C" episode="3.1" title="Coder avant d’écouter">
 Sami a son idée : épicerie zéro-déchet. Mais il fait l'erreur de coder avant de parler à 5 clients potentiels. Heureusement, il s'arrête à temps. 30 minutes d'interview avec 3 voisines lui font découvrir qu'elles veulent surtout **un suivi des consignes**, pas un catalogue.
 </Scenario>
 
-<Scenario parcours="D" episode="0">
+<Scenario parcours="D" episode="3.1" title="Huit voisins, huit entretiens">
 Léa interviewe 8 voisins de son quartier avant de coder CoupDeMain. Elle découvre qu'ils veulent **moins de bruit** que sur Telegram, et **plus de filtre** par type de demande. C'est différent de ce qu'elle imaginait. Bonne chose qu'elle ait posé les questions.
 </Scenario>
 
-<Scenario parcours="E" episode="0">
+<Scenario parcours="E" episode="3.1" title="Moins d’e-mails de coordination">
 Yanis va voir le président de l'asso : « on a besoin d'un task manager ». Il pose les vraies questions : qui utilise ? quelle fréquence ? quoi remplacer ? La réponse révèle qu'ils veulent surtout **réduire les emails de coordination** — l'app doit donc avoir un email digest.
 </Scenario>
 
@@ -206,6 +207,83 @@ Un piège classique chez les juniors : sauter directement au **comment**.
 | **Implémentation** | Page React `/orders/history` + API `GET /orders?from=&to=&product=`. |
 
 Quand un client te dit « ajoute un historique consultable », **remonte d'un cran** : peut-être qu'un simple e-mail de confirmation que les utilisateurs gardent suffit.
+
+<Scenario parcours="A" episode="3.1" moment="outro" title="Une page de besoins, zéro maquette">
+Après une heure au comptoir avec Lina, Marie repart avec une page de notes. Ce que Lina appelait « un site », c’est trois choses : qu’on trouve ses horaires et son numéro, qu’on voie les pains du jour, et, plus tard, qu’on puisse réserver une commande à retirer.
+
+La livraison, qu’elle croyait indispensable, n’intéresse aucun des clients qu’elles ont interrogés ensemble. Elle sort du projet avant d’avoir coûté une ligne de code.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="3.1"
+  path="/"
+  done={[
+    'Besoin reformulé : horaires, téléphone, pains du jour, puis commande à retirer',
+    'Clientèle identifiée : voisins de 30 à 75 ans, souvent sur mobile',
+    'Click & collect retenu, pas de livraison',
+  ]}
+  todo={[
+    'Aucune ligne de code, et c’est voulu',
+  ]}
+  commit="docs: brief de la boulangerie"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="3.1"
+  path="/"
+  done={[
+    'Métier d’Inès compris : cours, profs, carnets, annulations',
+    'Fonctions de Mindbody utiles identifiées, le reste écarté',
+  ]}
+  todo={[
+    'Maquettes du planning',
+  ]}
+  commit="docs: besoins de Studio Pulse"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="3.1"
+  path="/"
+  done={[
+    'Entretiens avec trois voisines',
+    'Besoin principal : le suivi des consignes',
+  ]}
+  todo={[
+    'Catalogue à concevoir autour des consignes',
+  ]}
+  commit="docs: entretiens utilisateurs"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="3.1"
+  path="/"
+  done={[
+    'Huit entretiens dans le quartier',
+    'Filtres par type de demande prioritaires',
+  ]}
+  todo={[
+    'User stories à écrire',
+  ]}
+  commit="docs: synthèse des entretiens"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="3.1"
+  path="/"
+  done={[
+    'Objectif : réduire les e-mails de coordination',
+    'Utilisateurs et fréquence d’usage identifiés',
+  ]}
+  todo={[
+    'Modèle des tâches et des rôles',
+  ]}
+  commit="docs: besoin de l’association"
+/>
 
 ## Auto-évaluation
 

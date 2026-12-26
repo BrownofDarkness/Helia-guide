@@ -4,6 +4,7 @@ description: GitHub Actions, étapes lint/test/build/scan/deploy, environnements
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="21">
+<Scenario parcours="A" episode="14.1" title="Déployer sans y penser">
 Marie pousse sur main → en 4 minutes, son site Lina est mis à jour sur Vercel. Avant : elle uploadait à la main, elle ratait des fichiers, elle déployait du code sans tests. Avec Vercel + GitHub Actions, plus jamais.
 </Scenario>
 
-<Scenario parcours="B" episode="20">
+<Scenario parcours="B" episode="14.1" title="Deux tests cassés, merge bloqué">
 Hugo configure une CI 4 jobs : lint, typecheck, tests, deploy. La PR de la nouvelle feature « offerings de cours d'essai » casse 2 tests — la CI bloque le merge. Sans la CI, ces 2 tests cassés seraient passés en prod.
 </Scenario>
 
-<Scenario parcours="C" episode="21">
+<Scenario parcours="C" episode="14.1" title="Zéro secret longue durée">
 Sami pose GitHub Actions avec **<Term>OIDC</Term>** vers Cloudflare (zéro secret long-lived). Pipeline : lint, test, build, scan Trivy, deploy. Si Lighthouse perf < 90, la PR échoue. Cible commerciale tenue automatiquement.
 </Scenario>
 
-<Scenario parcours="D" episode="21">
+<Scenario parcours="D" episode="14.1" title="Une URL par pull request">
 Léa a un environnement de **preview par PR** : chaque PR ouvre une URL `pr-42.coupdemain.fr` que les bêta-testeurs voisins peuvent tester. À la fermeture de la PR, l'env est détruit.
 </Scenario>
 
-<Scenario parcours="E" episode="21">
+<Scenario parcours="E" episode="14.1" title="Une CI de scale-up">
 Yanis suit l'exo `14.1 Déploiement complet` du guide à la lettre : OIDC vers Fly.io, Trivy, SBOM, Sentry release, preview app par PR. Sa CI est aussi sérieuse que celle de sa boîte.
 </Scenario>
 
@@ -221,6 +222,36 @@ jobs:
 
 ---
 
+<Scenario parcours="A" episode="14.1" moment="checkpoint" title="Le pipeline de la boulangerie">
+Marie veut une règle simple : rien n'arrive sur `main` sans avoir passé les mêmes contrôles que sur sa machine. Son premier workflow tient en vingt lignes :
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+```
+
+Dans les réglages du dépôt, elle protège `main` : le job `verifier` doit réussir avant tout merge. Le déploiement, lui, est confié à l'intégration Git de Vercel, qui publie chaque commit de `main` et une preview pour chaque pull request.
+</Scenario>
+
 ## Cache — le plus gros levier
 
 Sans cache, chaque run réinstalle tout = 1-3 min perdues. Avec cache :
@@ -402,6 +433,83 @@ permissions:
 - **Aucun cache** : 2× plus de minutes facturées.
 
 ---
+
+<Scenario parcours="A" episode="14.1" moment="outro" title="Quatre minutes">
+Mardi soir, Marie corrige une faute dans la page des horaires depuis son téléphone, dans l’interface de GitHub. Quatre minutes plus tard, la correction est en ligne, testée et construite comme les autres.
+
+La semaine suivante, la CI refuse une pull request : un test du panier échoue. Marie avait oublié un cas de la remise. La production n’en a jamais rien su.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="14.1"
+  path="/"
+  done={[
+    'CI GitHub Actions : lint, types, tests, build',
+    'Merge bloqué si un contrôle échoue',
+    'Déploiement automatique de main sur Vercel',
+  ]}
+  todo={[
+    'Choix de l’hébergement à long terme',
+  ]}
+  commit="ci: pipeline de la boutique"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="14.1"
+  path="/"
+  done={[
+    'Quatre jobs : lint, typecheck, tests, deploy',
+    'Deux tests cassés arrêtés avant la production',
+  ]}
+  todo={[
+    'Hébergement et coûts',
+  ]}
+  commit="ci: pipeline Studio Pulse"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="14.1"
+  path="/"
+  done={[
+    'Déploiement Cloudflare par OIDC, sans secret longue durée',
+    'Scan Trivy et seuil Lighthouse',
+  ]}
+  todo={[
+    'Hébergement edge',
+  ]}
+  commit="ci: déploiement OIDC"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="14.1"
+  path="/"
+  done={[
+    'Une URL de preview par pull request',
+    'Environnement détruit à la fermeture',
+  ]}
+  todo={[
+    'Hébergement multi-région',
+  ]}
+  commit="ci: environnements de preview"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="14.1"
+  path="/"
+  done={[
+    'OIDC vers Fly.io, Trivy et SBOM',
+    'Release Sentry et preview par pull request',
+  ]}
+  todo={[
+    'Hébergement et coûts',
+  ]}
+  commit="ci: pipeline complet"
+/>
 
 ## Auto-évaluation
 

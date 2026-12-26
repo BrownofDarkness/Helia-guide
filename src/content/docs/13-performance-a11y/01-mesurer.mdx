@@ -4,6 +4,7 @@ description: Core Web Vitals (LCP, INP, CLS), Lighthouse, WebPageTest, Chrome De
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
@@ -15,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="19">
+<Scenario parcours="A" episode="13.1" title="Cinquante photos de pains">
 Lina ajoute 50 photos de pains. Le site rame sur le smartphone d'une cliente. Marie ne sait pas si c'est l'image, le JS, ou le réseau. Elle lance Lighthouse mobile bridé. Verdict : LCP 5,4 s, score perf 31. Maintenant elle sait OÙ chercher.
 </Scenario>
 
-<Scenario parcours="B" episode="18">
+<Scenario parcours="B" episode="13.1" title="De 92 à 67">
 Hugo voit son score Lighthouse passer de 92 à 67 après ajout du planning interactif. Il identifie le coupable : un module date-picker à 80 KB chargé même quand l'utilisateur ne réserve pas. Solution : lazy load.
 </Scenario>
 
-<Scenario parcours="C" episode="19">
+<Scenario parcours="C" episode="13.1" title="La CI garde la cible">
 Sami déploie un Lighthouse CI qui bloque la PR si LCP > 2,5 s ou perf < 90. **Cible commerciale tenue** automatiquement. RUM avec web-vitals.js pousse les vraies données utilisateurs vers son dashboard.
 </Scenario>
 
-<Scenario parcours="D" episode="19">
+<Scenario parcours="D" episode="13.1" title="Android 6 et 2 Go de RAM">
 CoupDeMain doit être fluide sur mobile bas-de-gamme (Android 6, RAM 2 GB). Léa teste avec Chrome DevTools — CPU 6× slowdown, Slow 4G. Elle découvre que son scroll feed est saccadé, virtualise la liste avec react-virtual.
 </Scenario>
 
-<Scenario parcours="E" episode="19">
+<Scenario parcours="E" episode="13.1" title="Cinq points de moins">
 Yanis push une PR qui dégrade le score Lighthouse de 5 points. Sa CI Lighthouse l'engueule avant le merge. Il identifie : un import statique dans le board. Lazy load → score remonté.
 </Scenario>
 
@@ -104,6 +105,23 @@ Bottlenecks classiques :
 | JS qui retarde le rendu | LCP retardé | défer le JS non critique |
 | Serveur lent (TTFB > 600 ms) | LCP plafonne | cache, edge, DB |
 | Render-blocking CSS | First Paint tard | inliner le CSS critique |
+
+<Scenario parcours="A" episode="13.1" moment="checkpoint" title="L'élément le plus lent de la page">
+Le rapport Lighthouse désigne l'élément LCP : la grande photo de la vitrine, un JPEG de 2,4 Mo exporté tel quel de l'appareil photo de Lina. Pire, Marie lui avait mis `loading="lazy"`, comme à toutes les images : le navigateur attendait la mise en page pour la télécharger.
+
+```html
+<img
+  src="/img/vitrine-1200.avif"
+  srcset="/img/vitrine-600.avif 600w, /img/vitrine-1200.avif 1200w, /img/vitrine-2000.avif 2000w"
+  sizes="(min-width: 64rem) 60rem, 100vw"
+  width="1200" height="800"
+  alt="La vitrine de la boulangerie, pains sur les étagères"
+  fetchpriority="high"
+/>
+```
+
+AVIF et plusieurs tailles : un téléphone télécharge 90 Ko au lieu de 2,4 Mo. `fetchpriority="high"` et l'absence de `loading="lazy"` font partir la requête dès la lecture du HTML. Les 49 autres photos, sous la ligne de flottaison, gardent leur `loading="lazy"`.
+</Scenario>
 
 ### INP — la perception de la fluidité
 
@@ -301,6 +319,83 @@ Et un `lighthouserc.json` avec des budgets durs :
 Une PR qui dépasse ces budgets **ne mergera pas**. C'est l'équivalent perf de tes tests unitaires.
 
 ---
+
+<Scenario parcours="A" episode="13.1" moment="outro" title="1,8 seconde">
+Nouveau passage de Lighthouse, toujours en mobile bridé : LCP à 1,8 s, score de performance à 91. Marie lance aussi axe-core par acquit de conscience et trouve quatre violations introduites avec les photos, dont trois textes alternatifs vides. Elle les corrige dans la foulée.
+
+Mesurer d’abord lui a évité de passer une soirée à optimiser son JavaScript, qui n’y était pour rien.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="13.1"
+  path="/"
+  done={[
+    'Image LCP en AVIF avec srcset et fetchpriority',
+    'Photos hors écran chargées en différé',
+    'LCP mobile de 5,4 s à 1,8 s',
+  ]}
+  todo={[
+    'Textes écrits en dur en français',
+  ]}
+  commit="perf: images du catalogue"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="13.1"
+  path="/planning"
+  done={[
+    'Sélecteur de date chargé à la demande',
+    'Lighthouse mobile revenu à 92',
+  ]}
+  todo={[
+    'Cours en anglais',
+  ]}
+  commit="perf: date picker différé"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="13.1"
+  path="/"
+  done={[
+    'Lighthouse CI : LCP ≤ 2,5 s et performance ≥ 90',
+    'Web Vitals de terrain envoyés au tableau de bord',
+  ]}
+  todo={[
+    'Structure multilingue',
+  ]}
+  commit="ci: budget de performance"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="13.1"
+  path="/demandes"
+  done={[
+    'Profilage avec CPU ralenti et réseau lent',
+    'Feed virtualisé, défilement fluide',
+  ]}
+  todo={[
+    'Traductions et RTL',
+  ]}
+  commit="perf: feed virtualisé"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="13.1"
+  path="/board"
+  done={[
+    'Import statique remplacé par un chargement différé',
+    'Score Lighthouse revenu au niveau',
+  ]}
+  todo={[
+    'Préparation multilingue',
+  ]}
+  commit="perf: chargement différé du board"
+/>
 
 ## Auto-évaluation
 

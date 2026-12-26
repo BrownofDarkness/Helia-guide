@@ -4,6 +4,7 @@ description: PWA avancée (Service Workers, Background Sync, Push), React Native
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -15,23 +16,23 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="23">
+<Scenario parcours="A" episode="16.1" title="Le site comme une app">
 Lina a quelques clients qui veulent installer le site comme une app sur leur smartphone. Marie ajoute un manifeste et un Service Worker basique — sa vitrine devient une <Term>PWA</Term> installable. Pas besoin d'app native pour Lina : la PWA suffit largement.
 </Scenario>
 
-<Scenario parcours="B" episode="22">
+<Scenario parcours="B" episode="16.1" title="80 % de la valeur, 20 % du coût">
 Studio Pulse pourrait avoir une app mobile native. Hugo regarde React Native + Expo. Mais il n'a ni le temps ni le budget. PWA avec push notif (rappel cours J-1) suffit : 80 % de la valeur, 20 % du coût.
 </Scenario>
 
-<Scenario parcours="C" episode="23">
+<Scenario parcours="C" episode="16.1" title="Une PWA pour les livreurs">
 Sami envisage une PWA pour les livreurs vélo (ils consultent leurs créneaux à livrer). Service Worker + offline + push notif = parfait. Pas d'app store, pas de signature, pas de validation — déploiement instantané.
 </Scenario>
 
-<Scenario parcours="D" episode="23">
+<Scenario parcours="D" episode="16.1" title="La PWA au cœur du projet">
 **CoupDeMain DOIT être une PWA mobile** — c'est central. Léa configure le manifeste, les icônes adaptatives, Service Worker via Workbox, push notifications, mode hors-ligne. Score Lighthouse PWA 100. Plus tard, peut-être Capacitor pour publier sur les stores si besoin.
 </Scenario>
 
-<Scenario parcours="E" episode="23">
+<Scenario parcours="E" episode="16.1" title="Le kanban dans le bus">
 Yanis ajoute un Service Worker à Tasky pour que les bénévoles consultent leur kanban dans le bus (offline). Notifications push pour les tâches assignées. Pas besoin d'app native pour le scope asso.
 </Scenario>
 
@@ -429,6 +430,77 @@ Cas particuliers :
 ```
 
 ---
+
+<ProjectSnapshot
+  parcours="A"
+  step="16.1"
+  path="/"
+  done={[
+    'Manifeste et icônes : la boutique s’installe sur l’écran d’accueil',
+    'Service worker qui garde les horaires hors ligne',
+  ]}
+  todo={[
+    'Indicateur d’activité en direct',
+  ]}
+  commit="feat: pwa installable"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="16.1"
+  path="/"
+  done={[
+    'PWA installable',
+    'Rappel J-1 par notification push',
+  ]}
+  todo={[
+    'Places restantes en direct',
+  ]}
+  commit="feat: pwa et rappels"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="16.1"
+  path="/livreurs"
+  done={[
+    'PWA hors ligne pour les livreurs',
+    'Créneaux notifiés en push',
+  ]}
+  todo={[
+    'Suivi de livraison en direct',
+  ]}
+  commit="feat: pwa des livreurs"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="16.1"
+  path="/"
+  done={[
+    'Manifeste, icônes adaptatives et Workbox',
+    'Mode hors ligne et notifications push',
+    'Score Lighthouse PWA de 100',
+  ]}
+  todo={[
+    'Chat temps réel',
+  ]}
+  commit="feat: pwa complète"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="16.1"
+  path="/board"
+  done={[
+    'Kanban consultable hors ligne',
+    'Push pour les tâches assignées',
+  ]}
+  todo={[
+    'Édition simultanée du board',
+  ]}
+  commit="feat: board hors ligne"
+/>
 
 ## Auto-évaluation
 

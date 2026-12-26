@@ -4,6 +4,7 @@ description: Les 10 vulnérabilités web les plus répandues — savoir les nomm
 sidebar:
   order: 1
 ---
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -17,23 +18,23 @@ import { Aside } from '@astrojs/starlight/components';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="9">
+<Scenario parcours="A" episode="12.1" title="Un autre nom dans le panier">
 **Marie** a déployé la première version commande de la Boulangerie de Lina. Une cliente lui envoie un mail : *« je crois qu'il y a un problème, j'ai vu un autre nom dans mon panier après refresh »*. Marie blêmit. Elle sait que c'est sérieux. Elle se plonge dans l'OWASP Top 10 — la liste mondiale de **toutes les façons dont un site se fait pirater**.
 </Scenario>
 
-<Scenario parcours="B" episode="9">
+<Scenario parcours="B" episode="12.1" title="Si quelqu’un essaie de me pirater">
 Studio Pulse approche du go-live. Inès demande à Hugo : *« si quelqu'un essaie de me pirater, qu'est-ce qui peut arriver ? »*. Hugo n'a pas de réponse claire. Il découvre l'OWASP Top 10 et décide de relire son code en se demandant pour chaque endpoint : *« et si quelqu'un essayait ça ? »*.
 </Scenario>
 
-<Scenario parcours="C" episode="9">
+<Scenario parcours="C" episode="12.1" title="Le CRA approche">
 Sami se prépare au lancement de GreenBox. La Loi sur la Cybersécurité (CRA) entre en vigueur progressivement. Stocker des données de paiement = responsabilité énorme. Sami audite GreenBox avec l'OWASP Top 10 comme checklist — un manquement et c'est l'amende RGPD voire pire.
 </Scenario>
 
-<Scenario parcours="D" episode="9">
+<Scenario parcours="D" episode="12.1" title="Changer un ID dans l’URL">
 Léa publie CoupDeMain en bêta. Un voisin malveillant teste les limites : il essaie d'accéder aux messages privés des autres en changeant un ID dans l'URL. Léa découvre IDOR. Elle réalise qu'elle a **dix vecteurs d'attaque** à connaître au minimum — l'OWASP Top 10.
 </Scenario>
 
-<Scenario parcours="E" episode="9">
+<Scenario parcours="E" episode="12.1" title="Dix catégories en deux semaines">
 Yanis voit son tech lead lui dire : *« avant de mettre Tasky en prod pour l'asso, fais-moi un audit OWASP Top 10 — tu vas l'apprendre par cœur en pro de toute façon »*. Yanis ouvre la liste. Dix catégories. Une par jour pendant deux semaines.
 </Scenario>
 
@@ -176,6 +177,29 @@ exec(`convert ${req.body.filename} output.png`);
 - Désactiver les fonctionnalités non utilisées.
 - Différencier strictement **dev / staging / prod**.
 
+<Scenario parcours="A" episode="12.1" moment="checkpoint" title="Le cache qui partageait les paniers">
+Marie reproduit le problème depuis deux navigateurs. Le premier se connecte et ouvre `/panier`. Le second, connecté avec un autre compte, ouvre la même page… et voit le nom de la première cliente.
+
+Le code de la route est juste : il lit bien la session. Mais la page passe par le CDN de l'hébergeur, et Marie a ajouté la semaine précédente un en-tête pour accélérer le site :
+
+```ts
+// Ajouté pour accélérer le site… sur toutes les pages
+c.header('Cache-Control', 'public, max-age=300');
+```
+
+Le CDN a gardé la première version de `/panier` cinq minutes et l'a servie à tout le monde. C'est une **mauvaise configuration de sécurité** (A05) : le code n'a pas de faille, son déploiement si.
+
+```ts
+// Pages publiques : cache partagé autorisé
+app.use('/recettes/*', cacheHeader('public, max-age=300'));
+// Pages personnelles : jamais de cache partagé
+app.use('/panier', cacheHeader('private, no-store'));
+app.use('/compte/*', cacheHeader('private, no-store'));
+```
+
+Elle vide le cache du CDN, écrit à la cliente pour s'excuser, et ajoute la règle à sa checklist de mise en ligne.
+</Scenario>
+
 ## A06 — Vulnerable and Outdated Components
 
 **Problème** : tu utilises une lib avec une CVE connue.
@@ -305,6 +329,83 @@ app.get('/pdf', async (req, res) => {
 | **Burp Suite** | Pentest manuel pro |
 | **gitleaks / trufflehog** | Détection secrets dans le code |
 | **Trivy** | Scan de containers et IaC |
+
+<Scenario parcours="A" episode="12.1" moment="outro" title="Une checklist, pas une intuition">
+Marie relit ensuite ses six routes avec les dix catégories en tête. Elle trouve un deuxième problème, plus discret : le lien magique restait valable après usage. Elle le rend à usage unique.
+
+La sécurité, comprend-elle, ne se vérifie pas une fois. Elle se relit à chaque fonctionnalité, à commencer par celle que Lina réclame : les avis clients.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="12.1"
+  path="/panier"
+  done={[
+    'Pages personnelles en Cache-Control: private, no-store',
+    'Route GET /orders/:id filtrée sur la cliente connectée',
+    'Revue OWASP des six routes',
+  ]}
+  todo={[
+    'Avis clients affichés sans protection',
+  ]}
+  commit="fix: pages personnelles hors cache"
+/>
+
+<ProjectSnapshot
+  parcours="B"
+  step="12.1"
+  path="/"
+  done={[
+    'Chaque endpoint relu avec l’OWASP Top 10',
+    'Contrôle d’accès vérifié sur les réservations',
+  ]}
+  todo={[
+    'Formulaire d’inscription à durcir',
+  ]}
+  commit="sec: revue OWASP"
+/>
+
+<ProjectSnapshot
+  parcours="C"
+  step="12.1"
+  path="/"
+  done={[
+    'Checklist OWASP passée avant le lancement',
+    'Dépendances auditées',
+  ]}
+  todo={[
+    'En-têtes de sécurité',
+  ]}
+  commit="sec: audit de lancement"
+/>
+
+<ProjectSnapshot
+  parcours="D"
+  step="12.1"
+  path="/messages"
+  done={[
+    'IDOR corrigé : propriété vérifiée côté serveur et par RLS',
+    'Identifiants non devinables',
+  ]}
+  todo={[
+    'Contenu des demandes à assainir',
+  ]}
+  commit="fix: contrôle d’accès des messages"
+/>
+
+<ProjectSnapshot
+  parcours="E"
+  step="12.1"
+  path="/"
+  done={[
+    'Audit OWASP rédigé catégorie par catégorie',
+    'Trois corrections livrées',
+  ]}
+  todo={[
+    'Contenu des tâches à échapper',
+  ]}
+  commit="sec: audit OWASP"
+/>
 
 ## Auto-évaluation
 
