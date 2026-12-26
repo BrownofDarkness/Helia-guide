@@ -22,7 +22,11 @@ export default defineConfig({
         src: './src/assets/logo.svg',
         replacesTitle: false,
       },
-      customCss: ['./src/styles/custom.css'],
+      customCss: [
+        '@fontsource-variable/inter',
+        '@fontsource-variable/jetbrains-mono',
+        './src/styles/custom.css',
+      ],
       head: [
         // `rel="icon"` est le standard moderne (Chrome le préfère à shortcut icon).
         // Le `?v=2` casse le cache navigateur lorsqu'on met à jour le SVG.
@@ -59,96 +63,66 @@ export default defineConfig({
         Head: './src/components/StarlightHead.astro',
         ThemeSelect: './src/components/ThemeSelect.astro',
         Footer: './src/components/StarlightFooter.astro',
+        Hero: './src/components/HomeHero.astro',
       },
       sidebar: [
         {
-          label: '📖 Préambule',
-          link: '/00-preambule/',
+          label: 'Commencer',
+          items: [
+            { label: 'Préambule', link: '/00-preambule/' },
+            { label: 'Comment lire ce guide', link: '/00-preambule/conventions/' },
+            { label: 'Les cinq parcours', collapsed: true, autogenerate: { directory: 'fil-rouge' } },
+          ],
         },
         {
-          label: '💾 Axe 1 — Fondations informatiques',
-          collapsed: true,
-          autogenerate: { directory: '01-fondations' },
+          label: 'Fondations',
+          items: [
+            { label: '01 · Fondations informatiques', collapsed: true, autogenerate: { directory: '01-fondations' } },
+            { label: '02 · Comment fonctionne le Web', collapsed: true, autogenerate: { directory: '02-web' } },
+            { label: '03 · Analyse & conception', collapsed: true, autogenerate: { directory: '03-analyse-conception' } },
+            { label: '04 · Outils du développeur', collapsed: true, autogenerate: { directory: '04-outils' } },
+          ],
         },
         {
-          label: '🌐 Axe 2 — Comment fonctionne le Web',
-          collapsed: true,
-          autogenerate: { directory: '02-web' },
+          label: 'Frontend',
+          items: [
+            { label: '05 · HTML & CSS', collapsed: true, autogenerate: { directory: '05-frontend-html-css' } },
+            { label: '06 · JavaScript & TypeScript', collapsed: true, autogenerate: { directory: '06-javascript-typescript' } },
+            { label: '07 · Frameworks frontend', collapsed: true, autogenerate: { directory: '07-frameworks-frontend' } },
+          ],
         },
         {
-          label: '📐 Axe 3 — Analyse & conception',
-          collapsed: true,
-          autogenerate: { directory: '03-analyse-conception' },
+          label: 'Backend & données',
+          items: [
+            { label: '08 · Backend', collapsed: true, autogenerate: { directory: '08-backend' } },
+            { label: '09 · Bases de données', collapsed: true, autogenerate: { directory: '09-bases-de-donnees' } },
+            { label: '10 · BaaS & services managés', collapsed: true, autogenerate: { directory: '10-baas' } },
+          ],
         },
         {
-          label: '🛠 Axe 4 — Outils du développeur',
-          collapsed: true,
-          autogenerate: { directory: '04-outils' },
+          label: 'Industrialisation',
+          items: [
+            { label: '11 · Qualité & tests', collapsed: true, autogenerate: { directory: '11-qualite-tests' } },
+            { label: '12 · Sécurité applicative', collapsed: true, autogenerate: { directory: '12-securite' } },
+            { label: '13 · Performance & accessibilité', collapsed: true, autogenerate: { directory: '13-performance-a11y' } },
+            { label: '14 · DevOps & exploitation', collapsed: true, autogenerate: { directory: '14-devops' } },
+          ],
         },
         {
-          label: '🎨 Axe 5 — Frontend : HTML & CSS',
-          collapsed: true,
-          autogenerate: { directory: '05-frontend-html-css' },
+          label: 'Le métier',
+          items: [
+            { label: '15 · Méthodes & soft skills', collapsed: true, autogenerate: { directory: '15-methodes-soft-skills' } },
+            { label: '16 · Spécialisations', collapsed: true, autogenerate: { directory: '16-specialisations' } },
+            { label: '17 · Carrière & parcours', collapsed: true, autogenerate: { directory: '17-carriere' } },
+          ],
         },
         {
-          label: '⚡ Axe 6 — JavaScript & TypeScript',
-          collapsed: true,
-          autogenerate: { directory: '06-javascript-typescript' },
-        },
-        {
-          label: '⚛ Axe 7 — Frameworks frontend',
-          collapsed: true,
-          autogenerate: { directory: '07-frameworks-frontend' },
-        },
-        {
-          label: '🚀 Axe 8 — Backend (multi-langages)',
-          collapsed: true,
-          autogenerate: { directory: '08-backend' },
-        },
-        {
-          label: '🗄 Axe 9 — Bases de données',
-          collapsed: true,
-          autogenerate: { directory: '09-bases-de-donnees' },
-        },
-        {
-          label: '☁ Axe 10 — BaaS & services managés',
-          collapsed: true,
-          autogenerate: { directory: '10-baas' },
-        },
-        {
-          label: '✅ Axe 11 — Qualité & tests',
-          collapsed: true,
-          autogenerate: { directory: '11-qualite-tests' },
-        },
-        {
-          label: '🔐 Axe 12 — Sécurité applicative',
-          collapsed: true,
-          autogenerate: { directory: '12-securite' },
-        },
-        {
-          label: '📊 Axe 13 — Performance & accessibilité',
-          collapsed: true,
-          autogenerate: { directory: '13-performance-a11y' },
-        },
-        {
-          label: '🚢 Axe 14 — DevOps & exploitation',
-          collapsed: true,
-          autogenerate: { directory: '14-devops' },
-        },
-        {
-          label: '🤝 Axe 15 — Méthodes & soft skills',
-          collapsed: true,
-          autogenerate: { directory: '15-methodes-soft-skills' },
-        },
-        {
-          label: '🔬 Axe 16 — Spécialisations',
-          collapsed: true,
-          autogenerate: { directory: '16-specialisations' },
-        },
-        {
-          label: '💼 Axe 17 — Carrière & parcours',
-          collapsed: true,
-          autogenerate: { directory: '17-carriere' },
+          label: 'Ressources',
+          items: [
+            { label: 'Glossaire', link: '/glossaire/' },
+            { label: 'Pièges réels', link: '/pieges/' },
+            { label: 'À propos', link: '/a-propos/' },
+          ],
         },
       ],
     }),

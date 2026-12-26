@@ -8,8 +8,10 @@ sidebar:
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import ExerciseDownload from '../../../components/ExerciseDownload.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Scenario from '../../../components/Scenario.astro';
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
 
-> 🎯 **Objectif global** : maîtriser les fondations visuelles du web — sémantique, accessibilité, responsive.
+> **Objectif global** : maîtriser les fondations visuelles du web — sémantique, accessibilité, responsive.
 
 ## Prérequis
 
@@ -24,6 +26,60 @@ Axes 1, 2 et 4.
   "Atteindre un score Lighthouse > 95 sur les 4 axes",
   "Choisir entre BEM, ITCSS, utility-first (Tailwind)"
 ]} />
+
+## Le fil rouge de cet axe
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="5" moment="arc" title="La vitrine de la boulangerie de Lina">
+Trois épisodes attendent Marie dans cet axe :
+
+1. **5.1 · Lina ne trouve pas son propre numéro.** Marie restructure une page faite de `<div>` avec les bonnes balises.
+2. **5.2 · « C'est tout gris ».** Grille de pains responsive et palette or et brun en variables CSS.
+3. **5.3 · Le mail de Madame Dupond.** Une cliente malvoyante ne voit pas le bouton : contrastes, clavier, lecteur d'écran.
+
+À la fin de l'axe, la vitrine est en ligne, lisible par tous, et prête à recevoir un panier.
+</Scenario>
+
+<Scenario parcours="B" episode="5" moment="arc" title="La vitrine de Studio Pulse">
+Trois épisodes attendent Hugo dans cet axe :
+
+1. **5.1 · La page du studio.** Présenter le studio, les profs et les cours avec une structure que les lecteurs d'écran comprennent.
+2. **5.2 · Le planning en liste à puces.** Une vraie grille hebdomadaire en CSS Grid et les profils des profs en Flexbox.
+3. **5.3 · « Le bouton est minuscule ».** Taille des cibles tactiles, focus visible, formulaires d'inscription accessibles.
+
+À la fin de l'axe, Inès peut montrer son planning en ligne à ses élèves.
+</Scenario>
+
+<Scenario parcours="C" episode="5" moment="arc" title="Le catalogue de GreenBox">
+Trois épisodes attendent Sami dans cet axe :
+
+1. **5.1 · 200 produits invisibles.** HTML sémantique et données structurées pour que Google comprenne chaque fiche produit.
+2. **5.2 · Un catalogue illisible.** Grille responsive mobile-first, cartes produit et mode sombre.
+3. **5.3 · L'audit RGAA approche.** Viser WCAG 2.2 AA dès la première version plutôt que de corriger après.
+
+À la fin de l'axe, le catalogue est indexable, responsive et prêt pour un audit d'accessibilité.
+</Scenario>
+
+<Scenario parcours="D" episode="5" moment="arc" title="Le fil d'entraide de CoupDeMain">
+Trois épisodes attendent Léa dans cet axe :
+
+1. **5.1 · Une structure limpide.** Des voisins utilisent un lecteur d'écran ou un vieux mobile : la structure doit être irréprochable.
+2. **5.2 · Le feed sur mobile.** Cartes de demandes, tags colorés par type, mode sombre par défaut.
+3. **5.3 · Ceux qui ont le plus besoin de l'app.** Navigation clavier complète, contrastes, focus visibles partout.
+
+À la fin de l'axe, le fil d'entraide est utilisable par tous les voisins, y compris les plus âgés.
+</Scenario>
+
+<Scenario parcours="E" episode="5" moment="arc" title="Le tableau kanban de Tasky">
+Trois épisodes attendent Yanis dans cet axe :
+
+1. **5.1 · Propre dès le premier commit.** Page de connexion et tableau kanban en HTML pur, avec de vrais `<button>`.
+2. **5.2 · Trois colonnes côte à côte.** À faire, en cours, terminé : la mise en page du kanban et les thèmes clair et sombre.
+3. **5.3 · Déplacer une tâche au clavier.** Le cas difficile du glisser-déposer accessible.
+
+À la fin de l'axe, l'interface de Tasky est prête à recevoir sa logique en JavaScript.
+</Scenario>
 
 ## Contenu de l'axe
 

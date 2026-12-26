@@ -43,7 +43,7 @@ const id = `mermaid-${Math.random().toString(36).slice(2, 10)}`;
       startOnLoad: false,
       theme: currentMermaidTheme(),
       themeVariables: {
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: "'Inter Variable', system-ui, sans-serif",
         fontSize: '14px',
       },
       flowchart: { useMaxWidth: true, htmlLabels: true },
@@ -126,9 +126,10 @@ const id = `mermaid-${Math.random().toString(36).slice(2, 10)}`;
   .diagram .mermaid {
     display: flex;
     justify-content: center;
-    background: var(--sl-color-gray-7, #f6f6f6);
-    border-radius: 0.5rem;
-    padding: 1rem;
+    background: var(--h-surface);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius);
+    padding: 1.25rem;
     overflow-x: auto;
   }
   .diagram .mermaid svg {
@@ -136,22 +137,21 @@ const id = `mermaid-${Math.random().toString(36).slice(2, 10)}`;
     height: auto;
   }
   .diagram .diagram-loading {
-    font-family: ui-monospace, monospace;
+    font-family: var(--h-font-mono);
     font-size: 0.85em;
     white-space: pre;
-    color: var(--sl-color-gray-3, #666);
+    color: var(--h-ink-3);
     margin: 0;
   }
   .diagram figcaption {
     font-size: 0.85em;
-    color: var(--sl-color-gray-2, #555);
-    margin-top: 0.5rem;
-    font-style: italic;
+    color: var(--h-ink-3);
+    margin-top: 0.6rem;
   }
   :global(.diagram .mermaid[data-rendered='error']::before) {
-    content: '⚠️ Erreur de rendu Mermaid — code source ci-dessous';
+    content: 'Erreur de rendu du schéma — code source ci-dessous';
     display: block;
-    color: var(--sl-color-orange, orange);
+    color: var(--h-warning);
     margin-bottom: 0.5rem;
   }
 </style>

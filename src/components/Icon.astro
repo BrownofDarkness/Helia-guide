@@ -1,0 +1,47 @@
+---
+/**
+ * Icon — icône Lucide (SVG) unique pour tout le site.
+ *
+ * Remplace les emojis : rendu identique sur tous les OS, suit `currentColor`
+ * (donc le thème clair/sombre), et reste muet pour les lecteurs d'écran
+ * sauf si un `label` est fourni.
+ *
+ * Usage :
+ *   <Icon name="wheat" />
+ *   <Icon name="clock" size={16} label="Durée de lecture" />
+ *
+ * `name` est le nom kebab-case de lucide.dev (ex. "book-open", "triangle-exclamation-point").
+ */
+import { icons } from '@lucide/astro';
+
+interface Props {
+  name: string;
+  size?: number;
+  strokeWidth?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 18, strokeWidth = 1.75, label, class: className } = Astro.props;
+
+const pascal = name
+  .split('-')
+  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+  .join('');
+
+const Component = (icons as Record<string, any>)[pascal];
+if (!Component) {
+  throw new Error(`[Icon] icône Lucide inconnue : "${name}" (cherché "${pascal}")`);
+}
+
+const a11y = label
+  ? { role: 'img', 'aria-label': label }
+  : { 'aria-hidden': true as const, focusable: 'false' };
+---
+
+<Component
+  size={size}
+  stroke-width={strokeWidth}
+  class:list={['icon', className]}
+  {...a11y}
+/>

@@ -1,87 +1,133 @@
 ---
-title: 🥖 Marie · La Boulangerie de Lina
+title: Marie · La Boulangerie de Lina
 description: Marie, en reconversion, aide sa sœur Lina à mettre sa boulangerie artisanale en ligne. E-commerce local et chaleureux.
 sidebar:
   order: 1
   label: Marie
 ---
 
+import PersonaHeader from '../../../components/PersonaHeader.astro';
+import PersonaJourney from '../../../components/PersonaJourney.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-## Le pitch
+<PersonaHeader
+  parcours="A"
+  quote="Les gens passent devant en vélo et ne savent pas si je suis ouverte."
+/>
 
-**Marie**, 32 ans, ex-prof d'histoire en reconversion. Sa **sœur Lina** tient une petite boulangerie artisanale dans le 11ᵉ arrondissement de Paris. Le bouche-à-oreille marche bien, mais Lina perd des clients qui *« passent en vélo et ne savent pas si elle est ouverte »*. Marie se propose de faire le site.
+## Le point de départ
 
-Elle débute en code, mais elle a **un mois de congés** devant elle et un compte GitHub fraîchement créé.
+Marie a 32 ans et elle vient de quitter l'enseignement. Dix ans à expliquer la Révolution française à des classes de quatrième, et l'envie, de plus en plus pressante, de fabriquer quelque chose de ses mains. Elle s'est inscrite sur GitHub un dimanche soir, sans trop savoir ce qu'elle y ferait.
 
-## Le projet : « La Boulangerie de Lina »
+L'occasion arrive par sa sœur. **Lina** tient une petite boulangerie artisanale dans le 11ᵉ arrondissement de Paris : levain maison, farines d'un moulin du Loiret, une file d'attente le samedi matin. Le bouche-à-oreille fonctionne, mais Lina perd des clients qu'elle ne voit jamais, ceux qui passent en vélo, cherchent ses horaires sur leur téléphone, ne trouvent rien et vont ailleurs.
 
-| | |
+Marie a un mois de congés devant elle. Elle propose de faire le site. Elle ne sait pas encore qu'il deviendra un vrai service de click & collect, avec un panier, des paiements en ligne et un écran où Lina suit ses commandes du jour.
+
+## Le projet
+
+| Aspect | Choix |
 |---|---|
-| **Type** | Site e-commerce local + click & collect |
-| **Cible** | Habitants du quartier (4-5 km autour) |
-| **Volume** | ~ 30-50 commandes/jour à l'objectif |
-| **Stack frontend** | Astro pour la vitrine, React pour le panier |
-| **Stack backend** | Hono (Node 24) |
+| **Type** | Site vitrine, puis e-commerce local en click & collect |
+| **Cible** | Les habitants du quartier, dans un rayon de 4 à 5 km |
+| **Objectif** | 30 à 50 commandes par jour |
+| **Frontend** | Astro pour la vitrine, React pour le panier |
+| **Backend** | Hono (Node 24) |
 | **Base de données** | Postgres + Drizzle |
-| **Auth** | Better Auth (email + magic link) |
+| **Authentification** | Better Auth (e-mail + lien magique) |
 | **Paiement** | Stripe |
 | **Hébergement** | Vercel + Neon |
 
-## L'arc narratif (axes 5 à 8)
+## Le parcours, épisode par épisode
 
-### Axe 5 — Vitrine HTML / CSS
+Chaque épisode ouvre un chapitre du guide. Marie y rencontre un problème réel ; le chapitre t'apprend ce qu'il faut pour le résoudre ; elle l'applique, et le projet avance.
 
-| Sous-axe | Épisode |
-|---|---|
-| 5.1 HTML | Marie maquette la page d'accueil, la liste des produits, la page de contact. Premier piège : `<div>` partout, des textes sans hiérarchie. Lina ne retrouve pas son téléphone. |
-| 5.2 CSS | Marie aligne les cartes produits avec Flexbox. Découvre Grid pour la galerie. Apprend les variables CSS pour les couleurs de la boulangerie (or et brun). |
-| 5.3 Accessibilité | Une amie de Lina, malvoyante, n'arrive pas à lire les prix. Marie corrige les contrastes et les labels. |
+<PersonaJourney
+  parcours="A"
+  axes={[
+    {
+      axe: 5,
+      title: 'La vitrine en HTML et CSS',
+      href: '/05-frontend-html-css/',
+      episodes: [
+        { id: '5.1', title: 'Lina ne trouve pas son propre numéro', text: 'Une page faite de div, restructurée avec les bonnes balises. Le téléphone devient cliquable sur mobile.', href: '/05-frontend-html-css/01-html/' },
+        { id: '5.2', title: '« C’est tout gris et tout est collé à gauche »', text: 'Une grille de pains responsive sans media query, et la palette or et brun dans des variables CSS.', href: '/05-frontend-html-css/02-css/' },
+        { id: '5.3', title: 'Le mail de Madame Dupond', text: 'Une cliente malvoyante ne voit pas le bouton de commande. Contrastes, clavier, lecteur d’écran.', href: '/05-frontend-html-css/03-accessibilite/' },
+      ],
+    },
+    {
+      axe: 6,
+      title: 'Le panier en JavaScript',
+      href: '/06-javascript-typescript/',
+      episodes: [
+        { id: '6.1', title: 'Le bouton qui ne fait rien', text: 'Premières fonctions, manipulation du DOM, état du panier en mémoire.', href: '/06-javascript-typescript/01-javascript/' },
+        { id: '6.2', title: 'Trois secondes de silence', text: 'Le formulaire de contact part, mais rien ne le montre. fetch, await et un état de chargement.', href: '/06-javascript-typescript/02-async/' },
+        { id: '6.3', title: 'Le panier disparaît au rechargement', text: 'Persister avec localStorage, puis la géolocalisation pour suggérer la boutique.', href: '/06-javascript-typescript/03-apis-navigateur/' },
+        { id: '6.4', title: 'Un pain sans prix', text: 'Un produit sans prix passe en production. Marie ajoute des types TypeScript : plus jamais.', href: '/06-javascript-typescript/04-typescript/' },
+      ],
+    },
+    {
+      axe: 7,
+      title: 'Passer à un framework',
+      href: '/07-frameworks-frontend/',
+      episodes: [
+        { id: '7.1', title: 'Le panier, nid à bugs', text: 'Marie comprend pourquoi les frameworks existent.', href: '/07-frameworks-frontend/01-concepts-communs/' },
+        { id: '7.2', title: 'Migration progressive', text: 'Le panier passe en React, la vitrine reste en Astro.', href: '/07-frameworks-frontend/02-react/' },
+        { id: '7.3', title: 'Et Vue, et Svelte ?', text: 'Marie compare, puis garde React : elle y a déjà investi du temps.', href: '/07-frameworks-frontend/03-alternatives/' },
+        { id: '7.4', title: 'Le blog des recettes', text: 'Lina veut publier ses recettes. Rendu serveur et SEO avec un méta-framework.', href: '/07-frameworks-frontend/04-meta-frameworks/' },
+        { id: '7.5', title: 'De 280 à 80 Ko', text: 'Le bundle initial fond, Lighthouse remonte de 67 à 94.', href: '/07-frameworks-frontend/05-outils-build/' },
+        { id: '7.6', title: 'Trois composants partagés', text: 'Tailwind v4, et des Button, Card et Input réutilisés partout.', href: '/07-frameworks-frontend/06-design-systems/' },
+      ],
+    },
+    {
+      axe: 8,
+      title: 'Un vrai backend',
+      href: '/08-backend/',
+      episodes: [
+        { id: '8.0', title: 'Voir les commandes en direct', text: 'localStorage ne suffit plus : Lina doit recevoir les commandes.', href: '/08-backend/00-concepts-communs/' },
+        { id: '8.1', title: 'L’API des commandes', text: 'POST /orders, GET /orders/:id et la première migration de schéma.', href: '/08-backend/01-nodejs-typescript/' },
+        { id: '8.2', title: 'Comptes clients', text: 'Inscription, lien magique, cookie HttpOnly et SameSite.' },
+        { id: '8.3', title: 'L’écran de Lina', text: 'Lina se connecte sur /admin, voit ses commandes du jour et les marque « prêtes à retirer ».' },
+      ],
+    },
+    {
+      axe: 12,
+      kind: 'incident',
+      title: 'Un commentaire piégé',
+      href: '/12-securite/01-owasp/',
+      episodes: [
+        { id: '12', title: 'Du JavaScript dans un avis client', text: 'Quelqu’un tente d’injecter un script dans le formulaire de commentaires. Marie découvre le XSS.' },
+      ],
+    },
+    {
+      axe: 13,
+      kind: 'incident',
+      title: 'Cinquante photos de pains',
+      href: '/13-performance-a11y/02-frontend/',
+      episodes: [
+        { id: '13', title: 'Six secondes de chargement', text: 'Le LCP grimpe à 6 s. Conversion en AVIF et srcset, puis un audit axe-core qui révèle 4 violations.' },
+      ],
+    },
+    {
+      axe: 14,
+      kind: 'incident',
+      title: 'Déployer sans y penser',
+      href: '/14-devops/01-cicd/',
+      episodes: [
+        { id: '14', title: 'Un push, une mise en ligne', text: 'Pipeline GitHub Actions et déploiement automatique sur Vercel.' },
+      ],
+    },
+  ]}
+/>
 
-### Axe 6 — JavaScript
-
-| Sous-axe | Épisode |
-|---|---|
-| 6.1 JS essentiel | Le bouton « Ajouter au panier » ne fait rien. Marie écrit ses premières fonctions, manipule le DOM, gère l'état du panier en mémoire. |
-| 6.2 Async | Le formulaire de contact envoie l'email, mais l'utilisateur n'a aucun feedback pendant 3 secondes. Marie découvre `fetch` + `await` + état loading. |
-| 6.3 APIs navigateur | Le panier disparaît au refresh. Marie persiste avec `localStorage`. Plus tard : géolocalisation pour suggérer les boutiques proches. |
-| 6.4 TypeScript | Le panier accepte des produits sans prix → bug en prod. Marie ajoute des types. Plus jamais. |
-
-### Axe 7 — Frameworks frontend
-
-| Sous-axe | Épisode |
-|---|---|
-| 7.1 Concepts communs | La page panier est devenue un nid à bugs. Marie comprend pourquoi les frameworks existent. |
-| 7.2 React | Migration progressive : la page panier en React, le reste reste en Astro. |
-| 7.3 Alternatives | Marie évalue Vue et Svelte pour Lina. Garde React parce qu'elle a déjà investi le temps. |
-| 7.4 Méta-frameworks | Lina veut un blog des recettes. Marie ajoute Next.js pour le SSR + le SEO. |
-| 7.5 Outils de build | Le bundle initial passe de 280 KB à 80 KB. Lighthouse remonte de 67 à 94. |
-| 7.6 Design systems | Marie pose Tailwind v4 + 3 composants partagés (Button, Card, Input). |
-
-### Axe 8 — Backend
-
-| Sous-axe | Épisode |
-|---|---|
-| 8.0 Concepts communs | Lina veut voir ses commandes en temps réel. Il faut un vrai backend, plus juste localStorage. |
-| 8.1 Node + Hono | Marie écrit l'API : `POST /orders`, `GET /orders/:id`. Première migration de schéma. |
-| 8.2 Auth + sécu | Inscription clients, magic link Better Auth, cookie HttpOnly + SameSite. |
-| 8.3 Backoffice | Lina se connecte sur `/admin`, voit ses commandes du jour, change le statut « prêt à retirer ». |
-
-## Incidents naturels qu'on rencontre plus loin
-
-- **Axe 12 sécu** : un client malveillant tente d'injecter du JS dans le formulaire commentaire ; Marie comprend ce qu'est XSS.
-- **Axe 13 perf** : Lina ajoute 50 photos de pains. Le LCP grimpe à 6 s. Marie convertit en AVIF + `srcset`.
-- **Axe 13 a11y** : RGAA reste à valider — Marie passe axe-core et corrige 4 violations.
-- **Axe 14 DevOps** : pipeline GitHub Actions, déploiement Vercel sur push.
-- **Axe 16** : pour le **temps réel** (chat avec Lina) et le **mobile PWA**, Marie bascule sur le parcours **Léa** plus complet sur ce sujet.
-
-## Pourquoi Marie te conviendrait
-
-- Tu aimes les **histoires personnelles** plutôt que les abstractions corporate.
-- Tu es **débutant total** et tu veux un personnage qui débute aussi.
-- Tu es à l'aise avec un projet **local et concret** (e-commerce de quartier).
-- Tu n'as pas l'ambition d'aller toucher au real-time ou à l'IA tout de suite.
-
-<Aside type="tip">
-À tout moment, tu peux basculer sur un autre parcours via les onglets en haut de chaque page — tu ne « perds » rien. Le contenu technique est le même, seul l'angle narratif change.
+<Aside type="note" title="Et après l'axe 14 ?">
+Pour le temps réel (un chat avec Lina) et l'application mobile, Marie passe le relais au [parcours de Léa](/fil-rouge/lea/), plus complet sur ces sujets.
 </Aside>
+
+## Pourquoi suivre Marie
+
+- Tu préfères les **histoires concrètes** aux exemples abstraits.
+- Tu **débutes complètement** et tu veux un personnage qui débute aussi.
+- Un projet **local et tangible** te motive davantage qu'une start-up imaginaire.
+- Le temps réel et l'IA peuvent attendre : tu veux d'abord des bases solides.
+
+Tu peux changer de personnage à tout moment, depuis le bouton en bas à droite de chaque page. Le contenu technique reste le même : seul le projet change.

@@ -1,0 +1,132 @@
+---
+/**
+ * PersonaJourney — frise des épisodes d'un personnage, groupés par axe.
+ *
+ * Usage :
+ *   <PersonaJourney parcours="A" axes={[
+ *     { axe: 5, title: 'La vitrine', href: '/05-frontend-html-css/', episodes: [
+ *       { id: '5.1', title: '…', text: '…', href: '/05-…/01-html/' },
+ *     ]},
+ *   ]} />
+ */
+import Icon from './Icon.astro';
+import type { ParcoursId } from '../data/personas';
+import { AXES } from '../data/axes';
+
+interface Episode {
+  id: string;
+  title: string;
+  text: string;
+  href?: string;
+}
+interface AxeArc {
+  axe: number;
+  title: string;
+  href?: string;
+  kind?: 'arc' | 'incident';
+  episodes: Episode[];
+}
+interface Props {
+  parcours: ParcoursId;
+  axes: AxeArc[];
+}
+
+const { parcours, axes } = Astro.props;
+---
+
+<ol class="journey not-content" data-parcours={parcours}>
+  {axes.map((a) => {
+    const meta = AXES.find((x) => x.num === a.axe);
+    return (
+      <li class:list={['jr-axe', a.kind === 'incident' && 'is-incident']}>
+        <span class="jr-node" aria-hidden="true">
+          {meta && <Icon name={meta.icon} size={16} />}
+        </span>
+        <div class="jr-content">
+          <p class="jr-axe-label">
+            Axe {a.axe}
+            {a.kind === 'incident' && <span class="jr-tag">Incident</span>}
+          </p>
+          <h3>{a.href ? <a href={a.href}>{a.title}</a> : a.title}</h3>
+          <ul class="jr-episodes">
+            {a.episodes.map((e) => (
+              <li>
+                <span class="jr-ep-id">{e.id}</span>
+                <span class="jr-ep-body">
+                  <strong>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</strong>
+                  <span>{e.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .journey { list-style: none; margin: 2rem 0; padding: 0; position: relative; }
+  .journey::before {
+    content: '';
+    position: absolute;
+    left: 1.05rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(var(--persona), color-mix(in oklab, var(--persona) 10%, transparent));
+    border-radius: 2px;
+  }
+  .jr-axe { position: relative; display: flex; gap: 1.1rem; margin: 0 0 1.75rem; }
+  .jr-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--h-surface);
+    border: 2px solid var(--persona);
+    color: var(--persona);
+  }
+  .is-incident .jr-node { border-style: dashed; color: var(--h-ink-3); border-color: var(--h-border-strong); }
+  .jr-content { flex: 1; min-width: 0; padding-top: 0.15rem; }
+  .jr-axe-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--h-font-mono);
+    font-size: 0.75rem;
+    color: var(--h-ink-3);
+  }
+  .jr-tag {
+    font-family: var(--h-font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--h-radius-full);
+    background: var(--h-warning-soft);
+    color: var(--h-warning);
+  }
+  .jr-content h3 { margin: 0.15rem 0 0.6rem; font-size: 1.08rem; letter-spacing: -0.01em; }
+  .jr-content h3 a { color: var(--h-ink); text-decoration: none; }
+  .jr-content h3 a:hover { color: var(--h-accent); }
+  .jr-episodes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .jr-episodes li {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius);
+    background: var(--h-surface);
+  }
+  .jr-ep-id { font-family: var(--h-font-mono); font-size: 0.78rem; font-weight: 600; color: color-mix(in oklab, var(--persona) 70%, var(--h-ink)); padding-top: 0.1rem; min-width: 2rem; }
+  .jr-ep-body { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.9rem; line-height: 1.5; color: var(--h-ink-2); }
+  .jr-ep-body strong { color: var(--h-ink); font-weight: 600; }
+  .jr-ep-body a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 0.2em; }
+  .jr-ep-body a:hover { color: var(--h-accent); }
+</style>

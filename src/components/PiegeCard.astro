@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 /**
  * Carte d'affichage d'un Piège dans la page /pieges/.
  * Lit les champs string (Markdown simple) du data/pieges.ts.
@@ -60,7 +61,7 @@ function md(text: string): string {
   data-search={`${piege.title} ${piege.symptom} ${piege.cause}`.toLowerCase()}
 >
   <summary class="pitfall-summary">
-    <span class="pitfall-icon" aria-hidden="true">🪤</span>
+    <Icon name="triangle-exclamation-point" size={18} />
     <span class="pitfall-title">
       <strong>{piege.title}</strong>
     </span>
@@ -72,16 +73,16 @@ function md(text: string): string {
       aria-label="Lien direct vers ce piège"
       title="Lien direct"
       onclick="event.stopPropagation();"
-    >🔗</a>
+    ><Icon name="link" size={14} /></a>
   </summary>
   <div class="pitfall-body">
-    <h4>🩹 Symptôme</h4>
+    <h4>Symptôme</h4>
     <Fragment set:html={md(piege.symptom)} />
-    <h4>🔍 Cause</h4>
+    <h4>Cause</h4>
     <Fragment set:html={md(piege.cause)} />
-    <h4>🩺 Fix</h4>
+    <h4>Fix</h4>
     <Fragment set:html={md(piege.fix)} />
-    <h4>🧠 Leçon</h4>
+    <h4>Leçon</h4>
     <Fragment set:html={md(piege.lesson)} />
   </div>
 </details>

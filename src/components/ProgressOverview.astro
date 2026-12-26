@@ -5,9 +5,9 @@
  */
 ---
 
-<section class="progress-overview" hidden id="progress-overview" aria-live="polite">
+<section class="progress-overview not-content" hidden id="progress-overview" aria-live="polite">
   <div class="progress-overview-header">
-    <h2 class="progress-overview-title">📊 Ta progression</h2>
+    <h2 class="progress-overview-title">Ta progression</h2>
     <button type="button" class="progress-reset" id="progress-reset" aria-label="Réinitialiser ma progression">
       Réinitialiser
     </button>
@@ -37,7 +37,7 @@
 <script is:inline>
   (function () {
     const STORAGE_KEY = 'guideProgress';
-    const TOTAL_PAGES_ESTIMATE = 117;
+    const TOTAL_PAGES_ESTIMATE = 118;
     const TOTAL_AXES = 17;
 
     function loadVisited() {
@@ -114,86 +114,32 @@
 
 <style>
   .progress-overview {
-    margin: 1.5rem 0 2rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.6rem;
-    background: var(--sl-color-gray-7, var(--sl-color-bg));
+    margin: 0 0 2rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
   }
-  .progress-overview-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
-  }
-  .progress-overview-title {
-    margin: 0;
-    font-size: 1.05rem;
-  }
+  .progress-overview-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
+  .progress-overview-title { margin: 0; font-size: 1rem; letter-spacing: -0.01em; }
   .progress-reset {
+    min-height: 32px;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-sm);
+    background: transparent;
+    color: var(--h-ink-3);
+    font: inherit;
     font-size: 0.78rem;
-    padding: 0.3rem 0.65rem;
-    border: 1px solid var(--sl-color-gray-5);
-    background: var(--sl-color-bg);
-    border-radius: 0.35rem;
-    color: var(--sl-color-gray-2);
     cursor: pointer;
-    transition: color 120ms ease, border-color 120ms ease;
   }
-  .progress-reset:hover {
-    color: var(--sl-color-accent);
-    border-color: var(--sl-color-accent);
-  }
-
-  .progress-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
-  }
-  .progress-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0.5rem;
-    border-radius: 0.4rem;
-    background: var(--sl-color-bg);
-  }
-  .progress-stat-value {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--sl-color-accent);
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-  }
-  .progress-stat-label {
-    font-size: 0.75rem;
-    color: var(--sl-color-gray-2);
-    margin-top: 0.2rem;
-  }
-
-  .progress-bar {
-    height: 6px;
-    background: var(--sl-color-gray-6);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 0.5rem;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--sl-color-accent) 0%, var(--sl-color-accent-high) 100%);
-    border-radius: 999px;
-    transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .progress-hint {
-    margin: 0;
-    font-size: 0.82rem;
-    color: var(--sl-color-gray-2);
-  }
-
-  @media (max-width: 480px) {
-    .progress-stats { grid-template-columns: 1fr; }
-  }
+  .progress-reset:hover { color: var(--h-ink); border-color: var(--h-border-strong); }
+  .progress-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+  .progress-stat { display: flex; flex-direction: column; gap: 0.15rem; }
+  .progress-stat-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--h-ink); }
+  .progress-stat-label { font-size: 0.78rem; color: var(--h-ink-3); }
+  .progress-bar { height: 4px; border-radius: 99px; background: var(--h-surface-2); overflow: hidden; margin-bottom: 0.6rem; }
+  .progress-bar-fill { height: 100%; width: 0; border-radius: 99px; background: var(--h-accent); transition: width 500ms var(--h-ease-out); }
+  .progress-hint { margin: 0; font-size: 0.82rem; color: var(--h-ink-3); }
+  @media (max-width: 30rem) { .progress-stats { grid-template-columns: 1fr; } }
 </style>

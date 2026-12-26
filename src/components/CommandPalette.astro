@@ -7,45 +7,34 @@
  * - 5 raccourcis + 17 axes
  * - Recherche Pagefind dynamique au-delà de 2 chars (build prod uniquement)
  */
+import Icon from './Icon.astro';
+import { AXES as AXES_DATA } from '../data/axes';
+
 const SHORTCUTS = [
-  { id: 'home',      icon: '🏠', label: 'Accueil',         hint: "Page d'accueil",          href: '/' },
-  { id: 'preamble',  icon: '📖', label: 'Préambule',       hint: 'Comment lire ce guide',   href: '/00-preambule/' },
-  { id: 'fil',       icon: '🎭', label: 'Fil rouge',       hint: '5 parcours immersifs',    href: '/fil-rouge/' },
-  { id: 'glossaire', icon: '📚', label: 'Glossaire',       hint: '280 termes techniques',   href: '/glossaire/' },
-  { id: 'pieges',    icon: '🪤', label: 'Pièges réels',    hint: '32 bugs à éviter',        href: '/pieges/' },
+  { id: 'home',      icon: 'house',       label: 'Accueil',      hint: "Page d'accueil",        href: '/' },
+  { id: 'preamble',  icon: 'book-open',   label: 'Préambule',    hint: 'Comment lire ce guide', href: '/00-preambule/' },
+  { id: 'fil',       icon: 'users-round', label: 'Fil rouge',    hint: '5 parcours immersifs',  href: '/fil-rouge/' },
+  { id: 'glossaire', icon: 'library-big', label: 'Glossaire',    hint: '280 termes techniques', href: '/glossaire/' },
+  { id: 'pieges',    icon: 'triangle-exclamation-point', label: 'Pièges réels', hint: '32 bugs à éviter', href: '/pieges/' },
 ];
 
-const AXES = [
-  { num: 1,  icon: '💾', title: 'Fondations informatiques',     href: '/01-fondations/' },
-  { num: 2,  icon: '🌐', title: 'Comment fonctionne le Web',     href: '/02-web/' },
-  { num: 3,  icon: '📐', title: 'Analyse & conception',          href: '/03-analyse-conception/' },
-  { num: 4,  icon: '🛠', title: 'Outils du développeur',          href: '/04-outils/' },
-  { num: 5,  icon: '🎨', title: 'Frontend : HTML & CSS',          href: '/05-frontend-html-css/' },
-  { num: 6,  icon: '⚡', title: 'JavaScript & TypeScript',         href: '/06-javascript-typescript/' },
-  { num: 7,  icon: '⚛',  title: 'Frameworks frontend',            href: '/07-frameworks-frontend/' },
-  { num: 8,  icon: '🚀', title: 'Backend (multi-langages)',        href: '/08-backend/' },
-  { num: 9,  icon: '🗄', title: 'Bases de données',                href: '/09-bases-de-donnees/' },
-  { num: 10, icon: '☁',  title: 'BaaS & services managés',         href: '/10-baas/' },
-  { num: 11, icon: '✅', title: 'Qualité & tests',                href: '/11-qualite-tests/' },
-  { num: 12, icon: '🔐', title: 'Sécurité applicative',            href: '/12-securite/' },
-  { num: 13, icon: '📊', title: 'Performance & accessibilité',    href: '/13-performance-a11y/' },
-  { num: 14, icon: '🚢', title: 'DevOps & exploitation',           href: '/14-devops/' },
-  { num: 15, icon: '🤝', title: 'Méthodes & soft skills',          href: '/15-methodes-soft-skills/' },
-  { num: 16, icon: '🔬', title: 'Spécialisations',                 href: '/16-specialisations/' },
-  { num: 17, icon: '💼', title: 'Carrière & parcours',             href: '/17-carriere/' },
-];
+const AXES = AXES_DATA.map((a) => ({ num: a.num, icon: a.icon, title: a.title, href: `/${a.slug}/` }));
 
 const ACTIONS = [
-  { id: 'toggle-theme',   icon: '🌓', label: 'Basculer le thème',        hint: 'Clair ↔ Sombre' },
-  { id: 'reset-progress', icon: '🔄', label: 'Réinitialiser la progression', hint: 'Efface les pages lues' },
-  { id: 'copy-url',       icon: '📋', label: "Copier l'URL courante",     hint: 'Dans le presse-papier' },
+  { id: 'toggle-theme',   icon: 'sun-moon',       label: 'Basculer le thème',            hint: 'Clair ↔ Sombre' },
+  { id: 'reset-progress', icon: 'rotate-ccw',     label: 'Réinitialiser la progression', hint: 'Efface les pages lues' },
+  { id: 'copy-url',       icon: 'clipboard-copy', label: "Copier l'URL courante",        hint: 'Dans le presse-papier' },
+];
+
+const ICON_NAMES = [
+  ...new Set([...SHORTCUTS, ...AXES, ...ACTIONS].map((i) => i.icon).concat(['file-text', 'search-x'])),
 ];
 ---
 
 <dialog id="cmdk-dialog" class="cmdk" aria-label="Palette de commandes">
   <div class="cmdk-container">
     <div class="cmdk-input-wrap">
-      <span class="cmdk-icon" aria-hidden="true">🔍</span>
+      <span class="cmdk-icon"><Icon name="search" size={18} /></span>
       <input
         id="cmdk-input"
         type="search"
@@ -74,10 +63,13 @@ const ACTIONS = [
     id="cmdk-data"
     set:html={JSON.stringify({ shortcuts: SHORTCUTS, axes: AXES, actions: ACTIONS })}
   />
+  {ICON_NAMES.map((name) => (
+    <template data-cmdk-icon={name}><Icon name={name} size={17} /></template>
+  ))}
 </dialog>
 
 <button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Ouvrir la palette de commandes">
-  <span class="cmdk-trigger-icon" aria-hidden="true">🔍</span>
+  <span class="cmdk-trigger-icon"><Icon name="search" size={15} /></span>
   <span class="cmdk-trigger-label">Rechercher…</span>
   <kbd class="cmdk-trigger-kbd"><span class="cmdk-trigger-mod">⌘</span>K</kbd>
 </button>
@@ -386,6 +378,11 @@ const ACTIONS = [
     section: string;
   };
 
+  function iconSvg(name: string): string {
+    const tpl = document.querySelector<HTMLTemplateElement>(`template[data-cmdk-icon="${name}"]`);
+    return tpl ? tpl.innerHTML : '';
+  }
+
   const RECENT_KEY = 'guideRecentPages';
   const MAX_RECENTS = 5;
 
@@ -532,7 +529,7 @@ const ACTIONS = [
         .filter((d) => !known.has(d.url) && !known.has(d.url.replace(/\/$/, '')))
         .map((d) => ({
           id: 'pf-' + d.url,
-          icon: '📄',
+          icon: 'file-text',
           label: d.meta.title || d.url,
           hint: d.excerpt.replace(/<[^>]+>/g, '').slice(0, 90),
           href: d.url,
@@ -545,7 +542,7 @@ const ACTIONS = [
   function renderEmpty(container: HTMLElement) {
     container.innerHTML = `
       <div class="cmdk-empty">
-        <span class="cmdk-empty-icon">🔎</span>
+        <span class="cmdk-empty-icon">${iconSvg('search-x')}</span>
         <div class="cmdk-empty-text">Aucun résultat. Essaye un autre terme.</div>
       </div>`;
   }
@@ -578,7 +575,7 @@ const ACTIONS = [
         const icon = document.createElement('span');
         icon.className = 'cmdk-item-icon';
         icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = it.icon;
+        icon.innerHTML = iconSvg(it.icon);
         node.appendChild(icon);
 
         const content = document.createElement('span');

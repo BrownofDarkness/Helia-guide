@@ -10,6 +10,8 @@ import Quiz from '../../../components/Quiz.astro';
 import Scenario from '../../../components/Scenario.astro';
 import ScenarioTabs from '../../../components/ScenarioTabs.astro';
 import Term from '../../../components/Term.astro';
+import Challenge from '../../../components/Challenge.astro';
+import ProjectSnapshot from '../../../components/ProjectSnapshot.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
@@ -17,27 +19,29 @@ import Level from '../../../components/Level.astro';
 
 <ScenarioTabs />
 
-<Scenario parcours="A" episode="3">
-Marie reçoit un mail d'une cliente fidèle de Lina, **Madame Dupond, 78 ans, malvoyante** : « J'ai voulu commander, mais sur l'écran je ne distingue pas le bouton "valider". Le texte est trop pâle. ». Marie réalise qu'elle code pour **elle**, pas pour ses utilisateurs. Elle va apprendre WCAG 2.2 AA, tester avec un lecteur d'écran, et corriger ses contrastes. C'est court, c'est rentable, et ça change la vie de Madame Dupond.
+<Scenario parcours="A" episode="5.3" title="Le mail de Madame Dupond">
+Le mail arrive un mardi matin, transféré par Lina avec un simple « tu peux regarder ? » : *« J'ai voulu commander, mais je ne distingue pas le bouton "valider". Le texte est trop pâle. »* Madame Dupond a 78 ans, elle est malvoyante, et elle achète son pain chez Lina depuis l'ouverture.
+
+Marie relit sa page et comprend qu'elle a codé pour elle-même : un grand écran, de bons yeux, une souris. Cette semaine, elle apprend à vérifier ce qu'elle ne voit pas : le contraste, le clavier, et ce qu'entend une personne qui utilise un lecteur d'écran.
 </Scenario>
 
-<Scenario parcours="B" episode="3">
+<Scenario parcours="B" episode="5.3">
 Une élève d'Inès appelle : « impossible de cocher "yoga prénatal" dans le formulaire d'inscription, je suis sur smartphone, le bouton est minuscule ». Hugo découvre la **target size 24×24** de WCAG 2.2 et le focus visible. Il apprend aussi qu'**aria-label** sans contexte n'aide personne — il préfère utiliser des balises sémantiques natives.
 </Scenario>
 
-<Scenario parcours="C" episode="3">
+<Scenario parcours="C" episode="5.3">
 Sami sait que son catalogue va passer un audit RGAA externe (l'EAA entre en vigueur, son cabinet d'avocat l'a alerté). Il vise **WCAG 2.2 niveau AA** dès la V1 — moins cher que de patcher après. Il code avec axe DevTools ouvert en permanence et teste systématiquement à la souris ET au clavier ET avec NVDA.
 </Scenario>
 
-<Scenario parcours="D" episode="3">
+<Scenario parcours="D" episode="5.3">
 Plusieurs voisins de Léa sont âgés ou en situation de handicap — c'est même **eux qui ont le plus besoin de CoupDeMain** pour demander de l'aide. Si l'app n'est pas accessible, Léa rate sa cible. Elle vise WCAG AA strict : navigation clavier complète, NVDA-friendly, contrastes ≥ 4.5:1, focus visibles partout.
 </Scenario>
 
-<Scenario parcours="E" episode="3">
+<Scenario parcours="E" episode="5.3">
 Yanis sait que dans une vraie boîte, l'a11y est **non négociable** sur les apps internes (loi française, EAA, etc.). Il code Tasky comme s'il devait passer un audit interne. Le drag & drop kanban devient son cas dur : comment **déplacer une tâche au clavier seul** ? Il découvre les patterns ARIA et la lib `dnd-kit`.
 </Scenario>
 
-> 🎯 **Objectif** : produire des sites utilisables par les **15 % de personnes** ayant une situation de handicap (visuel, moteur, cognitif, auditif). Et accessoirement : **tu y gagnes en SEO et en UX pour tout le monde**.
+> **Objectif** : produire des sites utilisables par les **15 % de personnes** ayant une situation de handicap (visuel, moteur, cognitif, auditif). Et accessoirement : **tu y gagnes en SEO et en UX pour tout le monde**.
 
 <ObjectiveList items={[
   "Comprendre les 4 principes WCAG (POUR : Perceptible, Opérable, compréhensible, Robuste)",
@@ -97,17 +101,33 @@ WCAG AA exige :
 - **Composants UI et éléments graphiques** : **≥ 3:1**
 
 ```css
-/* ❌ Insuffisant : 3.4:1 */
+/* Insuffisant : 3.5:1 */
 body { color: #888; background: #fff; }
 
-/* ✅ AA : 4.5:1 */
-body { color: #595959; background: #fff; }
+/* AA : 4.5:1 */
+body { color: #767676; background: #fff; }
 
-/* ✅ AAA : 7:1 */
-body { color: #333; background: #fff; }
+/* AAA : 7:1 */
+body { color: #595959; background: #fff; }
 ```
 
 **Outils** : [Stark](https://www.getstark.co/), [Coolors contrast checker](https://coolors.co/contrast-checker), DevTools Chrome (color picker affiche le ratio).
+
+<Scenario parcours="A" episode="5.3" moment="checkpoint" title="3,64 au lieu de 4,5">
+Marie ouvre les DevTools, clique sur la couleur du bouton « Précommander » et lit le verdict : texte blanc sur `--dore` (`#b7791f`), **ratio 3,64:1**. Il faut 4,5:1. Les prix, en doré sur le fond crème, font pire : 3,44:1.
+
+Elle ne change pas de palette, elle change de rôle : le doré devient une couleur de décor (filets, icônes), et les textes importants passent en `--croute`.
+
+```css
+.btn-commander {
+  background: var(--croute);  /* #8a4b1f : 6,76:1 avec du blanc */
+  color: #fff;
+}
+.prix { color: var(--croute); } /* 6,39:1 sur le fond crème */
+```
+
+La page reste aux couleurs de la boulangerie. Madame Dupond, elle, voit enfin le bouton.
+</Scenario>
 
 ### 3. Navigation 100 % clavier (Opérable)
 
@@ -123,7 +143,7 @@ Tous les éléments interactifs doivent être atteignables et utilisables au cla
 }
 
 /* JAMAIS ça */
-*:focus { outline: none; }   /* ❌ tu casses l'accessibilité */
+*:focus { outline: none; }   /* À éviter : tu casses l'accessibilité */
 ```
 
 ### 4. Skip links (Opérable)
@@ -157,17 +177,17 @@ Pour permettre aux utilisateurs clavier d'éviter de re-tabber dans la nav à ch
 ### 5. Labels associés aux inputs (Compréhensible)
 
 ```html
-<!-- ✅ Bon -->
+<!-- Bon -->
 <label for="email">E-mail</label>
 <input id="email" type="email" required />
 
-<!-- ✅ Aussi bon -->
+<!-- Aussi bon -->
 <label>
   E-mail
   <input type="email" required />
 </label>
 
-<!-- ❌ Mauvais : placeholder ≠ label -->
+<!-- Mauvais : placeholder ≠ label -->
 <input type="email" placeholder="E-mail" />
 ```
 
@@ -223,6 +243,29 @@ button, .btn {
 ```
 
 Pour les utilisateurs avec troubles vestibulaires, animations rapides = vertige.
+
+<Challenge id="5-3-audit-clavier" title="Audit en dix minutes, sans souris" time="10 min">
+Prends une page que tu as construite (ou n'importe quel site que tu utilises souvent) et fais ces trois tests, en notant chaque problème :
+
+1. **Débranche la souris.** Avec Tab, Maj+Tab, Entrée et Espace, peux-tu atteindre et utiliser chaque lien, bouton et champ ? Vois-tu toujours où est le focus ?
+2. **Zoome à 200 %.** Le texte reste-t-il lisible sans défilement horizontal ?
+3. **Vérifie trois contrastes** dans les DevTools : le texte courant, un bouton, un texte secondaire (gris clair, placeholder).
+
+Classe ensuite tes problèmes : lesquels se corrigent en une ligne de CSS, lesquels demandent de changer le HTML ?
+
+<Fragment slot="hint">
+Dans Chrome, inspecte un élément, clique sur le petit carré de couleur de la propriété `color` : le sélecteur affiche le ratio de contraste et deux lignes AA/AAA. Pour le zoom, Ctrl + (ou Cmd + sur Mac) jusqu'à 200 %.
+</Fragment>
+
+<Fragment slot="solution">
+Sur la plupart des sites, tu trouveras au moins un de ces quatre problèmes :
+
+- **Focus invisible** : un `outline: none` hérité d'un reset CSS. Correction en une ligne : une règle `:focus-visible`.
+- **Élément inatteignable** : un `<div onclick>` à la place d'un `<button>`. Correction dans le HTML.
+- **Texte gris trop clair** (placeholders, mentions) : remonte la couleur à au moins `#767676` sur fond blanc.
+- **Défilement horizontal au zoom** : une largeur fixe en `px`. Remplace-la par `max-width` et des unités relatives.
+</Fragment>
+</Challenge>
 
 ## Tester l'accessibilité
 
@@ -327,7 +370,7 @@ Mais **les tooltips sont fragiles côté a11y** (mobile, navigation clavier…).
 
 ## Erreurs à ne jamais commettre
 
-| ❌ Erreur | Pourquoi |
+| Erreur | Pourquoi |
 |-----------|----------|
 | `outline: none` sans alternative | Cassé pour les utilisateurs clavier |
 | `<div onclick>` au lieu de `<button>` | Pas de focus, pas de Espace/Entrée, pas accessible |
@@ -337,6 +380,30 @@ Mais **les tooltips sont fragiles côté a11y** (mobile, navigation clavier…).
 | Texte mince et clair sur fond clair | Contraste insuffisant |
 | Animations qui bougent en permanence | Vestibulaire + distraction |
 | Boutons qui font moins de 24×24 px | Touch impossible sur mobile |
+
+<Scenario parcours="A" episode="5.3" moment="outro" title="Ce que Marie retient de l'axe 5">
+Marie a refait le parcours de commande les yeux fermés, avec le lecteur d'écran NVDA, puis au clavier seul. Elle a trouvé deux autres problèmes que personne ne lui avait signalés : une image de croissant sans `alt`, et un focus invisible sur les liens du pied de page. Lighthouse affiche désormais **100 en accessibilité**.
+
+Elle répond à Madame Dupond, qui commande le samedi suivant, en ligne. La vitrine est finie : structurée, habillée, lisible par tous. Mais Lina pose déjà la question suivante : *« Et le panier ? Les gens peuvent ajouter des pains et payer ? »* Pour ça, il faut que la page réagisse. Rendez-vous à l'axe 6, avec JavaScript.
+</Scenario>
+
+<ProjectSnapshot
+  parcours="A"
+  step="5.3"
+  path="/"
+  done={[
+    'Vitrine complète : structure sémantique, grille responsive, palette en variables',
+    'Contrastes conformes WCAG AA sur tous les textes et boutons',
+    'Parcours de commande utilisable au clavier et au lecteur d’écran',
+    'Lighthouse : 100 en accessibilité',
+  ]}
+  todo={[
+    'Le bouton « Ajouter au panier » ne fait encore rien (axe 6)',
+    'Pas de sauvegarde du panier entre deux visites',
+    'Pas encore de vrai backend pour recevoir les commandes (axe 8)',
+  ]}
+  commit="fix(a11y): contrastes AA, focus visible, alt manquants"
+/>
 
 ## Auto-évaluation
 

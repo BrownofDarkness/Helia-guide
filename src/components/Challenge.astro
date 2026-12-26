@@ -1,0 +1,186 @@
+---
+/**
+ * Challenge — mini-défi pratique à faire dans son éditeur, en 5 à 20 minutes.
+ *
+ * Énoncé dans le slot par défaut, indice et solution repliés dans des slots
+ * nommés. Le lecteur peut marquer le défi comme réussi (mémorisé localement).
+ * Si `parcours` est fourni, le défi n'apparaît que pour ce personnage.
+ *
+ * Usage (MDX) :
+ *   <Challenge id="5-1-semantique" title="Remplace les div" time="10 min">
+ *     Énoncé…
+ *     <Fragment slot="hint">Indice…</Fragment>
+ *     <Fragment slot="solution">Solution…</Fragment>
+ *   </Challenge>
+ */
+import Icon from './Icon.astro';
+import type { ParcoursId } from '../data/personas';
+
+interface Props {
+  id: string;
+  title: string;
+  time?: string;
+  parcours?: ParcoursId;
+}
+
+const { id, title, time, parcours } = Astro.props;
+const hasHint = Astro.slots.has('hint');
+const hasSolution = Astro.slots.has('solution');
+---
+
+<section
+  class:list={['challenge', parcours && 'scenario']}
+  data-parcours={parcours}
+  data-challenge={id}
+  aria-labelledby={`ch-${id}`}
+>
+  <header class="ch-head not-content">
+    <span class="ch-badge"><Icon name="swords" size={18} /></span>
+    <div class="ch-titles">
+      <p class="h-eyebrow">Défi{time && <> · {time}</>}</p>
+      <h4 id={`ch-${id}`}>{title}</h4>
+    </div>
+    <span class="ch-done-flag" hidden><Icon name="circle-check" size={16} /> Réussi</span>
+  </header>
+
+  <div class="ch-body">
+    <slot />
+  </div>
+
+  {hasHint && (
+    <details class="ch-fold">
+      <summary><Icon name="lightbulb" size={16} /> Un indice<Icon name="chevron-right" size={16} class="ch-chev" /></summary>
+      <div class="ch-fold-body"><slot name="hint" /></div>
+    </details>
+  )}
+  {hasSolution && (
+    <details class="ch-fold">
+      <summary><Icon name="eye" size={16} /> Voir une solution<Icon name="chevron-right" size={16} class="ch-chev" /></summary>
+      <div class="ch-fold-body"><slot name="solution" /></div>
+    </details>
+  )}
+
+  <footer class="ch-foot not-content">
+    <button type="button" class="ch-toggle h-btn h-btn-ghost" aria-pressed="false">
+      <Icon name="check" size={15} /> <span class="ch-toggle-label">J’ai réussi ce défi</span>
+    </button>
+  </footer>
+</section>
+
+<style>
+  .challenge {
+    margin: 2rem 0;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    overflow: hidden;
+  }
+  .ch-head { display: flex; align-items: center; gap: 0.8rem; padding: 1.1rem 1.25rem 0.4rem; }
+  .ch-badge {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--h-radius-sm);
+    background: var(--h-accent-soft);
+    color: var(--h-accent);
+    flex-shrink: 0;
+  }
+  .ch-titles { flex: 1; min-width: 0; }
+  .ch-titles .h-eyebrow { margin: 0; }
+  .ch-titles h4 { margin: 0.1rem 0 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .ch-done-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--h-radius-full);
+    background: var(--h-success-soft);
+    color: var(--h-success);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .ch-done-flag[hidden] { display: none; }
+
+  .ch-body { padding: 0.4rem 1.25rem 0.9rem; }
+  .ch-body :global(> :first-child) { margin-top: 0; }
+  .ch-body :global(> :last-child) { margin-bottom: 0; }
+
+  .challenge .ch-fold {
+    border: 0;
+    border-top: 1px solid var(--h-border);
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .challenge .ch-fold > summary { padding-block: 0; margin: 0; }
+  .challenge .ch-fold > summary > :global(*) { margin: 0; }
+  .challenge .ch-fold > summary::before { display: none; content: none; }
+  .challenge .ch-fold > summary::marker { content: ''; }
+  .ch-fold summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--h-ink-2);
+    cursor: pointer;
+    list-style: none;
+  }
+  .ch-fold summary::-webkit-details-marker { display: none; }
+  .ch-fold summary:hover { color: var(--h-ink); background: var(--h-surface-2); }
+  .ch-fold :global(.ch-chev) { margin-left: auto; color: var(--h-ink-3); transition: transform var(--h-dur) var(--h-ease-out); }
+  .ch-fold[open] :global(.ch-chev) { transform: rotate(90deg); }
+  .ch-fold-body { padding: 0.25rem 1.25rem 1rem; }
+  .ch-fold-body :global(> :first-child) { margin-top: 0; }
+
+  .ch-foot { display: flex; justify-content: flex-end; padding: 0.75rem 1.25rem; border-top: 1px solid var(--h-border); background: var(--h-bg); }
+  .ch-toggle[aria-pressed='true'] { border-color: var(--h-success); color: var(--h-success); background: var(--h-success-soft); }
+</style>
+
+<script>
+  const KEY = 'guideChallenges';
+
+  function load(): Set<string> {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function save(set: Set<string>) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify([...set]));
+    } catch {}
+  }
+
+  function render(el: HTMLElement, done: boolean) {
+    const btn = el.querySelector<HTMLButtonElement>('.ch-toggle')!;
+    btn.setAttribute('aria-pressed', String(done));
+    btn.querySelector('.ch-toggle-label')!.textContent = done ? 'Réussi — annuler' : 'J’ai réussi ce défi';
+    el.querySelector<HTMLElement>('.ch-done-flag')!.hidden = !done;
+  }
+
+  function init() {
+    const doneSet = load();
+    document.querySelectorAll<HTMLElement>('.challenge[data-challenge]').forEach((el) => {
+      const id = el.dataset.challenge!;
+      render(el, doneSet.has(id));
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.querySelector('.ch-toggle')!.addEventListener('click', () => {
+        const set = load();
+        if (set.has(id)) set.delete(id);
+        else set.add(id);
+        save(set);
+        render(el, set.has(id));
+      });
+    });
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
