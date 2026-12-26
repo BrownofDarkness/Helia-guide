@@ -198,6 +198,40 @@ Encore expérimental — à valider sur ton cas d'usage avant prod.
 
 C'est la réponse de Vue à la pression perf de Svelte/Solid : rendu brutal **sans abandonner** l'écosystème Vue.
 
+<Scenario parcours="E" episode="7.3" moment="checkpoint" title="Le filtre du board en Vue">
+Par curiosité, Yanis réécrit le filtre du board en Vue 3, la stack d'une autre équipe de sa boîte :
+
+```vue
+<script setup>
+import { computed, ref } from 'vue';
+
+const props = defineProps({ taches: Array });
+const colonne = ref('toutes');
+const visibles = computed(() =>
+  colonne.value === 'toutes'
+    ? props.taches
+    : props.taches.filter((t) => t.colonne === colonne.value)
+);
+</script>
+
+<template>
+  <label>
+    Colonne
+    <select v-model="colonne">
+      <option value="toutes">Toutes</option>
+      <option value="a-faire">À faire</option>
+      <option value="en-cours">En cours</option>
+    </select>
+  </label>
+  <ul>
+    <li v-for="t in visibles" :key="t.id">{{ t.titre }}</li>
+  </ul>
+</template>
+```
+
+`computed` joue le rôle de `useMemo`, sans tableau de dépendances : Vue suit tout seul ce que la fonction lit. Il garde React pour Tasky (les bénévoles qui reprendront le code le connaissent), mais il saura relire une pull request en Vue.
+</Scenario>
+
 ## Svelte 5 — la performance sans douleur
 
 | | |
@@ -234,6 +268,58 @@ C'est la réponse de Vue à la pression perf de Svelte/Solid : rendu brutal **sa
 ```
 
 C'est **ultra lisible**. Pas de hooks, pas de `useEffect`, pas de re-render mental — la variable change, ce qui dépend d'elle se met à jour. Point.
+
+<Scenario parcours="B" episode="7.3" moment="checkpoint" title="La carte du cours en Svelte 5">
+Hugo réécrit sa carte de créneau en Svelte 5 pour comparer :
+
+```svelte
+<script>
+  let { creneau, onreserver } = $props();
+  const restantes = $derived(creneau.capacite - creneau.reservees);
+</script>
+
+<article>
+  <h3>{creneau.titre}</h3>
+  <p>{restantes} places</p>
+  <button disabled={restantes === 0} onclick={() => onreserver(creneau.id)}>
+    Réserver
+  </button>
+</article>
+```
+
+Pas de `memo`, pas de `useCallback` : le compilateur sait que seul le texte des places dépend de `restantes`. C'est plus court, et il est un peu jaloux. Mais réécrire tout Studio Pulse lui coûterait trois semaines, et le freelance qui reprendra peut-être le site trouvera plus facilement un développeur React. Il note la comparaison et reste sur React.
+</Scenario>
+
+<Scenario parcours="D" episode="7.3" moment="checkpoint" title="Une décision écrite">
+Léa hésite vraiment : Svelte serait plus léger sur les téléphones d'entrée de gamme de ses voisins. Pour ne pas rouvrir le débat tous les mois, elle rédige un **ADR** (Architecture Decision Record) dans le dépôt :
+
+```md
+# ADR 003 — Framework du front
+
+Statut : accepté, le 12 mars
+
+## Contexte
+PWA mobile, chat collaboratif en CRDT, téléphones d'entrée de gamme.
+
+## Options
+React 19, Svelte 5.
+
+## Décision
+React 19.
+
+## Raisons
+Liaisons Yjs et Liveblocks maintenues pour React, Radix UI pour l'accessibilité,
+React déjà pratiqué en projet de fac.
+
+## Conséquences
+Bundle plus lourd : compensé par le découpage par route (épisode 7.5).
+
+## À revoir si
+Les outils CRDT publient des liaisons Svelte maintenues.
+```
+
+Dans six mois, quand un contributeur demandera « pourquoi pas Svelte ? », la réponse tiendra en un lien.
+</Scenario>
 
 ## Solid — les performances brutales
 
@@ -337,6 +423,21 @@ import { produits } from '../data/produits';
 ```
 
 `client:idle` hydrate le panier quand le navigateur a fini le travail prioritaire. Les pages « À propos » et « Horaires » ne chargent plus aucun script.
+</Scenario>
+
+<Scenario parcours="C" episode="7.3" moment="checkpoint" title="Une grille pondérée">
+Sami a construit le même catalogue en une journée avec chaque framework. Plutôt que de choisir à l'intuition, il note chaque critère de 1 à 5 et le pondère selon son importance pour GreenBox :
+
+| Critère | Poids | React 19 | Vue 3 | Svelte 5 |
+|---|---|---|---|---|
+| Rendu serveur et SEO | 3 | 5 | 4 | 4 |
+| Écosystème i18n et paiement | 2 | 5 | 4 | 3 |
+| Poids du bundle | 2 | 3 | 4 | 5 |
+| Recruter un développeur à Paris | 2 | 5 | 3 | 2 |
+| Plaisir à écrire | 1 | 3 | 4 | 5 |
+| **Total pondéré** | | **44** | **38** | **37** |
+
+Svelte gagne sur deux critères, React sur ceux qui pèsent le plus pour une entreprise qui devra recruter. La grille ne décide pas à sa place, mais elle rend le choix discutable avec un associé, critère par critère.
 </Scenario>
 
 ## Tableau de décision

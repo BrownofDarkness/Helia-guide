@@ -146,6 +146,35 @@ GET /tasks?status=done&sort=-created_at&page=2&limit=20
 }
 ```
 
+<Scenario parcours="C" episode="8.0" moment="checkpoint" title="Commander deux fois sans payer deux fois">
+Sur un réseau mobile, la réponse à `POST /orders` peut se perdre alors que la commande a bien été créée. Le client réessaie, et la cliente est débitée deux fois. Sami rend la création **idempotente** avec une clé fournie par le client :
+
+```ts
+app.post('/orders', async (c) => {
+  const cle = c.req.header('Idempotency-Key');
+  if (!cle) return c.json({ erreur: 'En-tête Idempotency-Key requis' }, 400);
+
+  const existante = await db.query.commandes.findFirst({
+    where: eq(commandes.cleIdempotence, cle),
+  });
+  if (existante) return c.json(existante, 200); // même réponse, rien de recréé
+
+  const [commande] = await db
+    .insert(commandes)
+    .values({ ...donnees, cleIdempotence: cle }) // colonne UNIQUE
+    .returning();
+  return c.json(commande, 201);
+});
+```
+
+```js
+// Côté client : une clé par tentative de commande, réutilisée à chaque nouvel essai
+const cle = crypto.randomUUID();
+```
+
+La contrainte `UNIQUE` sur la colonne couvre le dernier cas : deux essais qui arrivent exactement en même temps. Le second échoue à l'insertion au lieu de créer un doublon. C'est le mécanisme qu'utilise l'API de Stripe.
+</Scenario>
+
 ### Versioning
 
 3 façons de versionner une API :
@@ -362,6 +391,52 @@ function canEditTask(user: User, task: Task): boolean {
 }
 ```
 
+<Scenario parcours="D" episode="8.0" moment="checkpoint" title="Lire un message, si on en fait partie">
+Un rôle ne suffit pas pour les messages privés : tous les voisins ont le même. La règle dépend de la ressource, c'est de l'ABAC. Léa l'écrit directement dans la requête :
+
+```ts
+app.get('/messages/:id', async (c) => {
+  const moi = c.get('user').id;
+
+  const message = await db.query.messages.findFirst({
+    where: and(
+      eq(messages.id, c.req.param('id')),
+      or(eq(messages.expediteurId, moi), eq(messages.destinataireId, moi))
+    ),
+  });
+
+  if (!message) return c.json({ erreur: 'Introuvable' }, 404);
+  return c.json(message);
+});
+```
+
+Filtrer dans la requête plutôt qu'après coup garantit qu'un message d'un autre ne quitte jamais la base. À l'axe 9, elle ajoutera une seconde barrière : des politiques RLS dans Postgres, pour qu'un oubli dans le code ne suffise pas à ouvrir la porte.
+</Scenario>
+
+<Scenario parcours="E" episode="8.0" moment="checkpoint" title="Une permission par route">
+Yanis reprend la table de permissions de l'épisode 6.4 (président = `admin`, coach = `editor`, bénévole = `viewer`) et en fait un middleware :
+
+```ts
+import { createMiddleware } from 'hono/factory';
+
+type Variables = { user: { id: string; role: Role } };
+
+const exiger = (action: Action) =>
+  createMiddleware<{ Variables: Variables }>(async (c, next) => {
+    const user = c.get('user');
+    if (!user) return c.json({ erreur: 'Non connecté' }, 401);
+    if (!peut(user.role, action)) return c.json({ erreur: 'Action non autorisée' }, 403);
+    await next();
+  });
+
+app.post('/taches', exiger('creer'), creerTache);
+app.patch('/taches/:id/assignation', exiger('assigner'), assignerTache);
+app.delete('/taches/:id', exiger('supprimer'), supprimerTache);
+```
+
+Chaque route déclare ce qu'elle exige, et la règle vit à un seul endroit. Le jour où l'association crée un rôle « trésorier », il modifiera la table de permissions, pas quinze routes.
+</Scenario>
+
 ## E. Tâches asynchrones et messagerie
 
 ### Pourquoi sortir du cycle requête-réponse ?
@@ -420,6 +495,38 @@ new Worker('emails', async (job) => {
   await sendEmail(job.data.userId);
 }, { connection: { host: 'localhost', port: 6379 } });
 ```
+
+<Scenario parcours="B" episode="8.0" moment="checkpoint" title="Un webhook traité une seule fois">
+Stripe peut envoyer le même évènement plusieurs fois : c'est documenté. Sans précaution, une élève recevrait deux carnets de dix cours. Hugo vérifie la signature, puis mémorise chaque évènement traité :
+
+```ts
+app.post('/webhooks/stripe', async (c) => {
+  const signature = c.req.header('stripe-signature');
+  const corps = await c.req.text(); // le texte brut : la signature porte sur ces octets exacts
+
+  let event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(corps, signature!, env.STRIPE_WEBHOOK_SECRET);
+  } catch {
+    return c.text('Signature invalide', 400);
+  }
+
+  const nouveaux = await db
+    .insert(evenementsTraites)
+    .values({ id: event.id }) // clé primaire
+    .onConflictDoNothing()
+    .returning();
+  if (nouveaux.length === 0) return c.text('Déjà traité', 200);
+
+  if (event.type === 'checkout.session.completed') {
+    await activerCarnet(event.data.object);
+  }
+  return c.text('ok', 200);
+});
+```
+
+Répondre 200 à un doublon est important : un code d'erreur ferait réessayer Stripe pendant trois jours. Lire le corps avec `c.req.json()` puis le resérialiser casserait la signature : il faut le texte exact.
+</Scenario>
 
 ## F. Logs, erreurs, configuration
 

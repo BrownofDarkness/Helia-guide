@@ -393,6 +393,65 @@ export function Boutique({ produits }) {
 Passer la fonction `chargerPanier` à `useState`, sans l'appeler, évite de relire `localStorage` à chaque rendu. Et la fonction `ajouter` de l'épisode 6.1, qui renvoyait un nouveau tableau, est exactement ce que React attend.
 </Scenario>
 
+<Scenario parcours="B" episode="7.2" moment="checkpoint" title="Mesurer avant de mémoïser">
+Le Profiler des React DevTools montre que cliquer sur un filtre redessine les quarante cartes du planning. Hugo mémoïse ce qui coûte, et seulement ça :
+
+```jsx
+import { memo, useCallback, useMemo, useState } from 'react';
+
+const CarteCreneau = memo(function CarteCreneau({ creneau, onReserver }) {
+  const restantes = creneau.capacite - creneau.reservees;
+  return (
+    <article>
+      <h3>{creneau.titre}</h3>
+      <p>{restantes} places</p>
+      <button disabled={restantes === 0} onClick={() => onReserver(creneau.id)}>Réserver</button>
+    </article>
+  );
+});
+
+export function Planning({ creneaux, reserver }) {
+  const [type, setType] = useState('tous');
+  const visibles = useMemo(
+    () => (type === 'tous' ? creneaux : creneaux.filter((c) => c.type === type)),
+    [creneaux, type]
+  );
+  const onReserver = useCallback((id) => reserver(id), [reserver]);
+
+  return visibles.map((c) => <CarteCreneau key={c.id} creneau={c} onReserver={onReserver} />);
+}
+```
+
+`memo` ne sert à rien si la fonction `onReserver` change à chaque rendu : d'où le `useCallback`. Le React Compiler, activable sur un projet React 19, fait ce travail automatiquement ; Hugo préfère d'abord comprendre ce qu'il automatise.
+</Scenario>
+
+<Scenario parcours="E" episode="7.2" moment="checkpoint" title="Un board qu’on déplace au clavier">
+Yanis remplace son glisser-déposer natif par dnd-kit, qui gère la souris, le tactile **et** le clavier avec les mêmes évènements :
+
+```jsx
+import {
+  DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors,
+} from '@dnd-kit/core';
+
+export function Board({ colonnes, deplacer }) {
+  const capteurs = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
+
+  return (
+    <DndContext
+      sensors={capteurs}
+      onDragEnd={({ active, over }) => {
+        if (over) deplacer(active.id, over.id); // tâche, colonne cible
+      }}
+    >
+      {colonnes.map((c) => <Colonne key={c.id} colonne={c} />)}
+    </DndContext>
+  );
+}
+```
+
+Chaque `Colonne` appelle `useDroppable({ id })`, chaque `Carte` `useDraggable({ id })`. Au clavier : Espace pour saisir une carte, flèches pour la déplacer, Espace pour la poser. dnd-kit annonce chaque étape aux lecteurs d'écran, ce que Yanis faisait à la main à l'épisode 5.3.
+</Scenario>
+
 ## Server Components (RSC) — le grand changement
 
 Depuis Next.js 13 + React 19, **par défaut**, les composants sont **Server Components** : ils s'exécutent sur le serveur, n'envoient **pas leur JS** au client.
@@ -448,6 +507,42 @@ export default async function Page() {
 ```
 
 **Règle pratique** : commence en Server Component, ajoute `'use client'` **uniquement quand tu as besoin** de hooks ou d'événements DOM.
+
+<Scenario parcours="C" episode="7.2" moment="checkpoint" title="Une fiche produit sans JavaScript">
+Chaque fiche produit est un Server Component : elle lit la base sur le serveur et n'envoie que du HTML. Seul le bouton « Ajouter au panier » est un composant client.
+
+```jsx
+// app/produits/[slug]/page.jsx — Server Component
+import { eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { produits } from '@/db/schema';
+import { BoutonAjouter } from './BoutonAjouter';
+
+export default async function PageProduit({ params }) {
+  const { slug } = await params;
+  const produit = await db.query.produits.findFirst({ where: eq(produits.slug, slug) });
+
+  return (
+    <article>
+      <h1>{produit.nom}</h1>
+      <p>{produit.description}</p>
+      <BoutonAjouter produitId={produit.id} />
+    </article>
+  );
+}
+```
+
+```jsx
+// app/produits/[slug]/BoutonAjouter.jsx
+'use client';
+export function BoutonAjouter({ produitId }) {
+  const ajouter = useAjouterAuPanier(); // useMutation de TanStack Query
+  return <button onClick={() => ajouter.mutate(produitId)}>Ajouter au panier</button>;
+}
+```
+
+La frontière `'use client'` est la décision importante : tout ce qui est importé depuis ce fichier part chez le client. Sami la place le plus bas possible dans l'arbre.
+</Scenario>
 
 ## Suspense et streaming
 
@@ -635,6 +730,37 @@ const [lignes, dispatch] = useReducer(panierReducer, undefined, chargerPanier);
 Le reducer ne dépend pas de React : on le teste avec trois lignes de Vitest, sans rendre un seul composant.
 </Fragment>
 </Challenge>
+
+<Scenario parcours="D" episode="7.2" moment="checkpoint" title="React branché sur le CRDT">
+Le feed vit dans un document Yjs partagé, pas dans React. Léa expose ce store externe à React avec `useSyncExternalStore` :
+
+```js
+// feedStore.js
+const demandes = ydoc.getArray('demandes');
+let instantane = demandes.toArray();
+
+export const feedStore = {
+  lire: () => instantane,
+  abonner(rappel) {
+    const surChangement = () => {
+      instantane = demandes.toArray(); // nouvelle référence seulement si ça change
+      rappel();
+    };
+    demandes.observe(surChangement);
+    return () => demandes.unobserve(surChangement);
+  },
+};
+```
+
+```jsx
+import { useSyncExternalStore } from 'react';
+import { feedStore } from './feedStore';
+
+export const useFeed = () => useSyncExternalStore(feedStore.abonner, feedStore.lire);
+```
+
+Le piège : `lire` doit renvoyer **la même** référence tant que rien n'a changé. Un `demandes.toArray()` appelé directement dans `lire` créerait un nouveau tableau à chaque appel, et React bouclerait à l'infini.
+</Scenario>
 
 ## Tester un composant — Vitest + Testing Library
 

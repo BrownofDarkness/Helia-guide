@@ -200,6 +200,56 @@ import * as Dialog from '@radix-ui/react-dialog';
 
 Composants couverts : Dialog, Dropdown, Select, Tabs, Tooltip, Popover, Accordion, Toast, etc.
 
+<Scenario parcours="B" episode="7.6" moment="checkpoint" title="Confirmer une réservation">
+Hugo veut une confirmation avant chaque réservation. Radix UI fournit le comportement (focus piégé dans la fenêtre, Échap pour fermer, retour du focus sur le bouton d'origine), Tailwind l'apparence :
+
+```jsx
+import * as Dialog from '@radix-ui/react-dialog';
+
+export function ConfirmerReservation({ cours, onConfirmer }) {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <button className="btn-primaire">Réserver</button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 bg-black/40" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(28rem,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6">
+          <Dialog.Title className="text-lg font-semibold">Confirmer la réservation</Dialog.Title>
+          <Dialog.Description>
+            {cours.titre}, {cours.horaire}. Annulation gratuite jusqu'à 24 h avant.
+          </Dialog.Description>
+          <div className="mt-6 flex justify-end gap-2">
+            <Dialog.Close asChild><button className="btn-secondaire">Annuler</button></Dialog.Close>
+            <button className="btn-primaire" onClick={onConfirmer}>Confirmer</button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+```
+
+`Dialog.Title` et `Dialog.Description` sont reliés à la fenêtre par les bons attributs ARIA : le lecteur d'écran annonce le titre et le texte à l'ouverture.
+</Scenario>
+
+<Scenario parcours="D" episode="7.6" moment="checkpoint" title="Un panneau latéral, en sombre">
+Le détail d'une demande s'ouvre dans un panneau qui glisse depuis la droite. C'est le même `Dialog` de Radix, positionné autrement :
+
+```jsx
+<Dialog.Content
+  className="fixed inset-y-0 right-0 w-full max-w-md overflow-y-auto bg-white p-6
+             text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100
+             motion-safe:animate-slide-in"
+>
+  <Dialog.Title>{demande.titre}</Dialog.Title>
+  {/* … */}
+</Dialog.Content>
+```
+
+La variante `dark:` de Tailwind v4 suit `prefers-color-scheme` par défaut : aucun réglage n'est nécessaire pour respecter le choix du téléphone. `motion-safe:` n'anime le panneau que si l'utilisateur n'a pas demandé à réduire les animations, un réglage fréquent chez les personnes sujettes au vertige.
+</Scenario>
+
 ## shadcn/ui — la révolution 2024+
 
 shadcn/ui n'est **pas** une lib npm classique. C'est un **catalogue de composants** que tu **copies** dans ton projet.
@@ -246,6 +296,32 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 ```
 
 C'est devenu le **standard de fait** pour démarrer un projet React/Next moderne en 2025-2026.
+
+<Scenario parcours="E" episode="7.6" moment="checkpoint" title="Le code copié est le sien">
+Yanis ajoute les composants dont il a besoin, un par un :
+
+```bash
+npx shadcn@latest add button dialog dropdown-menu
+```
+
+Les fichiers atterrissent dans `components/ui/` : ce n'est pas une dépendance, c'est son code. Il en profite pour ajouter une variante au bouton, définie avec `cva` comme le reste du composant :
+
+```tsx
+const buttonVariants = cva('inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium', {
+  variants: {
+    variant: {
+      default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+      destructive: 'bg-destructive text-white hover:bg-destructive/90',
+      outline: 'border bg-background hover:bg-accent',
+      archiver: 'text-muted-foreground hover:bg-muted', // ajoutée pour Tasky
+    },
+  },
+  defaultVariants: { variant: 'default' },
+});
+```
+
+La contrepartie : les mises à jour de shadcn/ui ne lui arrivent pas toutes seules. Il note dans le README quels composants il a modifiés, pour savoir lesquels comparer avant de les régénérer.
+</Scenario>
 
 ## Construire son design system
 
@@ -359,6 +435,31 @@ export const Disabled: Story = {
 - **Limite** : maintenance non triviale sur gros projets.
 
 **Verdict** : très utile pour les design systems d'entreprise (équipes 10+ devs, designers dédiés). Surdimensionné pour un side-project ou un MVP.
+
+<Scenario parcours="C" episode="7.6" moment="checkpoint" title="Documenter la carte produit">
+Sami veut pouvoir travailler la carte produit sans lancer toute l'application, et montrer chaque état à un graphiste. Il écrit une story par cas :
+
+```tsx
+// ProductCard.stories.tsx
+import type { Meta, StoryObj } from '@storybook/react';
+import { ProductCard } from './ProductCard';
+
+const meta = { component: ProductCard } satisfies Meta<typeof ProductCard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const base = { nom: 'Lentilles vertes du Puy', prixCentimes: 390, consigne: true };
+
+export const EnStock: Story = { args: { ...base, stock: 12 } };
+export const DernieresUnites: Story = { args: { ...base, stock: 2 } };
+export const Epuise: Story = { args: { ...base, stock: 0 } };
+export const NomTresLong: Story = {
+  args: { ...base, stock: 5, nom: 'Mélange de graines germées bio pour salades composées, 250 g' },
+};
+```
+
+La story « nom très long » a révélé un débordement que personne n'avait vu dans le catalogue réel. Et l'addon d'accessibilité de Storybook vérifie le contraste de chaque état.
+</Scenario>
 
 ## Tableau de décision
 

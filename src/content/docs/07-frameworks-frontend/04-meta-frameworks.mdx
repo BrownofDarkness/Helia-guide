@@ -339,6 +339,81 @@ export const config = {
 };
 ```
 
+<Scenario parcours="B" episode="7.4" moment="checkpoint" title="Une page par cours, un titre par page">
+Chaque cours a sa page, avec un titre et une description propres pour Google :
+
+```tsx
+// app/cours/[slug]/page.tsx
+import type { Metadata } from 'next';
+import { getCours, getTousLesCours } from '@/lib/cours';
+
+export async function generateStaticParams() {
+  const cours = await getTousLesCours();
+  return cours.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const cours = await getCours(slug);
+  return {
+    title: `${cours.titre} à Lyon · Studio Pulse`,
+    description: cours.resume,
+  };
+}
+
+export default async function PageCours({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const cours = await getCours(slug);
+  return <h1>{cours.titre}</h1>;
+}
+```
+
+`generateStaticParams` fait pré-générer chaque page au build. Le planning, qui change tous les jours, reste rendu à la demande sur une autre route : chaque page choisit son mode de rendu.
+</Scenario>
+
+<Scenario parcours="D" episode="7.4" moment="checkpoint" title="Statique dehors, vivant dedans">
+La page d'accueil de CoupDeMain présente le projet : elle est pré-rendue. Le feed, lui, est un composant client qui se connecte en direct.
+
+```tsx
+// app/page.tsx
+import { Feed } from './Feed';
+
+export const dynamic = 'force-static';
+
+export default function Accueil() {
+  return (
+    <>
+      <h1>CoupDeMain</h1>
+      <p>L'entraide entre voisins, sans le bruit des groupes de discussion.</p>
+      <Feed />
+    </>
+  );
+}
+```
+
+Le manifeste de la PWA est un simple fichier de route :
+
+```ts
+// app/manifest.ts
+import type { MetadataRoute } from 'next';
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'CoupDeMain',
+    short_name: 'CoupDeMain',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#0f1115',
+    theme_color: '#0f1115',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+  };
+}
+```
+</Scenario>
+
 ## Server Actions — au-delà de l'API REST
 
 Au lieu d'écrire un endpoint POST + un client `fetch`, tu peux exposer une **fonction serveur** appelable directement depuis le client :
@@ -368,6 +443,58 @@ export default function Page() {
 - **Avantage** : validation côté serveur native.
 
 **Attention sécurité** : une server action est appelable depuis n'importe où. Toujours **valider** et **autoriser** dedans (Zod + check de session).
+
+<Scenario parcours="C" episode="7.4" moment="checkpoint" title="Revalider quand le stock change">
+Les fiches produit sont régénérées toutes les six heures. Mais quand un produit passe en rupture, attendre six heures n'est pas acceptable : Sami force la régénération au moment du changement.
+
+```tsx
+// app/produits/[slug]/page.tsx
+export const revalidate = 21600; // 6 h, en secondes
+```
+
+```ts
+// app/admin/actions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function mettreAJourStock(slug: string, stock: number) {
+  await exigerAdmin();
+  await db.update(produits).set({ stock }).where(eq(produits.slug, slug));
+  revalidatePath(`/produits/${slug}`); // la prochaine visite reçoit une page à jour
+}
+```
+
+Six heures, c'est le filet de sécurité ; `revalidatePath`, la règle. Sur Cloudflare, Sami passe par l'adaptateur OpenNext, qui fait fonctionner ce cache sur l'infrastructure de Cloudflare.
+</Scenario>
+
+<Scenario parcours="E" episode="7.4" moment="checkpoint" title="Une Server Action est une route publique">
+Yanis crée les tâches avec une Server Action, sans route d'API à écrire :
+
+```tsx
+// app/board/actions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function creerTache(formData: FormData) {
+  const session = await exigerSession(); // lève une erreur si personne n'est connecté
+  const titre = String(formData.get('titre') ?? '').trim();
+  if (!titre || titre.length > 120) return;
+
+  await db.insert(taches).values({ titre, colonne: 'a-faire', auteurId: session.user.id });
+  revalidatePath('/board');
+}
+```
+
+```tsx
+<form action={creerTache}>
+  <label htmlFor="titre">Nouvelle tâche</label>
+  <input id="titre" name="titre" required maxLength={120} />
+  <button type="submit">Ajouter</button>
+</form>
+```
+
+Son tech lead insiste sur un point en revue : une Server Action est exposée comme une route HTTP. N'importe qui peut l'appeler sans passer par le formulaire. Session et validation y sont donc obligatoires, comme dans une API.
+</Scenario>
 
 ## Nuxt — l'équivalent Vue
 

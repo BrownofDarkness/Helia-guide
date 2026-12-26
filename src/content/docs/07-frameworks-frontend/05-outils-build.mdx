@@ -272,6 +272,51 @@ export function ValiderPanier({ lignes }) {
 </Fragment>
 </Challenge>
 
+<Scenario parcours="B" episode="7.5" moment="checkpoint" title="Stripe seulement à la caisse">
+Le formulaire de paiement embarque Stripe.js, inutile tant que l'élève n'a pas choisi son carnet. Hugo le charge à la demande avec `next/dynamic` :
+
+```tsx
+'use client';
+import dynamic from 'next/dynamic';
+
+const FormulairePaiement = dynamic(() => import('./FormulairePaiement'), {
+  loading: () => <p role="status">Chargement du paiement…</p>,
+});
+
+export function Caisse({ carnet }) {
+  const [payer, setPayer] = useState(false);
+  return payer
+    ? <FormulairePaiement carnet={carnet} />
+    : <button onClick={() => setPayer(true)}>Payer {carnet.prix}</button>;
+}
+```
+
+Dans `FormulairePaiement`, `loadStripe()` de `@stripe/stripe-js` n'insère le script de Stripe qu'à son premier appel. Les pages du planning ne chargent plus une seule ligne liée au paiement.
+</Scenario>
+
+<Scenario parcours="D" episode="7.5" moment="checkpoint" title="Le chat se charge à l’ouverture">
+Yjs et le client de synchronisation ne servent que dans une conversation. Léa les importe au moment où on ouvre le chat :
+
+```js
+async function ouvrirChat(conversationId) {
+  const [{ Doc }, { HocuspocusProvider }] = await Promise.all([
+    import('yjs'),
+    import('@hocuspocus/provider'),
+  ]);
+
+  const doc = new Doc();
+  const fournisseur = new HocuspocusProvider({
+    url: 'wss://temps-reel.coupdemain.app',
+    name: `conversation-${conversationId}`,
+    document: doc,
+  });
+  return { doc, fournisseur };
+}
+```
+
+Le bundler crée des fichiers séparés pour ces deux imports dynamiques. Le premier affichage du feed, sur un téléphone d'entrée de gamme, ne télécharge ni n'analyse ce code.
+</Scenario>
+
 ## Inspecter ton bundle
 
 Quand le bundle gonfle, on cherche **qui prend de la place**.
@@ -312,6 +357,58 @@ Pour Webpack : [webpack-bundle-analyzer](https://github.com/webpack-contrib/webp
 | `react-icons` complet | Importer une icône à la fois : `react-icons/fa` |
 | Images dans le bundle | Servir depuis `/public` ou un CDN |
 | Police complète Google Fonts | Self-host avec subset (woff2) |
+
+<Scenario parcours="C" episode="7.5" moment="checkpoint" title="Le budget dans la CI">
+La cible commerciale de GreenBox (Lighthouse au-dessus de 90 sur mobile) ne doit pas dépendre de la vigilance de Sami. Il la confie à Lighthouse CI, avec un fichier `lighthouserc.json` :
+
+```json
+{
+  "ci": {
+    "collect": {
+      "url": ["http://localhost:3000/", "http://localhost:3000/produits/lentilles-vertes"],
+      "numberOfRuns": 3
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "total-byte-weight": ["warn", { "maxNumericValue": 400000 }]
+      }
+    }
+  }
+}
+```
+
+Trois passages par page, pour lisser les variations. Une pull request qui fait passer le LCP au-dessus de 2,5 s échoue ; une page qui dépasse 400 Ko au total produit un avertissement. Le budget devient une règle du projet, pas une bonne intention.
+</Scenario>
+
+<Scenario parcours="E" episode="7.5" moment="checkpoint" title="Voir le bundle avant de le couper">
+Avant de répondre à son tech lead, Yanis veut voir où passent les 320 Ko. Il branche l'analyseur de bundle de Next.js :
+
+```js
+// next.config.mjs
+import bundleAnalyzer from '@next/bundle-analyzer';
+
+const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
+
+export default withBundleAnalyzer({});
+```
+
+```bash
+ANALYZE=true npm run build
+```
+
+La carte montre dnd-kit dans le bundle de toutes les pages, alors qu'il ne sert qu'au board. Il le sort dans un composant chargé à la demande :
+
+```tsx
+'use client';
+import dynamic from 'next/dynamic';
+
+const BoardInteractif = dynamic(() => import('./BoardInteractif'), { ssr: false });
+```
+
+`ssr: false` n'est autorisé que dans un composant client, d'où la directive en tête de fichier. Le board s'affiche d'abord en lecture seule, rendu par le serveur, puis devient déplaçable.
+</Scenario>
 
 ## Optimisations bonus
 

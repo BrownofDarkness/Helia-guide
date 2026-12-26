@@ -171,6 +171,34 @@ export class UsersController {
 | Performance Node serveur, schema-driven | **Fastify** |
 | Grosse équipe, structure imposée, architecture par modules | **NestJS** |
 
+<Scenario parcours="C" episode="8.1" moment="checkpoint" title="Hono sur Workers, Postgres en HTTP">
+Cloudflare Workers ne laisse pas ouvrir une connexion TCP classique vers Postgres depuis n'importe quel pilote. Sami utilise le pilote HTTP de Neon, qui envoie chaque requête SQL en HTTPS :
+
+```ts
+import { Hono } from 'hono';
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { eq } from 'drizzle-orm';
+import { produits } from './schema';
+
+type Env = { Bindings: { DATABASE_URL: string } };
+const app = new Hono<Env>();
+
+app.get('/products/:slug', async (c) => {
+  const db = drizzle(neon(c.env.DATABASE_URL));
+  const [produit] = await db
+    .select()
+    .from(produits)
+    .where(eq(produits.slug, c.req.param('slug')));
+  return produit ? c.json(produit) : c.notFound();
+});
+
+export default app;
+```
+
+Les secrets arrivent par `c.env`, pas par `process.env`. Et le pilote HTTP ne gère pas les transactions interactives : pour la création de commande, qui en a besoin, Sami passera par le pilote WebSocket de Neon.
+</Scenario>
+
 ## Structure de projet typique
 
 Pour une API moyenne, voici une structure qui passe à l'échelle sans framework imposant :
@@ -321,6 +349,59 @@ app.post('/orders', zValidator('json', CommandeSchema), async (c) => {
 Une cliente qui bricolerait un croissant à 1 centime dans son navigateur paierait quand même 1,20 €. Les lignes de commande et leur enregistrement atomique viendront à l'axe 9.
 </Scenario>
 
+<Scenario parcours="B" episode="8.1" moment="checkpoint" title="La dernière place, en une requête">
+Lire le nombre de places, vérifier, puis écrire : entre la lecture et l'écriture, une autre requête peut passer. Hugo fait tout en une seule instruction, que Postgres exécute de façon atomique :
+
+```ts
+import { and, eq, lt, sql } from 'drizzle-orm';
+
+const resultat = await db.transaction(async (tx) => {
+  const [creneau] = await tx
+    .update(creneaux)
+    .set({ reservees: sql`${creneaux.reservees} + 1` })
+    .where(and(eq(creneaux.id, creneauId), lt(creneaux.reservees, creneaux.capacite)))
+    .returning({ id: creneaux.id });
+
+  if (!creneau) return { ok: false, raison: 'complet' } as const;
+
+  await tx.insert(reservations).values({ creneauId, eleveId });
+  return { ok: true } as const;
+});
+```
+
+Si deux élèves réservent la dernière place au même instant, Postgres verrouille la ligne : la seconde mise à jour revérifie la condition après la première, ne trouve plus de place, et ne modifie rien. La contrainte `UNIQUE (creneau_id, eleve_id)` empêchera la double inscription à l'axe 9.
+</Scenario>
+
+<Scenario parcours="D" episode="8.1" moment="checkpoint" title="La modération hors de la requête">
+Classer un signalement avec Claude Haiku prend une à deux secondes, et l'API peut être indisponible. Léa ne le fait pas pendant la requête : elle ajoute une tâche dans une file, traitée par un worker à part.
+
+```ts
+import { Queue, Worker } from 'bullmq';
+
+const connection = { host: env.REDIS_HOST, port: 6379 };
+export const moderation = new Queue('moderation', { connection });
+
+// Dans la route POST /signalements : on répond tout de suite
+await moderation.add(
+  'classer',
+  { signalementId },
+  { attempts: 3, backoff: { type: 'exponential', delay: 5000 } }
+);
+
+// Dans un processus séparé
+new Worker(
+  'moderation',
+  async (job) => {
+    const verdict = await classerAvecHaiku(job.data.signalementId);
+    if (verdict !== 'ok') await envoyerEnRevueHumaine(job.data.signalementId, verdict);
+  },
+  { connection }
+);
+```
+
+La voisine qui signale reçoit une réponse immédiate. Si l'API d'Anthropic est indisponible, la tâche est retentée trois fois, après 5, 10 puis 20 secondes. Aucun signalement n'est perdu, et un humain tranche toujours les cas que l'IA ne classe pas en « ok ».
+</Scenario>
+
 ## Tests d'intégration
 
 ```bash
@@ -406,6 +487,35 @@ app.patch('/admin/orders/:id', exigerAdmin, zValidator('json', StatutSchema), as
 Le champ `role` n'existe pas d'office : il s'ajoute au schéma utilisateur de Better Auth (son plugin `admin` le fournit). Le schéma Zod du `PATCH` n'accepte que `statut` : impossible de modifier le total par la même route.
 </Fragment>
 </Challenge>
+
+<Scenario parcours="E" episode="8.1" moment="checkpoint" title="Prévenir sans faire échouer">
+Quand une tâche est assignée, la personne reçoit un e-mail. Yanis l'envoie **après** l'enregistrement, et un échec d'envoi ne doit pas annuler l'assignation :
+
+```ts
+import { Resend } from 'resend';
+
+const resend = new Resend(env.RESEND_API_KEY);
+
+app.patch('/taches/:id/assignation', exiger('assigner'), async (c) => {
+  const tache = await assigner(c.req.param('id'), (await c.req.json()).assigneId);
+
+  try {
+    await resend.emails.send({
+      from: 'Tasky <notifications@tasky.club>',
+      to: tache.assigne.email,
+      subject: `Nouvelle tâche : ${tache.titre}`,
+      text: `${c.get('user').nom} t'a assigné « ${tache.titre} », à faire avant le ${tache.echeance}.`,
+    });
+  } catch (erreur) {
+    logger.warn({ erreur, tacheId: tache.id }, 'e-mail d’assignation non envoyé');
+  }
+
+  return c.json(tache);
+});
+```
+
+Son tech lead lui fait remarquer qu'un e-mail perdu ne sera jamais renvoyé. La version suivante passera par une file, comme chez Léa. Pour l'association, le log suffit le temps de la V1.
+</Scenario>
 
 ## Bun et Deno — alternatives à Node
 
