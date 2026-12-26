@@ -132,7 +132,10 @@ const primary = buttons[0];
       ctas.forEach((cta) => {
         cta.href = href ?? cta.dataset.href ?? '/';
         const label = cta.querySelector<HTMLElement>('[data-resume-label]');
-        if (label) label.textContent = text ?? cta.dataset.label ?? '';
+        if (!label) return;
+        if (label.dataset.original === undefined) label.dataset.original = label.innerHTML;
+        if (text) label.textContent = text;
+        else label.innerHTML = label.dataset.original;
       });
 
     const last = read<{ path?: string; title?: string } | null>(LAST, null);

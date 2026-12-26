@@ -120,6 +120,7 @@ export default defineConfig({
         {
           label: 'Ressources',
           items: [
+            { label: 'Exercices', link: '/exercices/' },
             { label: 'Glossaire', link: '/glossaire/' },
             { label: 'Pièges réels', link: '/pieges/' },
             { label: 'À propos', link: '/a-propos/' },

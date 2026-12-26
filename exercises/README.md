@@ -2,7 +2,7 @@
 
 Ce dossier contient les **canevas** et **corrections** de tous les exercices du guide. Tu peux le cloner et travailler dans ton IDE local, indépendamment du site.
 
-> 📚 Site complémentaire : voir `/exercises/` sur le site déployé pour la liste interactive avec descriptions et boutons de téléchargement.
+> 📚 Site complémentaire : voir la page `/exercices/` du site déployé pour la liste interactive avec descriptions et boutons de téléchargement.
 
 ## Roadmap des exercices (ordre suggéré)
 

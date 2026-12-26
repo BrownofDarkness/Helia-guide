@@ -86,9 +86,6 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
   @media (max-width: 56rem) {
     .rm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 34rem) {
-    .rm-grid { grid-template-columns: 1fr; }
-  }
 
   .rm-axe {
     display: flex;
@@ -129,6 +126,28 @@ const phases = (Object.keys(PHASES) as PhaseId[]).map((id, i) => ({
   .rm-fill { display: block; height: 100%; width: 0; background: var(--h-accent); border-radius: 99px; transition: width 500ms var(--h-ease-out); }
   .rm-label { font-size: 0.7rem; font-variant-numeric: tabular-nums; color: var(--h-ink-3); }
 
+  /* Mobile : en dernier, pour passer devant les règles de base des cartes */
+  @media (max-width: 34rem) {
+    .rm-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+    .rm-phase-label { display: grid; grid-template-columns: auto 1fr; gap: 0 0.75rem; align-items: baseline; }
+    .rm-phase-label > div { display: contents; }
+    .rm-phase-label p { grid-column: 2; margin-top: 0.25rem; }
+    .rm-axe {
+      display: grid;
+      grid-template-columns: 2rem 1fr auto;
+      grid-template-areas: 'icon title num' 'icon summary summary' 'icon progress progress';
+      column-gap: 0.75rem;
+      row-gap: 0.15rem;
+      padding: 0.75rem 0.9rem;
+    }
+    .rm-axe-top { display: contents; }
+    .rm-axe-icon { grid-area: icon; align-self: start; }
+    .rm-axe-num { grid-area: num; align-self: center; }
+    .rm-axe-done { grid-area: num; justify-self: end; }
+    .rm-axe-title { grid-area: title; margin-top: 0; align-self: center; }
+    .rm-axe-summary { grid-area: summary; }
+    .rm-axe-progress { grid-area: progress; margin-top: 0.25rem; }
+  }
 </style>
 
 <script is:inline>

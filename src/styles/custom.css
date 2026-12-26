@@ -238,6 +238,10 @@ header.header {
   :root[data-has-hero] header .social-icons::after { display: none; }
 }
 
+/* Accueil : la recherche est déjà dans l'en-tête, le dock ne garde que le personnage */
+:root[data-has-hero] #dock-search,
+:root[data-has-hero] #persona-switcher .dock-sep { display: none; }
+
 /* Titres des sections hors contenu Markdown (accueil, composants) */
 .not-content :is(h2, h3) { color: var(--h-ink); }
 

@@ -52,7 +52,7 @@ const {
   </div>
 
   <p class="picker-foot">
-    Sans choix, c’est <strong>Marie</strong> qui t’accompagne.
+    <span>Sans choix, c’est <strong>Marie</strong> qui t’accompagne.</span>
     <a href="/fil-rouge/">Comparer les cinq parcours <Icon name="arrow-right" size={14} /></a>
   </p>
 </section>
@@ -146,12 +146,12 @@ const {
     color: var(--h-ink-3);
   }
 
-  .picker-foot { margin: 1rem 0 0; font-size: 0.88rem; color: var(--h-ink-3); }
+  .picker-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 1rem 0 0; font-size: 0.88rem; color: var(--h-ink-3); }
   .picker-foot a {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    margin-inline-start: 0.5rem;
+    min-height: 24px;
     color: var(--h-accent);
     font-weight: 600;
     text-decoration: none;
