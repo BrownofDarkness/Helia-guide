@@ -35,7 +35,7 @@ Léa veut une PWA installable au plus léger possible (mobile bas-de-gamme cible
 Yanis voit son tech lead lui dire « ton bundle est à 320 KB pour un kanban, c'est trop ». Il découvre que React + dnd-kit + Zustand + Radix UI + Tailwind = 320 KB raisonnable. Mais il peut splitter dnd-kit en chunk dédié, chargé seulement quand l'utilisateur drag.
 </Scenario>
 
-> 🎯 **Objectif** : comprendre ce qui se passe quand tu fais `npm run build`, et savoir débugger un bundle qui devient gros sans raison.
+> **Objectif** : comprendre ce qui se passe quand tu fais `npm run build`, et savoir débugger un bundle qui devient gros sans raison.
 
 <ObjectiveList items={[
   "Comprendre le rôle d'un bundler (transformer + concaténer + optimiser)",
@@ -61,16 +61,16 @@ Yanis voit son tech lead lui dire « ton bundle est à 320 KB pour un kanban, c'
 
 | Outil | Année | Vitesse | Usage typique |
 |-------|-------|---------|---------------|
-| **Webpack** | 2014 | 🐢 lent | Legacy ; encore présent dans des CRA et Next ≤ 15 |
-| **Rollup** | 2015 | 🐇 rapide | Surtout pour les libs (output ESM propre) |
-| **Parcel** | 2017 | 🐇 rapide | Zero-config, niche |
-| **esbuild** | 2020 | 🚀 ultra rapide (Go) | Sous-jacent à beaucoup d'outils |
-| **SWC** | 2020 | 🚀 ultra rapide (Rust) | Remplace Babel dans Next.js |
-| **Vite** | 2020 | 🚀 (Rolldown depuis v8) | **Standard 2026+** pour la majorité des projets non-Next |
-| **Rolldown** | 2025 | 🚀 (Rust) | Bundler unifié de Vite — remplace esbuild **et** Rollup en interne |
-| **Turbopack** | 2022 | 🚀 (Rust) | **Bundler par défaut de Next.js 16** |
-| **Rspack** | 2023 | 🚀 (Rust) | Drop-in replacement Webpack — meilleurs cold starts |
-| **Bun bundler** | 2024 | 🚀 ultra rapide | Inclus dans Bun |
+| **Webpack** | 2014 | lent | Legacy ; encore présent dans des CRA et Next ≤ 15 |
+| **Rollup** | 2015 | rapide | Surtout pour les libs (output ESM propre) |
+| **Parcel** | 2017 | rapide | Zero-config, niche |
+| **esbuild** | 2020 | ultra rapide (Go) | Sous-jacent à beaucoup d'outils |
+| **SWC** | 2020 | ultra rapide (Rust) | Remplace Babel dans Next.js |
+| **Vite** | 2020 | (Rolldown depuis v8) | **Standard 2026+** pour la majorité des projets non-Next |
+| **Rolldown** | 2025 | (Rust) | Bundler unifié de Vite — remplace esbuild **et** Rollup en interne |
+| **Turbopack** | 2022 | (Rust) | **Bundler par défaut de Next.js 16** |
+| **Rspack** | 2023 | (Rust) | Drop-in replacement Webpack — meilleurs cold starts |
+| **Bun bundler** | 2024 | ultra rapide | Inclus dans Bun |
 
 ### Comparaison conceptuelle
 
@@ -160,10 +160,10 @@ Avec un import nommé, le bundler **détecte** que `unused` n'est jamais utilis�
 3. Pas d'effets de bord déclarés ou détectés.
 
 ```js
-// ❌ Bloque le tree-shaking d'utils
+// Bloque le tree-shaking d'utils
 import * as utils from './utils';
 
-// ✅
+// 
 import { used } from './utils';
 ```
 
@@ -179,13 +179,13 @@ import { used } from './utils';
 Si une lib n'a pas `sideEffects: false`, le bundler est conservateur et garde des choses inutiles. C'est pourquoi certaines libs (lodash classique) n'étaient pas tree-shakable. Solutions :
 
 ```js
-// ❌ tout lodash importé
+// À éviter : tout lodash importé
 import _ from 'lodash';
 
-// ✅ uniquement debounce
+// Bon : uniquement debounce
 import debounce from 'lodash/debounce';
 
-// ✅ ou utilise lodash-es (ESM tree-shakable)
+// Bon : ou utilise lodash-es (ESM tree-shakable)
 import { debounce } from 'lodash-es';
 ```
 

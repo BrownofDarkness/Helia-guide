@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : comprendre ce qui se passe quand tu fais `npm install`, gérer les conflits de versions, et savoir choisir entre npm, pnpm et yarn.
+> **Objectif** : comprendre ce qui se passe quand tu fais `npm install`, gérer les conflits de versions, et savoir choisir entre npm, pnpm et yarn.
 
 <ObjectiveList items={[
   "Lire et comprendre semver (^, ~, exacte)",
@@ -127,12 +127,12 @@ Le **lockfile** (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`) **fige les 
 
 | | npm | pnpm | yarn classic | yarn berry (v4+) |
 |---|---|---|---|---|
-| Vitesse install | 🟡 | 🟢🟢🟢 | 🟢 | 🟢🟢 |
-| Espace disque (node_modules) | 🔴 dupliqué | 🟢 lien dur | 🔴 dupliqué | 🟢 PnP |
+| Vitesse install | Moyen | ★★★ | Favorable | ★★ |
+| Espace disque (node_modules) | dupliqué | lien dur | dupliqué | PnP |
 | Lockfile | `package-lock.json` | `pnpm-lock.yaml` | `yarn.lock` | `yarn.lock` |
-| Workspaces | ✅ | ✅ excellent | ✅ | ✅ |
-| Compatibilité écosystème | 🟢 totale | 🟢 totale | 🟢 totale | 🟡 PnP peut casser certains outils |
-| Maturité 2026 | 🟢 | 🟢 | 🟢 | 🟢 |
+| Workspaces | Oui | Oui, excellent | Oui | Oui |
+| Compatibilité écosystème | totale | totale | totale | PnP peut casser certains outils |
+| Maturité 2026 | Favorable | Favorable | Favorable | Favorable |
 
 **Recommandation 2026** :
 

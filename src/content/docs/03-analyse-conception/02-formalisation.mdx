@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : transformer les notes d'entretien et les user stories en un document partageable qui aligne tout le monde — client, équipe, prestataire — sur ce qu'on va vraiment construire.
+> **Objectif** : transformer les notes d'entretien et les user stories en un document partageable qui aligne tout le monde — client, équipe, prestataire — sur ce qu'on va vraiment construire.
 
 <ObjectiveList items={[
   "Distinguer exigences fonctionnelles et non fonctionnelles",
@@ -63,12 +63,12 @@ Reprend les personas (axe 3.1) avec leurs besoins clés.
 **Le périmètre, c'est aussi dire NON.** La section *« Hors périmètre »* évite 50 % des malentendus :
 
 ```markdown
-✅ Dans le périmètre (V1)
+Dans le périmètre (V1)
 - Prise de RDV en ligne pour 4 motifs prédéfinis
 - Notification SMS de rappel 24 h avant
 - Annulation jusqu'à 12 h avant
 
-❌ Hors du périmètre (à voir en V2)
+Hors du périmètre (à voir en V2)
 - Téléconsultation
 - Paiement en ligne
 - Application mobile native (la web responsive suffit V1)
@@ -105,8 +105,8 @@ S'expriment naturellement en user stories.
 
 <Aside type="caution" title="Une NFR sans chiffre est une NFR inutile">
 « L'application doit être rapide » est intestable. **Toujours** chiffrer une NFR :
-- ❌ « Le site doit être rapide »
-- ✅ « LCP médian < 2.5 s, p95 < 4 s, mesuré via PageSpeed Insights »
+- **Limite** : « Le site doit être rapide »
+- **Avantage** : « LCP médian < 2.5 s, p95 < 4 s, mesuré via PageSpeed Insights »
 </Aside>
 
 ## Prioriser — vous ne ferez pas tout
@@ -273,9 +273,9 @@ Pour un projet petit ou un side-project, **un seul document** suffit souvent. Vo
 <Quiz
   question="Un sprint a livré : modèle de données complet pour 3 entités, mais aucune UI ni API. Statut ?"
   options={[
-    '🟢 Bon découpage, c\'est progressif',
-    '🔴 Découpage horizontal — rien n\'est démontrable, valeur livrée = 0',
-    '🟢 Permet de paralléliser ensuite',
+    'Bon découpage, c\'est progressif',
+    'Découpage horizontal — rien n\'est démontrable, valeur livrée = 0',
+    'Permet de paralléliser ensuite',
     'Cela dépend de la stack'
   ]}
   answerIndex={1}

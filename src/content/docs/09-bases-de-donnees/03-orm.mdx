@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : utiliser un ORM en confiance, savoir descendre en SQL brut quand nécessaire, et **toujours** détecter le problème N+1.
+> **Objectif** : utiliser un ORM en confiance, savoir descendre en SQL brut quand nécessaire, et **toujours** détecter le problème N+1.
 
 <ObjectiveList items={[
   "Distinguer ORM (Active Record vs Data Mapper) et query builder",
@@ -78,7 +78,7 @@ Tu peux **mixer** les niveaux — tous les ORMs modernes permettent du raw SQL q
 C'est **THE** bug ORM le plus répandu. Il fait passer une page de 50 ms à 5 secondes.
 
 ```ts
-// ❌ N+1 PROBLEM
+// N+1 PROBLEM
 const orders = await prisma.order.findMany({ take: 100 });
 for (const order of orders) {
   console.log(order.customer.name);   // 100 requêtes SQL supplémentaires !
@@ -87,7 +87,7 @@ for (const order of orders) {
 ```
 
 ```ts
-// ✅ Eager loading — 1 seule requête (avec JOIN)
+// Eager loading — 1 seule requête (avec JOIN)
 const orders = await prisma.order.findMany({
   take: 100,
   include: { customer: true },

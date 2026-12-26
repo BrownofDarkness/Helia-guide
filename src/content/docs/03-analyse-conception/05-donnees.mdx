@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : passer d'un domaine métier à un schéma de base saine, sans tomber dans les pièges classiques. Comprendre quand normaliser, quand dénormaliser, et quand un modèle NoSQL est plus adapté.
+> **Objectif** : passer d'un domaine métier à un schéma de base saine, sans tomber dans les pièges classiques. Comprendre quand normaliser, quand dénormaliser, et quand un modèle NoSQL est plus adapté.
 
 <ObjectiveList items={[
   "Construire un MCD (entités, associations, cardinalités) à partir d'un brief",
@@ -136,7 +136,7 @@ CREATE TABLE livre_auteur (
 
 **Chaque cellule contient une valeur atomique.** Pas de listes ou tableaux dans un champ.
 
-| ❌ Non 1NF | ✅ 1NF |
+| Non, Non 1NF | Oui, 1NF |
 |-----------|--------|
 | `tags: "js, ts, web"` | `tags(post_id, tag)` table de jointure |
 | `phones: "06... ; 07..."` | `phone(member_id, number)` |
@@ -146,7 +146,7 @@ CREATE TABLE livre_auteur (
 **Chaque attribut non-clé dépend de la clé entière.** Pertinent uniquement pour les clés composites.
 
 ```sql
--- ❌ Non 2NF : nom_produit dépend de produit_id seul
+-- Non 2NF : nom_produit dépend de produit_id seul
 CREATE TABLE order_line (
   order_id INT,
   produit_id INT,
@@ -155,7 +155,7 @@ CREATE TABLE order_line (
   PRIMARY KEY (order_id, produit_id)
 );
 
--- ✅ 2NF
+-- 2NF
 CREATE TABLE order_line (
   order_id INT,
   produit_id INT,
@@ -170,7 +170,7 @@ CREATE TABLE order_line (
 **Aucun attribut non-clé n'en détermine un autre.**
 
 ```sql
--- ❌ Non 3NF : ville détermine code_postal, mais ce n'est pas la clé
+-- Non 3NF : ville détermine code_postal, mais ce n'est pas la clé
 CREATE TABLE membre (
   id SERIAL PRIMARY KEY,
   nom TEXT,
@@ -178,7 +178,7 @@ CREATE TABLE membre (
   code_postal TEXT  -- ← dépend de ville, pas de id
 );
 
--- ✅ 3NF
+-- 3NF
 CREATE TABLE ville (
   nom TEXT PRIMARY KEY,
   code_postal TEXT
@@ -274,10 +274,10 @@ Une seule requête `db.posts.findOne({_id})` te donne tout.
 
 ### Trade-offs NoSQL
 
-✅ Lectures rapides (1 requête).
-✅ Bon pour les agrégats qui changent ensemble.
-❌ Si l'auteur change de nom, il faut le mettre à jour dans **tous les posts** (write fan-out).
-❌ Recherches transverses (« tous les commentaires d'un user ») peuvent demander un index spécial ou de la duplication.
+- **Avantage** : lectures rapides (1 requête).
+- **Avantage** : bon pour les agrégats qui changent ensemble.
+- **Limite** : si l'auteur change de nom, il faut le mettre à jour dans **tous les posts** (write fan-out).
+- **Limite** : recherches transverses (« tous les commentaires d'un user ») peuvent demander un index spécial ou de la duplication.
 
 ### Aggregate Design — les 3 questions
 

@@ -35,7 +35,7 @@ Sami ajoute un **« assistant écoresponsable »** : « cet article a une emprei
 Yanis ajoute un **résumé hebdo IA** : Claude Haiku reçoit toutes les tâches Done de la semaine et produit un récap pour le président de l'asso. Gain de 30 min de manuel hebdo.
 </Scenario>
 
-> 🎯 **Objectif** : intégrer un LLM dans une app web sans tomber dans les pièges (hallucinations livrées au client, prompts fragiles, bills explosifs, fuites de prompt). Comprendre RAG, agents, et MCP — les briques qui font la différence en 2026.
+> **Objectif** : intégrer un LLM dans une app web sans tomber dans les pièges (hallucinations livrées au client, prompts fragiles, bills explosifs, fuites de prompt). Comprendre RAG, agents, et MCP — les briques qui font la différence en 2026.
 
 <ObjectiveList items={[
   "Choisir un fournisseur LLM (Anthropic, OpenAI, Mistral, Vertex AI…) selon coût/qualité/compliance",
@@ -564,7 +564,7 @@ Outils : **promptfoo**, **Langfuse evals**, **Inspect** (UK AI Safety Institute)
   explanation="C'est le piège classique. Sans `maxSteps` (ou équivalent), un agent peut entrer en boucle : tool retourne X → LLM décide d'appeler tool avec Y → tool retourne Z → etc. Limite obligatoire : maxSteps (5-15 typiquement) + monitoring tokens/user/day + alerte si dépassement de seuil. Bonus : détection d'agents qui re-appellent le même tool avec les mêmes args."
 />
 
-<Aside type="tip" title="🎯 Tu as les prérequis du projet de l'axe">
+<Aside type="tip" title="Tu as les prérequis du projet de l'axe">
 Avec ce que tu viens de lire sur les LLM, RAG et garde-fous, tu peux **attaquer le [projet de l'axe — Assistant RAG](/16-specialisations/#projet-de-laxe)** sans attendre.
 
 Deux trajectoires valides :

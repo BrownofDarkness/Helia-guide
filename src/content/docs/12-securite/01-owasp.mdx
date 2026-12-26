@@ -37,7 +37,7 @@ Léa publie CoupDeMain en bêta. Un voisin malveillant teste les limites : il es
 Yanis voit son tech lead lui dire : *« avant de mettre Tasky en prod pour l'asso, fais-moi un audit OWASP Top 10 — tu vas l'apprendre par cœur en pro de toute façon »*. Yanis ouvre la liste. Dix catégories. Une par jour pendant deux semaines.
 </Scenario>
 
-> 🎯 **Objectif** : connaître les 10 catégories de vulnérabilités OWASP. Si tu peux les **nommer**, tu peux les **chercher** dans ton code.
+> **Objectif** : connaître les 10 catégories de vulnérabilités OWASP. Si tu peux les **nommer**, tu peux les **chercher** dans ton code.
 
 <ObjectiveList items={[
   "Connaître les 10 catégories OWASP édition 2021 (toujours référence en 2026)",
@@ -46,7 +46,7 @@ Yanis voit son tech lead lui dire : *« avant de mettre Tasky en prod pour l'ass
   "Choisir les bons outils pour scanner automatiquement"
 ]} />
 
-> 💡 **Termes glossaire** rencontrés dans cette section : <Term>xss</Term>, <Term>csrf</Term>, <Term>sqli</Term>, <Term>cors</Term>, <Term>jwt</Term>, <Term>argon2id</Term>, <Term>rgpd</Term>.
+> **Termes glossaire** rencontrés dans cette section : <Term>xss</Term>, <Term>csrf</Term>, <Term>sqli</Term>, <Term>cors</Term>, <Term>jwt</Term>, <Term>argon2id</Term>, <Term>rgpd</Term>.
 
 ## Pourquoi OWASP ?
 
@@ -63,7 +63,7 @@ Le Top 10 actuel date de **2021** ; la 2025/2026 est en préparation mais les ca
 ### Exemples
 
 ```ts
-// ❌ IDOR (Insecure Direct Object Reference)
+// IDOR (Insecure Direct Object Reference)
 app.get('/orders/:id', async (req, res) => {
   const order = await db.order.findById(req.params.id);
   res.json(order);   // PAS de vérif que c'est bien l'order du user connecté !
@@ -79,7 +79,7 @@ app.get('/orders/:id', async (req, res) => {
 - Logger les accès refusés pour détecter les tentatives.
 
 ```ts
-// ✅
+// 
 app.get('/orders/:id', async (req, res) => {
   const order = await db.order.findById(req.params.id);
   if (!order || order.userId !== req.user.id) {
@@ -113,7 +113,7 @@ app.get('/orders/:id', async (req, res) => {
 ### SQL Injection
 
 ```ts
-// ❌
+// 
 const sql = `SELECT * FROM users WHERE email = '${email}'`;
 db.query(sql);
 // Si email = "alice' OR 1=1 --" → tous les users !
@@ -122,7 +122,7 @@ db.query(sql);
 ### NoSQL Injection (MongoDB)
 
 ```js
-// ❌
+// 
 db.users.find({ email: req.body.email, password: req.body.password });
 // Si body = { email: "...", password: { $ne: null } } → bypass auth !
 ```
@@ -130,7 +130,7 @@ db.users.find({ email: req.body.email, password: req.body.password });
 ### Command Injection
 
 ```ts
-// ❌
+// 
 exec(`convert ${req.body.filename} output.png`);
 // Si filename = "input.jpg; rm -rf /" → catastrophe
 ```
@@ -265,7 +265,7 @@ Tu n'as rien fait de mal **toi**, mais un attaquant exploite la lib.
 ### Exemple
 
 ```ts
-// ❌ Génération de PDF depuis une URL fournie
+// Génération de PDF depuis une URL fournie
 app.get('/pdf', async (req, res) => {
   const html = await fetch(req.query.url).then(r => r.text());
   // Si url = http://169.254.169.254/latest/meta-data → fuites credentials AWS !

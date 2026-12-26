@@ -34,7 +34,7 @@ Léa pose Tailwind v4 + Radix UI + dark mode par défaut. Pour les drawers (pann
 Yanis pose Tailwind v4 + Radix UI + shadcn/ui (les composants prêts à coller). Son board kanban est cohérent visuellement, accessible, et il code 3× plus vite qu'en partant de zéro.
 </Scenario>
 
-> 🎯 **Objectif** : ne pas réinventer chaque dropdown, chaque modal, chaque tooltip. Construire une UI cohérente avec Tailwind et des composants accessibles éprouvés.
+> **Objectif** : ne pas réinventer chaque dropdown, chaque modal, chaque tooltip. Construire une UI cohérente avec Tailwind et des composants accessibles éprouvés.
 
 <ObjectiveList items={[
   "Comprendre la philosophie utility-first de Tailwind CSS",
@@ -124,8 +124,8 @@ export default defineConfig({
 
 ### Critique légitime
 
-❌ **HTML chargé** : `<button class="...10 classes...">`. Lisibilité affectée.
-❌ **Courbe d'apprentissage** : il faut mémoriser les noms (mais l'autocompletion aide énormément).
+- **Limite** : **HTML chargé** : `<button class="...10 classes...">`. Lisibilité affectée.
+- **Limite** : **Courbe d'apprentissage** : il faut mémoriser les noms (mais l'autocompletion aide énormément).
 
 → Solutions :
 - **Composants encapsulés** : tu écris `<Button variant="primary">` une fois, l'utility-first est dans le composant.
@@ -139,10 +139,10 @@ import { Button } from '@mui/material';
 <Button variant="contained" color="primary">Click</Button>
 ```
 
-✅ Composants prêts à l'emploi, beaucoup d'options.
-❌ **Lock-in visuel** : tous les sites MUI se ressemblent.
-❌ **Customisation** vite pénible (overriding de styles).
-❌ **Bundle** souvent gros.
+- **Avantage** : composants prêts à l'emploi, beaucoup d'options.
+- **Limite** : **Lock-in visuel** : tous les sites MUI se ressemblent.
+- **Limite** : **Customisation** vite pénible (overriding de styles).
+- **Limite** : **Bundle** souvent gros.
 
 **Verdict 2026** : MUI/Chakra restent valables pour des **dashboards internes** ou MVP rapides. Pour un produit avec design custom, on préfère les kits headless.
 
@@ -168,9 +168,9 @@ import * as Dialog from '@radix-ui/react-dialog';
 </Dialog.Root>
 ```
 
-✅ Accessibilité **béton** (focus trap, ESC pour fermer, ARIA).
-✅ **Aucun style** imposé — tu utilises Tailwind ou ce que tu veux.
-✅ Le composant **ne casse pas** quand tu changes la couleur.
+- **Avantage** : accessibilité **béton** (focus trap, ESC pour fermer, ARIA).
+- **Avantage** : **Aucun style** imposé — tu utilises Tailwind ou ce que tu veux.
+- **Avantage** : le composant **ne casse pas** quand tu changes la couleur.
 
 Composants couverts : Dialog, Dropdown, Select, Tabs, Tooltip, Popover, Accordion, Toast, etc.
 
@@ -193,12 +193,12 @@ Le code est **dans ton repo**, tu peux le modifier librement. shadcn fournit :
 
 ### Pourquoi c'est génial
 
-✅ Tu **possèdes** le code (pas de breaking change forcé par une lib externe).
-✅ Customisation **illimitée**.
-✅ Accessible et beau **par défaut**.
-✅ Évolue avec ton projet.
+- **Avantage** : tu **possèdes** le code (pas de breaking change forcé par une lib externe).
+- **Avantage** : customisation **illimitée**.
+- **Avantage** : accessible et beau **par défaut**.
+- **Avantage** : évolue avec ton projet.
 
-❌ Tu dois **maintenir** les composants quand shadcn met à jour (mais ce n'est pas obligatoire).
+- **Limite** : tu dois **maintenir** les composants quand shadcn met à jour (mais ce n'est pas obligatoire).
 
 ### Exemple
 
@@ -283,11 +283,11 @@ export const Disabled: Story = {
 };
 ```
 
-✅ Documentation toujours à jour (le code et la doc sont le même fichier).
-✅ Tester chaque variant en isolation.
-✅ Designers et devs partagent le même langage.
+- **Avantage** : documentation toujours à jour (le code et la doc sont le même fichier).
+- **Avantage** : tester chaque variant en isolation.
+- **Avantage** : designers et devs partagent le même langage.
 
-❌ Maintenance non triviale sur gros projets.
+- **Limite** : maintenance non triviale sur gros projets.
 
 **Verdict** : très utile pour les design systems d'entreprise (équipes 10+ devs, designers dédiés). Surdimensionné pour un side-project ou un MVP.
 

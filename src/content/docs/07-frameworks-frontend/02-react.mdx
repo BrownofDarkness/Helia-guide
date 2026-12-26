@@ -36,7 +36,7 @@ Léa migre CoupDeMain en React. Le feed devient un composant qui consomme un hoo
 Yanis monte le board kanban en React. Composants : `<Column>`, `<Card>`, `<TaskDrawer>`. Il pose `dnd-kit` pour le drag & drop accessible (clavier + tactile). État via Zustand, sync onglets via BroadcastChannel + Zustand subscribe.
 </Scenario>
 
-> 🎯 **Objectif** : écrire des composants React en confiance, choisir entre Server Components et Client Components, et connaître l'écosystème (Zustand, TanStack Query, React Hook Form, Zod, Vitest, Playwright).
+> **Objectif** : écrire des composants React en confiance, choisir entre Server Components et Client Components, et connaître l'écosystème (Zustand, TanStack Query, React Hook Form, Zod, Vitest, Playwright).
 
 <ObjectiveList items={[
   "Maîtriser les hooks essentiels et savoir écrire un hook custom",
@@ -159,11 +159,11 @@ export default {
 **Ce que ça change** :
 
 ```jsx
-// ❌ Avant : tu mémoïses à la main
+// Avant : tu mémoïses à la main
 const filtered = useMemo(() => items.filter(matches), [items, matches]);
 const onClick = useCallback(() => doSomething(filtered), [filtered]);
 
-// ✅ Après React Compiler activé : tu écris naturellement, le compiler optimise
+// Après React Compiler activé : tu écris naturellement, le compiler optimise
 const filtered = items.filter(matches);
 const onClick = () => doSomething(filtered);
 ```
@@ -223,7 +223,7 @@ function Button() {
 ```
 
 <Pitfall title="`key={index}` casse les listes réordonnables" category="perf" axe="7.2">
-**🩹 Symptôme** : input qui ne suit pas son item après réordonnement, state local mélangé entre items, animations buggées.
+**Symptôme** : input qui ne suit pas son item après réordonnement, state local mélangé entre items, animations buggées.
 
 ```tsx
 {tasks.map((task, index) => (
@@ -231,9 +231,9 @@ function Button() {
 ))}
 ```
 
-**🔍 Cause** : React utilise `key` pour identifier chaque élément entre 2 renders. Avec `index`, supprimer l'item 0 fait que l'item 1 hérite de la `key=0` — React croit que c'est le même composant et conserve son state.
+**Cause** : React utilise `key` pour identifier chaque élément entre 2 renders. Avec `index`, supprimer l'item 0 fait que l'item 1 hérite de la `key=0` — React croit que c'est le même composant et conserve son state.
 
-**🩺 Fix** : toujours utiliser un **id stable** (souvent `task.id` venant de la DB).
+**Fix** : toujours utiliser un **id stable** (souvent `task.id` venant de la DB).
 
 ```tsx
 {tasks.map(task => (
@@ -241,11 +241,11 @@ function Button() {
 ))}
 ```
 
-**🧠 Leçon** : `key={index}` est un piège **qui ne se révèle pas immédiatement**. Tout marche jusqu'au jour où l'utilisateur réordonne sa liste, puis « bizarrement » l'input value se mélange. Préviens le bug en utilisant des IDs stables dès le départ.
+**Leçon** : `key={index}` est un piège **qui ne se révèle pas immédiatement**. Tout marche jusqu'au jour où l'utilisateur réordonne sa liste, puis « bizarrement » l'input value se mélange. Préviens le bug en utilisant des IDs stables dès le départ.
 </Pitfall>
 
 <Pitfall title="useEffect avec dépendance manquante = stale closure" category="tests" axe="7.2">
-**🩹 Symptôme** :
+**Symptôme** :
 
 ```tsx
 useEffect(() => {
@@ -256,9 +256,9 @@ useEffect(() => {
 }, []);  // ← deps vides
 ```
 
-**🔍 Cause** : le `useEffect` capture `count` au 1er render (valeur 0). Le `[]` empêche la ré-exécution. L'interval continue de logger 0 même quand `count` change.
+**Cause** : le `useEffect` capture `count` au 1er render (valeur 0). Le `[]` empêche la ré-exécution. L'interval continue de logger 0 même quand `count` change.
 
-**🩺 Fix** : 3 options.
+**Fix** : 3 options.
 
 1. **Mettre la dep** :
    ```ts
@@ -274,7 +274,7 @@ useEffect(() => {
    useEffect(() => { countRef.current = count; });
    ```
 
-**🧠 Leçon** : 99 % des bugs React du quotidien viennent de stale closures. Active `react-hooks/exhaustive-deps` en `error` (pas `warning`) dans ESLint. Si tu dois le désactiver, c'est presque toujours le signal d'un refacto nécessaire.
+**Leçon** : 99 % des bugs React du quotidien viennent de stale closures. Active `react-hooks/exhaustive-deps` en `error` (pas `warning`) dans ESLint. Si tu dois le désactiver, c'est presque toujours le signal d'un refacto nécessaire.
 </Pitfall>
 
 ### `useOptimistic` — mises à jour optimistes (React 19)
@@ -300,9 +300,9 @@ function Likes({ likes, addLike }) {
 }
 ```
 
-✅ UX bien plus snappy.
-✅ Si le serveur échoue, React revient automatiquement à l'état précédent.
-✅ Idéal en combinaison avec une **Server Action** (panier, like, follow…).
+- **Avantage** : UX bien plus snappy.
+- **Avantage** : si le serveur échoue, React revient automatiquement à l'état précédent.
+- **Avantage** : idéal en combinaison avec une **Server Action** (panier, like, follow…).
 
 ### `useFormStatus` — état d'un form depuis ses descendants (React 19)
 
@@ -376,9 +376,9 @@ export default async function ProductsPage() {
 }
 ```
 
-✅ Pas de JS bundle pour la liste.
-✅ Accès direct à la DB / fichiers / clés API.
-✅ HTML pré-rendu envoyé au client.
+- **Avantage** : pas de JS bundle pour la liste.
+- **Avantage** : accès direct à la DB / fichiers / clés API.
+- **Avantage** : HTML pré-rendu envoyé au client.
 
 ### Client Components — quand on en a besoin
 
@@ -452,9 +452,9 @@ export default function Page() {
 }
 ```
 
-✅ Pas d'endpoint API à écrire.
-✅ Validation côté serveur (toujours).
-✅ Marche sans JS si le formulaire est en HTML standard.
+- **Avantage** : pas d'endpoint API à écrire.
+- **Avantage** : validation côté serveur (toujours).
+- **Avantage** : marche sans JS si le formulaire est en HTML standard.
 
 ## TanStack Query — le must pour les données serveur
 

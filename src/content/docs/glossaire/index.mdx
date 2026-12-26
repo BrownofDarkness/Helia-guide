@@ -45,11 +45,11 @@ export const presentAxes = [...new Set(
   Object.values(glossaire).map((e) => e.axe?.split('.')[0]).filter(Boolean)
 )].sort((a, b) => Number(a) - Number(b));
 
-> 🎯 **Comment l'utiliser** : dans le guide, certains mots sont <span class="term">soulignés en pointillés</span>. Survole-les pour la définition rapide ; clique pour atterrir ici sur l'entrée détaillée. Sur cette page, tu peux **filtrer** par axe ou **rechercher** instantanément.
+> **Comment l'utiliser** : dans le guide, certains mots sont <span class="term">soulignés en pointillés</span>. Survole-les pour la définition rapide ; clique pour atterrir ici sur l'entrée détaillée. Sur cette page, tu peux **filtrer** par axe ou **rechercher** instantanément.
 
 <div class="glossary-controls">
   <label class="glossary-search-label">
-    <span class="glossary-search-icon" aria-hidden="true">🔍</span>
+    <span class="glossary-search-icon" aria-hidden="true"></span>
     <input
       type="search"
       id="glossary-search"

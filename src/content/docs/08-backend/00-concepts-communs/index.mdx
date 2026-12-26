@@ -39,7 +39,7 @@ Léa code l'API de CoupDeMain : demandes, profils, messages privés, signalement
 Yanis attaque le backend Tasky. Il ouvre l'exo `taskly-api` du guide (axe 8.1) qu'il va reprendre. Avant de plonger dans Hono, il veut comprendre les **concepts agnostiques** : pipeline middleware → handler, validation Zod, auth cookie, RBAC (président / coach / bénévole).
 </Scenario>
 
-> 🎯 **Objectif** : maîtriser le **vocabulaire et les patterns** que tu retrouveras à l'identique dans Node, Python ou PHP. Ces 6 thèmes couvrent **80 %** de ce qu'on fait sur un backend web.
+> **Objectif** : maîtriser le **vocabulaire et les patterns** que tu retrouveras à l'identique dans Node, Python ou PHP. Ces 6 thèmes couvrent **80 %** de ce qu'on fait sur un backend web.
 
 <ObjectiveList items={[
   "Décrire le pipeline d'une requête : middlewares → handler → réponse",
@@ -230,10 +230,10 @@ const body = CreateTaskSchema.parse(await req.json());
 Quand tu retournes une ressource, **tu choisis** ce que tu exposes :
 
 ```ts
-// ❌ Tu exposes le password hash, l'IP de connexion, le token de reset…
+// Tu exposes le password hash, l'IP de connexion, le token de reset…
 res.json(await db.user.findById(id));
 
-// ✅ Tu exposes uniquement ce qui doit l'être
+// Tu exposes uniquement ce qui doit l'être
 const user = await db.user.findById(id);
 res.json({
   id: user.id,
@@ -272,9 +272,9 @@ Deux questions distinctes, à ne pas confondre.
 4. Logout : suppression du cookie
 ```
 
-✅ Inaccessible au JS (donc pas volable par XSS).
-✅ Auto-envoyé sur toutes les requêtes.
-✅ `SameSite=Lax` protège du CSRF.
+- **Avantage** : inaccessible au JS (donc pas volable par XSS).
+- **Avantage** : auto-envoyé sur toutes les requêtes.
+`SameSite=Lax` protège du CSRF.
 
 ### Hash des mots de passe
 
@@ -282,10 +282,10 @@ Deux questions distinctes, à ne pas confondre.
 
 | Algo | Avis |
 |------|------|
-| **argon2id** | ✅ Recommandé en 2026 |
-| **bcrypt** | ✅ Toujours valide |
-| **scrypt** | ✅ Acceptable |
-| MD5, SHA-1, SHA-256 | ❌ Cassés ou trop rapides |
+| **argon2id** | Oui, Recommandé en 2026 |
+| **bcrypt** | Oui, Toujours valide |
+| **scrypt** | Oui, Acceptable |
+| MD5, SHA-1, SHA-256 | Non, Cassés ou trop rapides |
 
 ```ts
 import { hash, verify } from '@node-rs/argon2';
@@ -391,10 +391,10 @@ new Worker('emails', async (job) => {
 ### Logs structurés (JSON)
 
 ```ts
-// ❌ Texte plat, dur à parser
+// Texte plat, dur à parser
 console.log('User 42 logged in from 1.2.3.4');
 
-// ✅ JSON structuré
+// JSON structuré
 logger.info({ event: 'user_login', userId: 42, ip: '1.2.3.4' });
 ```
 
@@ -414,7 +414,7 @@ Avec un agrégateur (Datadog, Loki, Sentry), tu peux :
 ### Gestion d'erreur centralisée
 
 ```ts
-// ❌ try/catch dans chaque handler
+// À éviter : try/catch dans chaque handler
 app.get('/users/:id', async (req, res) => {
   try {
     const user = await getUser(req.params.id);
@@ -425,7 +425,7 @@ app.get('/users/:id', async (req, res) => {
   }
 });
 
-// ✅ Middleware d'erreur global
+// Middleware d'erreur global
 app.get('/users/:id', async (req, res) => {
   const user = await getUser(req.params.id);   // throw si problème
   res.json(user);
@@ -490,22 +490,22 @@ Couplé à **Sentry** ou équivalent : tu vois en quasi-temps réel chaque excep
 
 ---
 
-## 🪤 Pièges réels rencontrés
+## Pièges réels rencontrés
 
 <Pitfall title="hono/jwt verify échoue : « JwtAlgorithmRequired »" category="auth" axe="8.0">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```
 JwtAlgorithmRequired: JWT verification requires "alg" option to be specified
     at verifyToken (src/lib/jwt.ts:22)
 ```
 
-**🔍 Cause**
+**Cause**
 
 Depuis Hono 4.x, `verify(token, secret)` ne prend plus d'algorithme par défaut — il faut le passer explicitement. C'est une **mesure de sécurité** : ne pas spécifier l'algorithme rend l'app vulnérable à l'attaque dite **alg-confusion** (un attaquant qui forge un token avec `alg=none`, ou en HS256 contre une clé RS256 publique).
 
-**🩺 Fix**
+**Fix**
 
 Passer explicitement l'algorithme à `sign` ET `verify` :
 
@@ -520,7 +520,7 @@ export async function verifyToken(token: string) {
 }
 ```
 
-**🧠 Leçon**
+**Leçon**
 
 Pour les libs sécurité, **toujours lire le changelog avant d'upgrader**. Quand une lib bouge ses defaults dans le sens « plus strict », c'est généralement parce qu'on a corrigé une vulnérabilité connue.
 
@@ -528,18 +528,18 @@ Pour les libs sécurité, **toujours lire le changelog avant d'upgrader**. Quand
 
 <Pitfall title="@hono/zod-validator renvoie 400 au lieu de 422" category="tests" axe="8.0">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```ts
 expect(res.status).toBe(422);
 // AssertionError: expected 400 to be 422
 ```
 
-**🔍 Cause**
+**Cause**
 
 Le `zValidator` de Hono renvoie un **400 Bad Request** par défaut quand la validation échoue. Mais la convention REST moderne dit que **422 Unprocessable Entity** est plus précis quand la requête est syntaxiquement valide mais sémantiquement invalide (un email mal formé, un champ requis absent…).
 
-**🩺 Fix**
+**Fix**
 
 Wrapper `zValidator` dans un helper qui force 422 :
 
@@ -565,13 +565,13 @@ export function validate<T extends ZodSchema>(
 
 Puis dans les routes : `validate('json', MySchema)` au lieu de `zValidator(...)`.
 
-**🧠 Leçon**
+**Leçon**
 
 Quand un framework expose des defaults qui ne matchent pas ta convention (codes HTTP, format d'erreur, schéma de réponse), **wrap-le dans un helper** plutôt que de l'utiliser brut partout. Tu écris la convention **une fois**, et tu peux la changer **une fois** au lieu de 30 fois.
 
 </Pitfall>
 
-> 🔍 Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
+> Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
 
 ---
 

@@ -35,7 +35,7 @@ Un voisin malveillant tente d'injecter du HTML dans une demande. CoupDeMain l'é
 Un coach injecte `<script>` dans le titre d'une tâche pour piéger le président. Yanis échappe l'output, configure CSP, et apprend qu'**aucun input n'est de confiance**, même venant des collègues bénévoles.
 </Scenario>
 
-> 🎯 **Objectif** : protéger les utilisateurs contre les attaques **côté navigateur** : XSS qui vole les sessions, CSRF qui exécute des actions à leur insu, clickjacking qui les manipule.
+> **Objectif** : protéger les utilisateurs contre les attaques **côté navigateur** : XSS qui vole les sessions, CSRF qui exécute des actions à leur insu, clickjacking qui les manipule.
 
 <ObjectiveList items={[
   "Distinguer XSS stocké, réfléchi, DOM",
@@ -59,7 +59,7 @@ L'attaque **n°1** côté frontend. Un attaquant injecte du JS qui s'exécute da
 Un commentaire utilisateur `<script>steal(document.cookie)</script>` est sauvegardé en DB et **affiché** à tous les visiteurs sans échappement.
 
 ```ts
-// ❌
+// 
 const html = `<div>${userComment}</div>`;
 res.send(html);
 ```
@@ -73,7 +73,7 @@ https://example.com/search?q=<script>steal()</script>
 ```
 
 ```ts
-// ❌
+// 
 res.send(`<h1>Résultats pour ${req.query.q}</h1>`);
 ```
 
@@ -82,7 +82,7 @@ res.send(`<h1>Résultats pour ${req.query.q}</h1>`);
 Côté client, du JS prend une valeur de l'URL et l'injecte dans le DOM **sans échapper**.
 
 ```ts
-// ❌
+// 
 document.getElementById('greeting').innerHTML = location.hash.slice(1);
 // URL : example.com/#<img src=x onerror=alert(1)>
 ```
@@ -101,7 +101,7 @@ document.getElementById('greeting').innerHTML = location.hash.slice(1);
 **Les frameworks modernes (React, Vue, Svelte) échappent par défaut** :
 
 ```jsx
-// ✅ React — échappe automatiquement
+// React — échappe automatiquement
 <div>{userComment}</div>
 ```
 
@@ -299,10 +299,10 @@ Content-Security-Policy: upgrade-insecure-requests
 
 | Storage | Accessible JS ? | Envoyé serveur ? | Conseil |
 |---------|------------------|-------------------|---------|
-| **Cookie HttpOnly Secure SameSite=Lax** | ❌ | ✅ | **Standard pour sessions/JWT** |
-| **localStorage** | ✅ | ❌ | OK pour préférences UI, **PAS pour tokens** |
-| **sessionStorage** | ✅ | ❌ | Même règle que localStorage |
-| **IndexedDB** | ✅ | ❌ | Pour gros volumes data offline |
+| **Cookie HttpOnly Secure SameSite=Lax** | Non | Oui | **Standard pour sessions/JWT** |
+| **localStorage** | Oui | Non | OK pour préférences UI, **PAS pour tokens** |
+| **sessionStorage** | Oui | Non | Même règle que localStorage |
+| **IndexedDB** | Oui | Non | Pour gros volumes data offline |
 
 **Règle absolue** : un token de session/auth dans localStorage → vol par XSS = accès complet au compte.
 

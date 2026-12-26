@@ -35,7 +35,7 @@ Léa hésite Fly.io vs VPS Hetzner pour CoupDeMain. Fly multi-région européen 
 Yanis suit l'exo 14.1 du guide : déploie Tasky sur Fly.io. Total : ~ 15 €/mois pour l'asso. Multi-région inutile vu la cible géo, mais le pipeline IaC + monitoring est en place pour scale facilement.
 </Scenario>
 
-> 🎯 **Objectif** : choisir un hébergement adapté à ton projet — pas le plus cool, ni le moins cher, ni celui qui revient le plus dans les podcasts. Le bon est celui qui correspond à ta charge, ton équipe et ton budget.
+> **Objectif** : choisir un hébergement adapté à ton projet — pas le plus cool, ni le moins cher, ni celui qui revient le plus dans les podcasts. Le bon est celui qui correspond à ta charge, ton équipe et ton budget.
 
 <ObjectiveList items={[
   "Distinguer Serverless / PaaS / IaaS / VPS et leurs trade-offs",
@@ -281,10 +281,10 @@ Le prix affiché ne dit pas tout. Liste à cocher avant de signer :
 
 | Plate-forme | Niveau de lock | Échappatoire |
 |-------------|----------------|--------------|
-| Docker image + PaaS | 🟢 Faible | Toute autre PaaS prend la même image |
-| Serverless avec API spécifique (Lambda, Workers) | 🟡 Moyen | Refactorer pour Hono / Hono adapter |
-| BaaS (Firebase, Supabase) | 🟠 Fort | Schéma de DB exportable, mais Auth / Functions à refaire |
-| AWS-only (DynamoDB, SQS, EventBridge…) | 🔴 Très fort | Réécriture quasi complète |
+| Docker image + PaaS | Faible | Toute autre PaaS prend la même image |
+| Serverless avec API spécifique (Lambda, Workers) | Moyen | Refactorer pour Hono / Hono adapter |
+| BaaS (Firebase, Supabase) | Fort | Schéma de DB exportable, mais Auth / Functions à refaire |
+| AWS-only (DynamoDB, SQS, EventBridge…) | Très fort | Réécriture quasi complète |
 
 **Stratégie défensive** : encapsuler les services tiers derrière une interface (un module `storage`, `email`, `auth`). Le jour du switch, tu changes l'implémentation.
 

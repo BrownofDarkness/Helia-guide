@@ -37,14 +37,14 @@ Le feed de CoupDeMain est statique. Léa sait que pour rendre une plateforme com
 Yanis code le board kanban statique. Maintenant il faut que **les tâches se déplacent**, **se créent**, **se filtrent**. Il ouvre `board.js`. Il sait qu'il refera tout en React après — mais maîtriser le JavaScript de base avant le framework est non-négociable, c'est ce que son tech lead lui a martelé.
 </Scenario>
 
-> 🎯 **Objectif** : maîtriser le langage JS au point que tu sais ce qui se passe quand un framework fait sa magie. Sans ça, React et compagnie restent des boîtes noires.
+> **Objectif** : maîtriser le langage JS au point que tu sais ce qui se passe quand un framework fait sa magie. Sans ça, React et compagnie restent des boîtes noires.
 
 <Aside type="tip" title="Niveau de maîtrise visé — 1ère lecture vs maîtrise totale">
 Cet axe couvre **tout** ce qu'un dev JS senior doit connaître. Pour passer à l'axe 7 (frameworks), tu n'as pas besoin de tout maîtriser à 100 % :
 
-- **🟢 À solidifier maintenant** (avant l'axe 7) : types primitifs/objets, `let`/`const`, fonctions classiques + arrow, `map/filter/reduce`, destructuring, modules ES, optional chaining `?.`. Ce sont les **outils du quotidien**.
-- **🟡 À comprendre globalement** (familiarité, pas maîtrise) : closures, hoisting, `var` vs `let` (pour lire le code legacy).
-- **🟠 À survoler** (tu reviendras dessus plus tard quand tu en auras besoin) : prototypes, `this` dans tous ses contextes, classes héritées.
+- **À solidifier maintenant** (avant l'axe 7) : types primitifs/objets, `let`/`const`, fonctions classiques + arrow, `map/filter/reduce`, destructuring, modules ES, optional chaining `?.`. Ce sont les **outils du quotidien**.
+- **À comprendre globalement** (familiarité, pas maîtrise) : closures, hoisting, `var` vs `let` (pour lire le code legacy).
+- **À survoler** (tu reviendras dessus plus tard quand tu en auras besoin) : prototypes, `this` dans tous ses contextes, classes héritées.
 
 **Si « closures » te résiste après 30 min, passe à 6.2.** Les closures redeviendront évidentes après quelques mois de pratique React. Ne te bloque pas ici.
 </Aside>
@@ -58,7 +58,7 @@ Cet axe couvre **tout** ce qu'un dev JS senior doit connaître. Pour passer à l
   "Importer/exporter avec les modules ES"
 ]} />
 
-> 💡 **Termes glossaire** utilisés dans cette section : <Term>closure</Term>, <Term>hoisting</Term>, <Term>prototype</Term>. Survole-les pour la définition rapide.
+> **Termes glossaire** utilisés dans cette section : <Term>closure</Term>, <Term>hoisting</Term>, <Term>prototype</Term>. Survole-les pour la définition rapide.
 
 ## Types primitifs vs objets
 
@@ -135,9 +135,9 @@ null === undefined // false
 ## var, let, const
 
 ```js
-var x = 1;     // ❌ ancienne syntaxe, scope fonction
-let y = 2;     // ✅ scope bloc, réassignable
-const z = 3;   // ✅ scope bloc, NON réassignable
+var x = 1;     // À éviter : ancienne syntaxe, scope fonction
+let y = 2;     // Bon : scope bloc, réassignable
+const z = 3;   // Bon : scope bloc, NON réassignable
 ```
 
 ### Le piège classique de `var`
@@ -161,7 +161,7 @@ for (let i = 0; i < 3; i++) {
 ```js
 const arr = [1, 2, 3];
 arr.push(4);    // OK, le contenu peut muter
-arr = [];       // ❌ erreur, on réassigne la variable
+arr = [];       // À éviter : erreur, on réassigne la variable
 ```
 
 Si tu veux figer l'objet :
@@ -206,10 +206,10 @@ Dans une fonction classique, `this` dépend de **comment** la fonction est appel
 class Counter {
   count = 0;
 
-  // ❌ "this" perdu si on passe la méthode comme callback
+  // "this" perdu si on passe la méthode comme callback
   incrementBad() { this.count++; }
 
-  // ✅ "this" reste l'instance
+  // "this" reste l'instance
   incrementGood = () => { this.count++; };
 }
 
@@ -336,9 +336,9 @@ Array(3).fill(0);                        // [0, 0, 0]
 ```js
 const arr = ['a', 'b', 'c'];
 
-for (const value of arr) console.log(value);  // 'a', 'b', 'c' ✅
+for (const value of arr) console.log(value);  // 'a', 'b', 'c' 
 
-for (const key in arr) console.log(key);      // '0', '1', '2' ⚠ pour objets
+for (const key in arr) console.log(key);      // '0', '1', '2' pour objets
 ```
 
 **Règle** : `for…of` pour itérer une valeur, `for…in` pour les clés d'un objet (rare).
@@ -439,8 +439,8 @@ arr?.[0]                               // arr[0] si arr existe
 const name = input ?? 'Anonyme';       // 'Anonyme' SI input est null ou undefined
                                         // (différent de || qui réagit aux falsy : '', 0, false)
 
-const port = process.env.PORT ?? 3000; // ✅
-const port = process.env.PORT || 3000; // ⚠ "0" deviendrait 3000
+const port = process.env.PORT ?? 3000; // 
+const port = process.env.PORT || 3000; // "0" deviendrait 3000
 ```
 
 ## Auto-évaluation

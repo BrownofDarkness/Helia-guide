@@ -1,9 +1,9 @@
 ---
-title: 🪤 Pièges réels rencontrés
+title: Pièges réels rencontrés
 description: Les vrais bugs et galères qu'on a eu en construisant ce guide. Symptôme · Cause · Fix · Leçon — pour que tu n'aies pas à les redécouvrir.
 sidebar:
   order: 1
-  label: 🪤 Pièges réels
+  label: Pièges réels
 ---
 
 import { pieges } from '../../../data/pieges';
@@ -12,16 +12,16 @@ import PiegesFilterScript from '../../../components/PiegesFilterScript.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 export const CATEGORY_LABELS = {
-  deps: '📦 Dépendances',
-  build: '🔧 Build / Native modules',
-  auth: '🔐 Authentification',
-  security: '🛡️ Sécurité',
-  tests: '🧪 Tests',
-  perf: '⚡ Performance',
-  a11y: '♿ Accessibilité',
-  env: '⚙️ Environnement / config',
-  cors: '🌐 CORS',
-  db: '🗄️ Base de données',
+  deps: 'Dépendances',
+  build: 'Build / Native modules',
+  auth: 'Authentification',
+  security: 'Sécurité',
+  tests: 'Tests',
+  perf: 'Performance',
+  a11y: 'Accessibilité',
+  env: 'Environnement / config',
+  cors: 'CORS',
+  db: 'Base de données',
 };
 
 export const grouped = pieges.reduce((acc, p) => {
@@ -37,7 +37,7 @@ export const presentAxes = [...new Set(pieges.map((p) => p.axe).filter(Boolean))
     return String(a).localeCompare(String(b));
   });
 
-> 🎯 **Pourquoi cette page existe.** Aucun tutoriel ne t'enseigne ce qui **casse vraiment** quand tu codes. Cette page le fait. Chaque entrée est un **vrai bug** rencontré en construisant ce guide ou en exécutant les exercices, capturé dans le format **Symptôme → Cause → Fix → Leçon**.
+> **Pourquoi cette page existe.** Aucun tutoriel ne t'enseigne ce qui **casse vraiment** quand tu codes. Cette page le fait. Chaque entrée est un **vrai bug** rencontré en construisant ce guide ou en exécutant les exercices, capturé dans le format **Symptôme → Cause → Fix → Leçon**.
 
 <Aside type="tip" title="Comment l'utiliser">
 - Tu galères avec un message d'erreur ? **Tape-le dans la recherche** ci-dessous.
@@ -47,7 +47,7 @@ export const presentAxes = [...new Set(pieges.map((p) => p.axe).filter(Boolean))
 
 <div class="pieges-controls">
   <label class="pieges-search-label">
-    <span class="pieges-search-icon" aria-hidden="true">🔍</span>
+    <span class="pieges-search-icon" aria-hidden="true"></span>
     <input
       type="search"
       id="pieges-search"
@@ -208,17 +208,17 @@ export const presentAxes = [...new Set(pieges.map((p) => p.axe).filter(Boolean))
 
 ---
 
-## 🧰 Le format en détail
+## Le format en détail
 
 Chaque piège suit la même structure :
 
 | Champ | Quoi |
 |-------|------|
-| **🩹 Symptôme** | Ce que tu vois quand le bug survient (message d'erreur exact, comportement bizarre, signe extérieur). Conçu pour être **searchable** : si tu cherches dans Google, c'est ce que tu copies. |
-| **🔍 Cause** | Le **pourquoi** sous-jacent. Pas juste « ça plante » — la mécanique qui cause le crash. |
-| **🩺 Fix** | Ce que tu fais **concrètement** pour résoudre. Souvent du code à coller, parfois une commande, parfois un changement de stratégie. |
-| **🧠 Leçon** | Le **principe général** à retenir. Pour ne pas seulement résoudre CE bug, mais éviter les bugs **similaires** dans l'avenir. |
+| **Symptôme** | Ce que tu vois quand le bug survient (message d'erreur exact, comportement bizarre, signe extérieur). Conçu pour être **searchable** : si tu cherches dans Google, c'est ce que tu copies. |
+| **Cause** | Le **pourquoi** sous-jacent. Pas juste « ça plante » — la mécanique qui cause le crash. |
+| **Fix** | Ce que tu fais **concrètement** pour résoudre. Souvent du code à coller, parfois une commande, parfois un changement de stratégie. |
+| **Leçon** | Le **principe général** à retenir. Pour ne pas seulement résoudre CE bug, mais éviter les bugs **similaires** dans l'avenir. |
 
-## 📝 Contribuer
+## Contribuer
 
 Si en suivant le guide tu rencontres un piège qui n'est pas listé ici, c'est précieux : ouvre une issue sur le repo avec ces 4 champs remplis, on l'ajoute. La meilleure ressource pédagogique est celle que les apprenants enrichissent.

@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : prévenir les bugs **avant** la prod en lisant le code statiquement. Linter, formatter, type-checker — la triade indispensable 2026.
+> **Objectif** : prévenir les bugs **avant** la prod en lisant le code statiquement. Linter, formatter, type-checker — la triade indispensable 2026.
 
 <ObjectiveList items={[
   "Configurer ESLint v9 (flat config) avec Prettier",
@@ -110,8 +110,8 @@ npx biome check          # lint + format check
 npx biome check --write  # corrige
 ```
 
-✅ **Ultra-rapide**, un seul outil.
-❌ Moins de règles que ESLint, certains plugins React/Vue/Astro pas encore au niveau.
+- **Avantage** : **Ultra-rapide**, un seul outil.
+- **Limite** : moins de règles que ESLint, certains plugins React/Vue/Astro pas encore au niveau.
 
 **Verdict 2026** : ESLint v9 + Prettier reste **le défaut** pour son écosystème. Biome **gagne du terrain** sur les projets qui priorisent la vitesse de feedback. Tu peux migrer plus tard.
 
@@ -160,7 +160,7 @@ npx biome check --write  # corrige
 // Avec noUncheckedIndexedAccess
 const arr = [1, 2, 3];
 const first = arr[0];   // type: number | undefined
-console.log(first.toFixed(2));   // ❌ erreur — peut être undefined
+console.log(first.toFixed(2));   // À éviter : erreur — peut être undefined
 
 // Tu DOIS gérer le undefined :
 if (first !== undefined) console.log(first.toFixed(2));

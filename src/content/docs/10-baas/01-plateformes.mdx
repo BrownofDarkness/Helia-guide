@@ -34,7 +34,7 @@ Léa pour CoupDeMain regarde Supabase Realtime pour le chat — séduisant. Mais
 Yanis garde Tasky en Hono + Postgres custom (cohérent avec l'exo `taskly-api`). Pas de BaaS pour cette app — son CV bénéficie d'une stack composée et lisible.
 </Scenario>
 
-> 🎯 **Objectif** : choisir un BaaS adapté à ton projet, et savoir ce qu'il fait à ta place — pour pouvoir migrer plus tard si besoin.
+> **Objectif** : choisir un BaaS adapté à ton projet, et savoir ce qu'il fait à ta place — pour pouvoir migrer plus tard si besoin.
 
 <ObjectiveList items={[
   "Comparer Firebase, Supabase, Appwrite, AWS Amplify, Pocketbase",
@@ -65,11 +65,11 @@ Le compromis : **vendor lock-in**. Tu perds 1 mois de travail si tu migres, mais
 
 | Plateforme | Open source | DB sous-jacente | Realtime | Self-host | Free tier |
 |-----------|-------------|------------------|----------|-----------|-----------|
-| **Firebase** | ❌ | Firestore (NoSQL) ou Realtime DB | ✅ natif | ❌ | Généreux (Spark) |
-| **Supabase** | ✅ | **PostgreSQL** | ✅ via Postgres replication | ✅ | Très généreux |
-| **Appwrite** | ✅ | MariaDB ou collections | ✅ | ✅ (dispo Docker) | Cloud limité |
-| **AWS Amplify** | ❌ (mais composants OS) | DynamoDB / Aurora | ✅ AppSync | ❌ | AWS classique |
-| **Pocketbase** | ✅ | SQLite (intégré) | ✅ | ✅ (un seul binaire Go) | — (self-host only) |
+| **Firebase** | Non | Firestore (NoSQL) ou Realtime DB | Oui, natif | Non | Généreux (Spark) |
+| **Supabase** | Oui | **PostgreSQL** | Oui, via Postgres replication | Oui | Très généreux |
+| **Appwrite** | Oui | MariaDB ou collections | Oui | Oui (dispo Docker) | Cloud limité |
+| **AWS Amplify** | Non (mais composants OS) | DynamoDB / Aurora | Oui, AppSync | Non | AWS classique |
+| **Pocketbase** | Oui | SQLite (intégré) | Oui | Oui (un seul binaire Go) | — (self-host only) |
 
 **Verdict 2026** :
 

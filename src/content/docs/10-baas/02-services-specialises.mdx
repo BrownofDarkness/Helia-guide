@@ -34,7 +34,7 @@ Léa intègre **Better Auth** pour l'auth (magic link + Apple Sign-In), **Pusher
 Yanis branche **Resend** pour les notifications email (tâche assignée, retard 48h), **Better Stack** pour le monitoring uptime, **Sentry** pour les erreurs. Pas de paiement (interne asso).
 </Scenario>
 
-> 🎯 **Objectif** : connaître les **services tiers** qu'on assemble pour construire un produit moderne, et savoir quels critères les choisir.
+> **Objectif** : connaître les **services tiers** qu'on assemble pour construire un produit moderne, et savoir quels critères les choisir.
 
 <ObjectiveList items={[
   "Connaître les solutions par catégorie : auth, paiement, email, search, analytics, IA, CMS",
@@ -223,7 +223,7 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
-  // ⚠ Traiter de façon IDEMPOTENTE — Stripe peut retry
+  // Traiter de façon IDEMPOTENTE — Stripe peut retry
   switch (event.type) {
     case 'checkout.session.completed':
       await handleCheckoutComplete(event.data.object);

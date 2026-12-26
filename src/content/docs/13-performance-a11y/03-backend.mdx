@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : faire passer un endpoint de 800 ms à 50 ms. Profiler, lire un EXPLAIN, installer un cache au bon niveau, éliminer les N+1 — chaque étape divise par 2 ou 5.
+> **Objectif** : faire passer un endpoint de 800 ms à 50 ms. Profiler, lire un EXPLAIN, installer un cache au bon niveau, éliminer les N+1 — chaque étape divise par 2 ou 5.
 
 <ObjectiveList items={[
   "Profiler une requête lente (CPU, mémoire, DB) et identifier le bottleneck",
@@ -117,11 +117,11 @@ Lecture du plan :
 
 | Opérateur | Bon | Mauvais |
 |-----------|-----|---------|
-| `Index Scan` / `Index Only Scan` | ✅ | |
+| `Index Scan` / `Index Only Scan` | Oui | |
 | `Seq Scan` | sur petite table OK | sur grande = catastrophe |
-| `Hash Join` | ✅ pour gros joins | |
-| `Nested Loop` | ✅ pour petits joins | catastrophe sur gros |
-| `Sort` | ✅ si petit | mauvais si > work_mem (spill disque) |
+| `Hash Join` | Oui, pour gros joins | |
+| `Nested Loop` | Oui, pour petits joins | catastrophe sur gros |
+| `Sort` | Oui, si petit | mauvais si > work_mem (spill disque) |
 | `Bitmap Heap Scan` | OK | |
 
 ### Indexes — quoi, où, quand
@@ -168,19 +168,19 @@ Côté Prisma : log slow queries via `event` ; côté Drizzle : middleware ; cô
 L'erreur la plus coûteuse en ORM. Une requête « parente » + N requêtes « filles » :
 
 ```ts
-// ❌ N+1 : 1 + 100 = 101 requêtes
+// N+1 : 1 + 100 = 101 requêtes
 const posts = await db.posts.findMany();
 for (const post of posts) {
   post.author = await db.users.findUnique({ where: { id: post.authorId } });
 }
 
-// ✅ Eager loading : 1 ou 2 requêtes
+// Eager loading : 1 ou 2 requêtes
 const posts = await db.posts.findMany({ include: { author: true } });
 
-// ✅ Drizzle equivalent : with
+// Drizzle equivalent : with
 const posts = await db.query.posts.findMany({ with: { author: true } });
 
-// ✅ Variante DataLoader (GraphQL ou batch manuel)
+// Variante DataLoader (GraphQL ou batch manuel)
 const userLoader = new DataLoader(async (ids) =>
   db.users.findMany({ where: { id: { in: ids } } }));
 ```
@@ -230,11 +230,11 @@ async function getPopularPosts() {
 
 | Pattern | Quand | Difficulté |
 |---------|-------|------------|
-| **TTL fixe** | Données peu critiques (top posts, stats) | ⭐ |
-| **Write-through** | Update écrit en DB + cache | ⭐⭐ |
-| **Write-behind** | Update au cache, flush async vers DB | ⭐⭐⭐ |
-| **Cache-aside** + invalidation par tag | App Next.js, complexité moyenne | ⭐⭐ |
-| **Stale-while-revalidate** | API publiques | ⭐⭐ |
+| **TTL fixe** | Données peu critiques (top posts, stats) | ★ |
+| **Write-through** | Update écrit en DB + cache | ★★ |
+| **Write-behind** | Update au cache, flush async vers DB | ★★★ |
+| **Cache-aside** + invalidation par tag | App Next.js, complexité moyenne | ★★ |
+| **Stale-while-revalidate** | API publiques | ★★ |
 
 <Aside type="caution" title="Le piège du cache">
 > *« Il n'y a que deux problèmes difficiles en informatique : l'invalidation de cache et le nommage des variables. »* — Phil Karlton
@@ -299,11 +299,11 @@ Tout ce qui n'a pas besoin d'être fait **dans la requête HTTP** doit en sortir
 
 | Tâche | Faire en sync ? | Solution async |
 |-------|-----------------|----------------|
-| Renvoyer les données du dashboard | ✅ | — |
-| Envoyer un email de confirmation | ❌ | BullMQ / Inngest / Trigger.dev |
-| Générer une vignette PDF | ❌ | Worker + S3 |
-| Mettre à jour un index Algolia | ❌ | webhook + queue |
-| Logger un événement | ❌ | non-bloquant |
+| Renvoyer les données du dashboard | Oui | — |
+| Envoyer un email de confirmation | Non | BullMQ / Inngest / Trigger.dev |
+| Générer une vignette PDF | Non | Worker + S3 |
+| Mettre à jour un index Algolia | Non | webhook + queue |
+| Logger un événement | Non | non-bloquant |
 
 ```ts
 // BullMQ

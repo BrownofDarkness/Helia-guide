@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : livrer des interfaces utilisables au clavier, par lecteurs d'écran, par malvoyants, par moteurs cognitifs variés. Ce n'est pas une option en 2026 (RGAA, ADA, EAA), c'est une exigence.
+> **Objectif** : livrer des interfaces utilisables au clavier, par lecteurs d'écran, par malvoyants, par moteurs cognitifs variés. Ce n'est pas une option en 2026 (RGAA, ADA, EAA), c'est une exigence.
 
 <ObjectiveList items={[
   "Comprendre les 4 principes WCAG (POUR) et les niveaux A / AA / AAA",
@@ -129,10 +129,10 @@ Tu vas vite réaliser que sans `<h1>` cohérents, sans landmarks (`<main>`, `<na
 L'erreur la plus courante : tout faire avec `<div>` et empiler des ARIA pour compenser.
 
 ```html
-<!-- ❌ -->
+<!-- -->
 <div class="button" onclick="...">Soumettre</div>
 
-<!-- ✅ Le navigateur fournit gratuitement : focus, role, clavier, lecteur d'écran -->
+<!-- Le navigateur fournit gratuitement : focus, role, clavier, lecteur d'écran -->
 <button type="submit">Soumettre</button>
 ```
 
@@ -151,7 +151,7 @@ Un lecteur d'écran propose alors « aller au contenu principal » via D — qua
 ### Headings cohérents
 
 ```html
-<!-- ✅ Hiérarchie : 1 seul h1, h2 sous le h1, h3 sous h2 -->
+<!-- Hiérarchie : 1 seul h1, h2 sous le h1, h3 sous h2 -->
 <h1>Mon site</h1>
   <h2>Articles récents</h2>
     <h3>Premier article</h3>
@@ -289,12 +289,12 @@ Pour annoncer une mise à jour dynamique au lecteur d'écran :
 ### Ne pas se reposer sur la couleur seule
 
 ```html
-<!-- ❌ Le rouge seul ne suffit pas pour un daltonien -->
+<!-- Le rouge seul ne suffit pas pour un daltonien -->
 <input class="error" />
 
-<!-- ✅ Couleur + icône + texte -->
+<!-- Couleur + icône + texte -->
 <input class="error" aria-invalid="true" />
-<span role="alert">⚠ Email invalide</span>
+<span role="alert">Email invalide</span>
 ```
 
 ---
@@ -357,13 +357,13 @@ button, a {
 ## Focus visible — la règle d'or
 
 ```css
-/* ✅ Focus visible uniquement quand on navigue au clavier */
+/* Focus visible uniquement quand on navigue au clavier */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* ❌ Ne JAMAIS faire :focus { outline: none } sans alternative */
+/* Ne JAMAIS faire :focus { outline: none } sans alternative */
 ```
 
 WCAG 2.4.11 : ce focus ne doit pas être **caché** par un sticky header, une banière fixe, etc. Test : Tab à travers la page et vérifie que le focus reste toujours visible.

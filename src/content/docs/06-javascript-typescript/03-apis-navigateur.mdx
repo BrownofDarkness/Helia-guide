@@ -37,7 +37,7 @@ CoupDeMain doit fonctionner **hors-ligne** (réseau du métro coupé) et envoyer
 Yanis veut que le drag & drop kanban soit fluide, et qu'à l'envoi d'une tâche assignée, l'utilisateur reçoive une notification. Il branche l'**API Drag & Drop** native, et les **Notifications du navigateur**. Pour les onglets multiples (un coach sur 3 écrans), `BroadcastChannel` + `localStorage` event sync l'état.
 </Scenario>
 
-> 🎯 **Objectif** : connaître ce que le navigateur offre nativement avant de tirer un framework. Beaucoup de besoins se résolvent en 5 lignes de vanilla JS.
+> **Objectif** : connaître ce que le navigateur offre nativement avant de tirer un framework. Beaucoup de besoins se résolvent en 5 lignes de vanilla JS.
 
 <ObjectiveList items={[
   "Manipuler le DOM (sélection, création, événements)",
@@ -75,7 +75,7 @@ const el = document.querySelector('#title');
 
 // Texte
 el.textContent = 'Nouveau titre';        // brut, sécurisé
-el.innerHTML = '<strong>HTML</strong>';  // ⚠ XSS si la valeur vient de l'utilisateur
+el.innerHTML = '<strong>HTML</strong>';  // XSS si la valeur vient de l'utilisateur
 
 // Attributs
 el.setAttribute('data-state', 'open');

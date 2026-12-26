@@ -35,7 +35,7 @@ Léa teste son moteur de filtre du feed (catégorie, distance, date) avec Vitest
 Yanis teste Tasky : Vitest sur la logique RBAC (« un bénévole peut-il assigner une tâche au président ? »), Playwright sur le drag & drop kanban (clavier + souris). CI GitHub Actions bloque en cas de régression.
 </Scenario>
 
-> 🎯 **Objectif** : tester ce qui compte, sans transformer ta CI en marathon. La promesse — tu refactors en confiance, tu déploies sans angoisse.
+> **Objectif** : tester ce qui compte, sans transformer ta CI en marathon. La promesse — tu refactors en confiance, tu déploies sans angoisse.
 
 <ObjectiveList items={[
   "Comprendre la pyramide de tests et ses anti-patterns (cône de glace)",
@@ -325,7 +325,7 @@ expect(value).toMatchInlineSnapshot();     // → inscrit dans le test (petits s
 
 ### Quand c'est utile / quand c'est dangereux
 
-| ✅ Bon usage | ❌ Mauvais usage |
+| Oui, Bon usage | Non, Mauvais usage |
 |-------------|-------------------|
 | Output SQL compilé par un ORM (vérifier que tu produis la bonne query) | Composant React entier (snapshot vide de sens, casse à chaque refacto CSS) |
 | Sortie d'un parser, AST, IR | Réponse API instable (timestamps, IDs) |
@@ -372,8 +372,8 @@ afterAll(async () => {
 });
 ```
 
-✅ Tu testes contre le **vrai** Postgres, avec ses fonctionnalités spécifiques (JSONB, full-text search, RLS).
-❌ ~10 s de cold start au démarrage de la suite.
+- **Avantage** : tu testes contre le **vrai** Postgres, avec ses fonctionnalités spécifiques (JSONB, full-text search, RLS).
+- **Limite** : ~10 s de cold start au démarrage de la suite.
 
 **Verdict 2026** : Testcontainers pour les tests vraiment importants (queries SQL complexes), in-memory SQLite pour les tests rapides du quotidien.
 
@@ -461,7 +461,7 @@ npx playwright test --ui   # mode interactif
 
 | | Cypress | Playwright |
 |---|---------|------------|
-| Multi-tab | ❌ | ✅ |
+| Multi-tab | Non | Oui |
 | Multi-navigateur | Limited (Chrome-based) | Chromium, Firefox, WebKit |
 | Vitesse | Moyen | Très rapide |
 | DX | Excellente UI | UI moderne aussi |

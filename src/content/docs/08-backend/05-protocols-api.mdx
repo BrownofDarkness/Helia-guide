@@ -14,7 +14,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 <Level value="confirmé" reading="40 min" prereq="axe 8 (concepts-communs + un parcours backend)" />
 
-> 🎯 **Objectif** : connaître les 6 grands protocoles API, savoir les comparer, et **choisir le bon pour ton contexte**. Pas une encyclopédie technique — une boussole de décision.
+> **Objectif** : connaître les 6 grands protocoles API, savoir les comparer, et **choisir le bon pour ton contexte**. Pas une encyclopédie technique — une boussole de décision.
 
 <ObjectiveList items={[
   "Comparer REST, GraphQL, gRPC, tRPC : forces, faiblesses, cas d'usage",
@@ -25,7 +25,7 @@ import { Aside } from '@astrojs/starlight/components';
   "Choisir le protocole adapté en 2 minutes pour n'importe quel cas"
 ]} />
 
-> 💡 **Termes glossaire** : <Term>GraphQL</Term>, <Term>gRPC</Term>, <Term>SSE</Term>, <Term>WebSocket</Term>, <Term>RPC</Term>, <Term>Protobuf</Term>.
+> **Termes glossaire** : <Term>GraphQL</Term>, <Term>gRPC</Term>, <Term>SSE</Term>, <Term>WebSocket</Term>, <Term>RPC</Term>, <Term>Protobuf</Term>.
 
 ## 1. Vue d'ensemble — la matrice de choix
 
@@ -156,7 +156,7 @@ createServer(yoga).listen(3000);
 
 ### Avantages vs inconvénients
 
-| ✅ | ❌ |
+| Oui | Non |
 |---|---|
 | 1 endpoint, le client choisit ses champs | Cache HTTP cassé (tout passe en POST) |
 | Schéma typé partagé front/back | Complexité opérationnelle (DataLoader, query depth limit) |
@@ -218,7 +218,7 @@ Tu **génères** ensuite le code client + serveur pour Node, Python, Go, Java, e
 
 ### Avantages vs REST/GraphQL
 
-| ✅ | ❌ |
+| Oui | Non |
 |---|---|
 | Binaire = 5-10× moins de bande passante que JSON | Pas browser-friendly (gRPC-Web exige proxy) |
 | Streaming bi-directionnel natif | Curl impossible (binaire) → debug plus dur |
@@ -284,7 +284,7 @@ const user = await client.user.byId.query({ id: '42' });
 
 **Différenciateur** : pas de schéma à écrire, pas de codegen — le **type du serveur** est importé directement par le client. C'est **REST en pure TypeScript**.
 
-| ✅ | ❌ |
+| Oui | Non |
 |---|---|
 | 0 codegen, 0 schéma à maintenir | Couplage TS-only — pas de mobile natif sans wrapper |
 | Auto-complétion parfaite end-to-end | Pas un standard (= recrutement plus dur) |
@@ -418,7 +418,7 @@ const event = stripe.webhooks.constructEvent(
 );
 ```
 
-> ⚠️ **Toujours utiliser le body brut** (`request.text()`), pas `await c.req.json()`. Le HMAC est calculé sur les bytes exacts envoyés.
+> **Toujours utiliser le body brut** (`request.text()`), pas `await c.req.json()`. Le HMAC est calculé sur les bytes exacts envoyés.
 
 #### 2. **Idempotence** — un event peut arriver 2 fois
 

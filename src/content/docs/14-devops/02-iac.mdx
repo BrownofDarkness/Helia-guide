@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : ne plus jamais provisionner d'infra à la main. Une console cloud te trahit en six mois (qui a créé quoi ? quels droits ? quelle config ?). L'IaC met l'infra dans Git — versionnée, relue, reproductible.
+> **Objectif** : ne plus jamais provisionner d'infra à la main. Une console cloud te trahit en six mois (qui a créé quoi ? quels droits ? quelle config ?). L'IaC met l'infra dans Git — versionnée, relue, reproductible.
 
 <ObjectiveList items={[
   "Comprendre le rôle d'un état (state) et pourquoi il doit être distant",
@@ -195,10 +195,10 @@ Terraform stocke l'**état** (`terraform.tfstate`) — un mapping entre ton code
 ### Local vs distant
 
 ```hcl
-# ❌ Local (par défaut, pour un projet perso seul)
+# Local (par défaut, pour un projet perso seul)
 # terraform.tfstate écrit dans le dossier courant.
 
-# ✅ Distant (équipe, CI)
+# Distant (équipe, CI)
 backend "s3" {
   bucket       = "myorg-tfstate"
   key          = "prod/terraform.tfstate"

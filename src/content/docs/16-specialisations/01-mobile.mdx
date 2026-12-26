@@ -35,7 +35,7 @@ Sami envisage une PWA pour les livreurs vélo (ils consultent leurs créneaux à
 Yanis ajoute un Service Worker à Tasky pour que les bénévoles consultent leur kanban dans le bus (offline). Notifications push pour les tâches assignées. Pas besoin d'app native pour le scope asso.
 </Scenario>
 
-> 🎯 **Objectif** : choisir une stratégie mobile cohérente avec ta cible. Pas de réponse universelle — la PWA suffit pour 60 % des cas, le natif est obligatoire pour les 10 % les plus exigeants. Entre les deux, React Native, Flutter et Capacitor servent des contextes précis.
+> **Objectif** : choisir une stratégie mobile cohérente avec ta cible. Pas de réponse universelle — la PWA suffit pour 60 % des cas, le natif est obligatoire pour les 10 % les plus exigeants. Entre les deux, React Native, Flutter et Capacitor servent des contextes précis.
 
 <ObjectiveList items={[
   "Évaluer si une PWA suffit (et quand elle ne suffit pas)",
@@ -79,17 +79,17 @@ Une **Progressive Web App** est un site web avec :
 
 | Capacité | iOS Safari | Chrome Android | Notes |
 |----------|------------|----------------|-------|
-| Installation home-screen | ✅ | ✅ | Pas via App Store |
-| Offline / cache | ✅ | ✅ | Service Worker |
-| Push notifications | ✅ (iOS 16.4+) | ✅ | iOS exige l'install préalable |
-| Géolocalisation | ✅ | ✅ | Avec consentement |
-| Caméra / mic | ✅ | ✅ | `getUserMedia` |
-| **Background Sync** | ❌ | ✅ | Permet de retry en arrière-plan |
-| **Periodic Background Sync** | ❌ | ✅ avec restrictions | Update de contenu en arrière-plan |
-| Bluetooth | ❌ | ✅ avec restrictions | Web Bluetooth |
-| NFC | ❌ | ✅ avec restrictions | Web NFC (lecture) |
-| Biométrie | ✅ via WebAuthn | ✅ via WebAuthn | Pas l'empreinte natif |
-| Paiements | ✅ Apple Pay via JS | ✅ Google Pay via JS | Pas IAP store |
+| Installation home-screen | Oui | Oui | Pas via App Store |
+| Offline / cache | Oui | Oui | Service Worker |
+| Push notifications | Oui (iOS 16.4+) | Oui | iOS exige l'install préalable |
+| Géolocalisation | Oui | Oui | Avec consentement |
+| Caméra / mic | Oui | Oui | `getUserMedia` |
+| **Background Sync** | Non | Oui | Permet de retry en arrière-plan |
+| **Periodic Background Sync** | Non | Oui, avec restrictions | Update de contenu en arrière-plan |
+| Bluetooth | Non | Oui, avec restrictions | Web Bluetooth |
+| NFC | Non | Oui, avec restrictions | Web NFC (lecture) |
+| Biométrie | Oui, via WebAuthn | Oui, via WebAuthn | Pas l'empreinte natif |
+| Paiements | Oui, Apple Pay via JS | Oui, Google Pay via JS | Pas IAP store |
 
 > Apple a longtemps freiné les PWA. Depuis iOS 16.4 (2023) : push notifications. Depuis iOS 17 : `installprompt` plus prévisible. En 2026, **la PWA est une option crédible** sur iOS.
 
@@ -187,14 +187,14 @@ await webpush.sendNotification(subscription, JSON.stringify({
 
 ### Quand la PWA suffit
 
-✅ Cas pour la PWA :
+- **Avantage** : cas pour la PWA :
 
 - App de **contenu** ou **transactionnel léger** (e-commerce, blog, dashboard, gestion).
 - Cible **mobile + desktop** unifiée.
 - **Time-to-market** court, équipe web déjà en place.
 - Pas besoin des stores (revenu B2B direct, SaaS abonnement).
 
-❌ Cas où la PWA ne suffit pas :
+- **Limite** : cas où la PWA ne suffit pas :
 
 - App qui doit être **dans l'App Store** (consumer mass-market).
 - Besoin de capteurs **avancés** (HealthKit, AR, NFC complet sur iOS).

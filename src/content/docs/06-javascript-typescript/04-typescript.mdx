@@ -38,7 +38,7 @@ Léa veut typer son domaine CoupDeMain : `Demande` peut être de type `objet`, `
 Yanis sait que dans une vraie boîte, `noImplicitAny` et `strict: true` sont des prérequis. Il type son domaine : `Task`, `Project`, `User`, `Role`. Pour les rôles, il fait un type strict `'admin' | 'editor' | 'viewer'` plutôt que des strings libres. Le compilateur l'aide à oublier zéro permission.
 </Scenario>
 
-> 🎯 **Objectif** : pouvoir typer correctement une vraie application — fonctions, données API, formulaires, hooks — sans `any` et sans douleur.
+> **Objectif** : pouvoir typer correctement une vraie application — fonctions, données API, formulaires, hooks — sans `any` et sans douleur.
 
 <Aside type="tip" title="Cet axe peut attendre — tu n'es pas obligé de le faire avant l'axe 7">
 Beaucoup de devs apprennent **React/Vue en JS pur** d'abord, puis ajoutent TypeScript après quelques semaines de pratique. C'est un parcours **valide** et souvent plus confortable :
@@ -154,8 +154,8 @@ Quasi équivalents. Différences marginales :
 | | `interface` | `type` |
 |---|---|---|
 | Étendre | `extends` | `&` (intersection) |
-| Fusion automatique | ✅ (déclarative) | ❌ |
-| Unions, primitifs, tuples | ❌ | ✅ |
+| Fusion automatique | Oui (déclarative) | Non |
+| Unions, primitifs, tuples | Non | Oui |
 | Performance | Légèrement mieux pour le compilateur | |
 
 **Règle pratique** : `interface` pour les **objets**, `type` pour les **unions, alias, tuples**.
@@ -223,7 +223,7 @@ function getProperty<T extends object, K extends keyof T>(obj: T, key: K): T[K] 
 const user = { name: 'Alice', age: 30 };
 getProperty(user, 'name');   // string
 getProperty(user, 'age');    // number
-getProperty(user, 'email');  // ❌ erreur : 'email' n'existe pas dans T
+getProperty(user, 'email');  // À éviter : erreur : 'email' n'existe pas dans T
 ```
 
 ### Composants génériques (React)
@@ -324,7 +324,7 @@ function isUser(v: unknown): v is User {
 
 const data: unknown = await response.json();
 if (isUser(data)) {
-  console.log(data.email);   // ✅ TS sait que data est User
+  console.log(data.email);   // TS sait que data est User
 }
 ```
 
@@ -339,7 +339,7 @@ Opérateur introduit en **TS 4.9** (2022), devenu standard. Résout un problème
 ```ts
 type Palette = Record<string, string | [number, number, number]>;
 
-// ❌ Avec annotation classique : tu perds le type littéral
+// Avec annotation classique : tu perds le type littéral
 const palette: Palette = {
   red: [255, 0, 0],
   green: '#00ff00',
@@ -355,7 +355,7 @@ L'annotation `: Palette` **élargit** le type à l'union — TS oublie que `red`
 ### La solution `satisfies`
 
 ```ts
-// ✅ Avec satisfies : contrainte vérifiée + types littéraux préservés
+// Avec satisfies : contrainte vérifiée + types littéraux préservés
 const palette = {
   red: [255, 0, 0],
   green: '#00ff00',
@@ -376,7 +376,7 @@ const routes = {
   user: { path: '/user/:id', exact: false },
 } satisfies Record<string, RouteConfig>;
 
-routes.home.exact;  // boolean ✅ (vs `boolean` perdu sans satisfies)
+routes.home.exact;  // boolean (vs `boolean` perdu sans satisfies)
 
 // 2. Map de constantes typées
 const STATUS = {
@@ -400,9 +400,9 @@ const schema = {
 
 | Syntaxe | Vérifie ? | Garde inférence ? | Quand |
 |---------|-----------|-------------------|-------|
-| `const x: T = ...` | ✅ | ❌ (élargit à T) | Tu veux le type abstrait T partout |
-| `const x = ... as T` | ❌ (assertion non vérifiée, dangereux) | ❌ | Sortie d'un `unknown`, dernier recours |
-| `const x = ... satisfies T` | ✅ | ✅ | **Le défaut moderne** pour les configs/constantes |
+| `const x: T = ...` | Oui | Non (élargit à T) | Tu veux le type abstrait T partout |
+| `const x = ... as T` | Non (assertion non vérifiée, dangereux) | Non | Sortie d'un `unknown`, dernier recours |
+| `const x = ... satisfies T` | Oui | Oui | **Le défaut moderne** pour les configs/constantes |
 
 **Règle 2026** : utilise `satisfies` quand tu écris une **valeur littérale** que tu veux contraindre. Réserve l'annotation `:` aux **paramètres de fonction** et aux types de retour.
 
@@ -419,8 +419,8 @@ function findUser(id: UserId) { ... }
 const userId = 'u123' as UserId;
 const productId = 'p456' as ProductId;
 
-findUser(userId);     // ✅
-findUser(productId);  // ❌ erreur même si c'est techniquement une string
+findUser(userId);     // 
+findUser(productId);  // À éviter : erreur même si c'est techniquement une string
 ```
 
 Permet d'éviter qu'on passe un ID de produit à une fonction qui attend un ID utilisateur.
@@ -433,9 +433,9 @@ a.toUpperCase();       // pas d'erreur, mais aucun contrôle
 a.foo.bar.baz;         // pas d'erreur ! 💥 catastrophe en runtime
 
 const b: unknown = 'hello';
-b.toUpperCase();       // ❌ erreur : il faut narrowing avant
+b.toUpperCase();       // À éviter : erreur : il faut narrowing avant
 if (typeof b === 'string') {
-  b.toUpperCase();     // ✅
+  b.toUpperCase();     // 
 }
 ```
 
@@ -469,7 +469,7 @@ C'est le combo gagnant 2026 : Zod + TypeScript = un seul schéma pour valider et
 
 ```ts
 const user = users.find(u => u.id === 1);
-console.log(user.name);  // ❌ user peut être undefined
+console.log(user.name);  // À éviter : user peut être undefined
 
 // Solutions
 console.log(user?.name);
@@ -479,13 +479,13 @@ if (user) console.log(user.name);
 ### "Argument of type 'X' is not assignable to type 'Y'"
 
 ```ts
-// ❌
+// 
 const status: 'success' | 'error' = response.status;  // si type est plus large
 
-// ✅ assertion explicite
+// Bon : assertion explicite
 const status = response.status as 'success' | 'error';
 
-// ✅ mieux : valider d'abord
+// Bon : mieux : valider d'abord
 if (response.status === 'success' || response.status === 'error') {
   const status = response.status;  // narrowing
 }
@@ -500,9 +500,9 @@ type Pet = { type: 'cat'; lives: number } | { type: 'dog'; barks: boolean };
 
 function info(pet: Pet) {
   if (pet.type === 'cat') {
-    console.log(pet.lives);   // ✅
+    console.log(pet.lives);   // 
   } else {
-    console.log(pet.barks);   // ✅
+    console.log(pet.barks);   // 
   }
 }
 ```
@@ -552,11 +552,11 @@ function info(pet: Pet) {
 - *Type Challenges* — [github.com/type-challenges/type-challenges](https://github.com/type-challenges/type-challenges)
 - *Zod* — [zod.dev](https://zod.dev/)
 
-## 🪤 Pièges réels rencontrés
+## Pièges réels rencontrés
 
 <Pitfall title="Zod 4 incompatible avec @hono/zod-validator" category="deps" axe="6.4">
 
-**🩹 Symptôme**
+**Symptôme**
 
 ```
 npm error code ERESOLVE
@@ -564,24 +564,24 @@ peer zod@"^3.19.1" from @hono/zod-validator@0.4.3
 Found: zod@4.4.1
 ```
 
-**🔍 Cause**
+**Cause**
 
 Zod 4 a introduit des breaking changes dans son API interne. Beaucoup de libs de l'écosystème (validators, ORM intégrations) ont des peer dependencies fixées sur Zod 3 et n'ont pas encore publié de version compatible Zod 4.
 
-**🩺 Fix**
+**Fix**
 
 Deux options :
 
 - **Conservateur** — downgrade Zod à `^3.23.8` dans `package.json` : fonctionne avec tout l'écosystème actuel.
 - **Bleeding edge** — vérifier si `@hono/zod-validator@0.5+` est sorti, qui supporte Zod 4. Idem pour les autres libs concernées.
 
-**🧠 Leçon**
+**Leçon**
 
 Avant d'upgrader une dépendance « cœur » (Zod, React, TypeScript, ORM), faire `npm ls` ou `npm-check-updates --doctor` pour repérer les peer-deps qui ne suivront pas. **Une migration majeure ne se fait jamais seule** — elle entraîne tout son écosystème.
 
 </Pitfall>
 
-> 🔍 Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
+> Tous les pièges du guide sont sur la page **[/pieges/](/pieges/)** — searchable par symptôme.
 
 ---
 

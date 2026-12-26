@@ -37,7 +37,7 @@ Léa monte le backend CoupDeMain en Hono + Yjs server. Pour les messages privés
 Yanis fork **directement le code de l'exercice `taskly-api`** du guide. Hono + Drizzle + Postgres + Better Auth. Il l'adapte à son asso : ajoute des rôles, du RBAC, un endpoint admin, des notifications Resend.
 </Scenario>
 
-> 🎯 **Objectif** : construire des APIs Node.js modernes en TypeScript strict — choisir le bon framework selon le contexte, structurer un projet, valider, authentifier, tester.
+> **Objectif** : construire des APIs Node.js modernes en TypeScript strict — choisir le bon framework selon le contexte, structurer un projet, valider, authentifier, tester.
 
 <ObjectiveList items={[
   "Choisir entre Hono, Fastify, Express 5, NestJS selon le projet",
@@ -271,9 +271,9 @@ const tasks = await db
   .limit(20);
 ```
 
-✅ Plus proche du SQL → contrôle total.
-✅ Bundle minuscule, edge-ready.
-❌ Moins de magie : à toi d'écrire les jointures complexes.
+- **Avantage** : plus proche du SQL → contrôle total.
+- **Avantage** : bundle minuscule, edge-ready.
+- **Limite** : moins de magie : à toi d'écrire les jointures complexes.
 
 **Choix par défaut 2026** : **Drizzle** pour edge ou perfs ; **Prisma 7** pour productivité maximale et migrations DSL.
 
@@ -369,7 +369,7 @@ Hono (et beaucoup de libs modernes) tournent sur les **trois** runtimes sans mod
 
 ---
 
-## 🛠 Exercice — Taskly API
+## Exercice — Taskly API
 
 <ExerciseDownload
   axe="08-backend"

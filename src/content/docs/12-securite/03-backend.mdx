@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : protéger ton backend contre les attaques qui n'ont rien à voir avec le navigateur — injections, manipulation d'IDs, fuite de secrets, brute-force.
+> **Objectif** : protéger ton backend contre les attaques qui n'ont rien à voir avec le navigateur — injections, manipulation d'IDs, fuite de secrets, brute-force.
 
 <ObjectiveList items={[
   "Prévenir SQL/NoSQL/Command injection",
@@ -29,10 +29,10 @@ import Level from '../../../components/Level.astro';
 ### SQL Injection (déjà vu axe 12.1)
 
 ```ts
-// ❌
+// 
 db.query(`SELECT * FROM users WHERE email = '${email}'`);
 
-// ✅
+// 
 db.query('SELECT * FROM users WHERE email = $1', [email]);
 ```
 
@@ -41,13 +41,13 @@ db.query('SELECT * FROM users WHERE email = $1', [email]);
 ### NoSQL Injection (MongoDB, Firestore)
 
 ```ts
-// ❌
+// 
 db.users.find({ email: req.body.email, password: req.body.password });
 // Si body.password = { $ne: null } → MongoDB matche tout password différent de null
 ```
 
 ```ts
-// ✅
+// 
 db.users.find({ email: String(req.body.email), password: String(req.body.password) });
 // Plus mieux : valider avec Zod
 const { email, password } = LoginSchema.parse(req.body);
@@ -56,14 +56,14 @@ const { email, password } = LoginSchema.parse(req.body);
 ### Command Injection
 
 ```ts
-// ❌
+// 
 import { exec } from 'node:child_process';
 exec(`convert ${userFilename} output.png`);
 // Si filename = "input.jpg; rm -rf /"
 ```
 
 ```ts
-// ✅ execFile + arguments séparés (jamais concaténés en string)
+// Bon : execFile + arguments séparés (jamais concaténés en string)
 import { execFile } from 'node:child_process';
 execFile('convert', [userFilename, 'output.png']);
 ```
@@ -75,7 +75,7 @@ execFile('convert', [userFilename, 'output.png']);
 L'attaque la plus simple à tester : changer un ID dans l'URL et voir si on accède aux données d'un autre.
 
 ```ts
-// ❌
+// 
 app.get('/orders/:id', async (req, res) => {
   const order = await db.order.findById(req.params.id);
   res.json(order);
@@ -89,7 +89,7 @@ Tu peux tester `GET /orders/1`, `/orders/2`, `/orders/3` et tout récupérer.
 #### Niveau 1 — Vérif applicative
 
 ```ts
-// ✅
+// 
 app.get('/orders/:id', requireAuth, async (req, res) => {
   const order = await db.order.findOne({
     where: { id: req.params.id, userId: req.user.id },
@@ -129,10 +129,10 @@ Pas une protection (juste de l'obscurité), mais **défense en profondeur**.
 
 | Algo | Avis |
 |------|------|
-| **argon2id** | ✅ **Recommandation OWASP 2026** |
-| **bcrypt** | ✅ Toujours acceptable (legacy mais éprouvé) |
-| **scrypt** | ✅ Alternative valide |
-| **PBKDF2** | 🟡 Acceptable mais moins moderne |
+| **argon2id** | Oui, **Recommandation OWASP 2026** |
+| **bcrypt** | Oui, Toujours acceptable (legacy mais éprouvé) |
+| **scrypt** | Oui, Alternative valide |
+| **PBKDF2** | Acceptable mais moins moderne |
 
 ### Les mauvais (à ne JAMAIS utiliser)
 
@@ -288,7 +288,7 @@ Cas typique : ton serveur fetch une URL fournie par l'utilisateur (génération 
 ### L'attaque
 
 ```ts
-// ❌
+// 
 const html = await fetch(req.body.url).then(r => r.text());
 ```
 
@@ -340,13 +340,13 @@ Bibliothèques : [`ssrf-req-filter`](https://www.npmjs.com/package/ssrf-req-filt
 Particulièrement risqué en **PHP** (`unserialize`), **Java** (`ObjectInputStream`), **Python** (`pickle`).
 
 ```php
-// ❌
+// 
 $data = unserialize($_POST['data']);
 // L'attaquant peut envoyer un objet malicieux qui exécute du code à la désérialisation
 ```
 
 ```python
-# ❌ pickle est dangereux avec des inputs externes
+# À éviter : pickle est dangereux avec des inputs externes
 import pickle
 data = pickle.loads(request.data)
 ```

@@ -34,7 +34,7 @@ Le quartier de Léa est multiculturel. Plusieurs voisines parlent peu français.
 Yanis n'a pas d'i18n besoin pour Tasky (asso 100 % FR). Mais il sait que côté pro, c'est une compétence valorisée. Il pose `next-intl` en prévision, structure pour 2 locales même s'il n'en utilise qu'une pour l'instant.
 </Scenario>
 
-> 🎯 **Objectif** : préparer une app à servir plusieurs langues et cultures sans tout réécrire à chaque ajout. i18n n'est pas qu'un dictionnaire de strings : c'est de la pluralisation, des dates, des devises, du RTL et de l'organisation.
+> **Objectif** : préparer une app à servir plusieurs langues et cultures sans tout réécrire à chaque ajout. i18n n'est pas qu'un dictionnaire de strings : c'est de la pluralisation, des dates, des devises, du RTL et de l'organisation.
 
 <ObjectiveList items={[
   "Distinguer i18n (préparer le code) et l10n (traduire pour un marché)",
@@ -272,7 +272,7 @@ Plugins utiles :
 ### Par feature, pas par locale
 
 ```
-✅ Bon
+Bon
 features/
   cart/
     locales/
@@ -281,7 +281,7 @@ features/
   products/
     locales/...
 
-❌ Mauvais (dépendances croisées)
+Mauvais (dépendances croisées)
 locales/
   fr/
     cart.json
@@ -324,10 +324,10 @@ L'arabe, l'hébreu, l'ourdou s'écrivent de droite à gauche. Bonne nouvelle : l
 CSS moderne 2026 utilise les **propriétés logiques** qui s'inversent automatiquement :
 
 ```css
-/* ❌ Cassé en RTL */
+/* Cassé en RTL */
 .card { margin-left: 1rem; padding-right: 2rem; }
 
-/* ✅ Inverse automatique */
+/* Inverse automatique */
 .card { margin-inline-start: 1rem; padding-inline-end: 2rem; }
 ```
 
@@ -366,20 +366,20 @@ DevTools → Settings → Devices → ajoute un device avec `dir="rtl"`. Ou ajou
 ### 1. Concaténation de strings
 
 ```ts
-// ❌ Pas tous les langues mettent le verbe à la fin
+// Pas tous les langues mettent le verbe à la fin
 const msg = t('hello') + ' ' + name + '!';
 
-// ✅ Variable dans le message — l'ordre est langue-dépendant
+// Variable dans le message — l'ordre est langue-dépendant
 t('hello', { name }); // "Bonjour {name} !" → "{name}さん、こんにちは！"
 ```
 
 ### 2. Pluriel par if
 
 ```ts
-// ❌ Marche en EN/FR, faux en AR/RU/PL
+// Marche en EN/FR, faux en AR/RU/PL
 const msg = count === 1 ? '1 item' : `${count} items`;
 
-// ✅ ICU plural
+// ICU plural
 t('cart', { count });
 ```
 

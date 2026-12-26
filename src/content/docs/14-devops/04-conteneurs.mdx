@@ -11,7 +11,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : passer du `docker run` local à des conteneurs robustes en prod. Docker pour packager, Kubernetes pour orchestrer (quand tu en as besoin) — sans tomber dans le piège du « K8s pour tout, tout de suite ».
+> **Objectif** : passer du `docker run` local à des conteneurs robustes en prod. Docker pour packager, Kubernetes pour orchestrer (quand tu en as besoin) — sans tomber dans le piège du « K8s pour tout, tout de suite ».
 
 <ObjectiveList items={[
   "Écrire un Dockerfile multi-stage propre, petit, non-root et reproductible",
@@ -54,7 +54,7 @@ Cette section couvre les deux mondes : **Docker industrialisé** (la base utile 
 ### Anti-patterns à éviter
 
 ```dockerfile
-# ❌ — image massive, root, npm install full
+# — image massive, root, npm install full
 FROM node:24
 WORKDIR /app
 COPY . .
@@ -295,8 +295,8 @@ spec:
 
 | Probe | Effet |
 |-------|-------|
-| **readinessProbe** | Tant que ❌ → le pod ne reçoit pas de trafic |
-| **livenessProbe** | Si ❌ persistant → kill et redémarre le pod |
+| **readinessProbe** | Tant que → le pod ne reçoit pas de trafic |
+| **livenessProbe** | Si À éviter : persistant → kill et redémarre le pod |
 | **startupProbe** | Pour apps longues à démarrer (évite que liveness kill avant ready) |
 
 ### Service — IP stable devant les pods

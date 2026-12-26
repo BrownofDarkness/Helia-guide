@@ -10,7 +10,7 @@ import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
 
-> 🎯 **Objectif** : écrire du code que **toi** dans 6 mois remerciera **toi** d'aujourd'hui. Et savoir reconnaître les conseils utiles des conseils dogmatiques.
+> **Objectif** : écrire du code que **toi** dans 6 mois remerciera **toi** d'aujourd'hui. Et savoir reconnaître les conseils utiles des conseils dogmatiques.
 
 <ObjectiveList items={[
   "Connaître les principes : Clean Code, SOLID, DRY, KISS, YAGNI, Rule of Three",
@@ -35,7 +35,7 @@ Tu écris une fonction en 10 minutes. **Toi-même** la reliras des dizaines de f
 ### Mauvais → bon
 
 ```ts
-// ❌
+// 
 function fn(d: Date) {
   const r = [];
   for (const u of getUsers()) {
@@ -44,7 +44,7 @@ function fn(d: Date) {
   return r;
 }
 
-// ✅
+// 
 function findUsersCreatedAfter(date: Date): User[] {
   return getUsers().filter(user => user.createdAt > date);
 }
@@ -81,7 +81,7 @@ Indicateur pratique : **si tu as besoin de scroller pour lire la fonction, elle 
 ### Une seule abstraction par fonction
 
 ```ts
-// ❌ Mélange validation, logique métier, formatage
+// Mélange validation, logique métier, formatage
 function processOrder(input: any) {
   if (!input.email || !input.email.includes('@')) throw new Error();
   const total = input.items.reduce((s, i) => s + i.price * i.qty, 0);
@@ -93,7 +93,7 @@ function processOrder(input: any) {
   };
 }
 
-// ✅ Séparé par préoccupation
+// Séparé par préoccupation
 function processOrder(input: OrderInput): OrderResult {
   validateOrder(input);
   const total = computeTotal(input.items);
@@ -107,7 +107,7 @@ function processOrder(input: OrderInput): OrderResult {
 Une fonction de haut niveau doit lire comme une **table des matières** : pas de détails techniques mélangés à la logique métier.
 
 ```ts
-// ✅ Lisible comme une recette
+// Lisible comme une recette
 async function publishArticle(article: Article) {
   await validateArticle(article);
   await saveToDatabase(article);
@@ -127,14 +127,14 @@ Chaque fonction appelée descend ensuite à un niveau de détail plus bas.
 **Une classe (ou module) a une seule raison de changer.**
 
 ```ts
-// ❌ La classe change si les règles métier OU le format JSON OU l'envoi email changent
+// La classe change si les règles métier OU le format JSON OU l'envoi email changent
 class OrderManager {
   validate(o: Order) { ... }
   toJSON(o: Order) { ... }
   sendConfirmationEmail(o: Order) { ... }
 }
 
-// ✅ Découpé
+// Découpé
 class OrderValidator { validate(o: Order) { ... } }
 class OrderSerializer { toJSON(o: Order) { ... } }
 class OrderEmailer { sendConfirmation(o: Order) { ... } }
@@ -145,13 +145,13 @@ class OrderEmailer { sendConfirmation(o: Order) { ... } }
 **Ouvert à l'extension, fermé à la modification.** En pratique 2026 : les types unions et le pattern matching remplacent souvent les hiérarchies.
 
 ```ts
-// ❌ Doit modifier la fonction pour ajouter un type
+// Doit modifier la fonction pour ajouter un type
 function area(shape: { kind: string; w?: number; h?: number; r?: number }) {
   if (shape.kind === 'rect') return shape.w! * shape.h!;
   if (shape.kind === 'circle') return Math.PI * shape.r! ** 2;
 }
 
-// ✅ Discriminated union — TypeScript force l'exhaustivité
+// Discriminated union — TypeScript force l'exhaustivité
 type Shape =
   | { kind: 'rect'; w: number; h: number }
   | { kind: 'circle'; r: number };
@@ -175,10 +175,10 @@ En pratique : si une override surprend l'utilisateur du parent, c'est un L viola
 **Plusieurs petites interfaces > une grosse interface.**
 
 ```ts
-// ❌ Le composant qui veut juste lire est forcé d'implémenter write
+// Le composant qui veut juste lire est forcé d'implémenter write
 interface Storage { read(); write(); delete(); list(); }
 
-// ✅ Tu déclares ce dont tu as besoin
+// Tu déclares ce dont tu as besoin
 interface Readable { read(); }
 interface Writable { write(); }
 ```
@@ -188,12 +188,12 @@ interface Writable { write(); }
 **Dépends d'abstractions, pas de classes concrètes.** En TS : passe des **types interfaces** plutôt que des classes spécifiques.
 
 ```ts
-// ❌ Couplage fort
+// Couplage fort
 class UserService {
   private db = new PrismaClient();
 }
 
-// ✅ Inversion : on injecte
+// Inversion : on injecte
 class UserService {
   constructor(private db: UserRepository) {}
 }
@@ -233,12 +233,12 @@ Préfère **toujours** la solution simple si elle suffit. Pas de framework abstr
 N'écris **pas** de code « au cas où ». Écris ce qu'**aujourd'hui** demande. Quand le besoin réel arrive, tu adaptes.
 
 ```ts
-// ❌ YAGNI violation — tu n'as JAMAIS eu besoin de role
+// YAGNI violation — tu n'as JAMAIS eu besoin de role
 function createUser(email: string, role?: 'user' | 'admin' | 'super-admin' | 'moderator') {
   // ...
 }
 
-// ✅ Quand tu auras 2 rôles, tu les ajouteras
+// Quand tu auras 2 rôles, tu les ajouteras
 function createUser(email: string) { ... }
 ```
 

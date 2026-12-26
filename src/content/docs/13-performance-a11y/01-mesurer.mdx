@@ -35,7 +35,7 @@ CoupDeMain doit être fluide sur mobile bas-de-gamme (Android 6, RAM 2 GB). Léa
 Yanis push une PR qui dégrade le score Lighthouse de 5 points. Sa CI Lighthouse l'engueule avant le merge. Il identifie : un import statique dans le board. Lazy load → score remonté.
 </Scenario>
 
-> 🎯 **Objectif** : ne jamais optimiser sans mesure préalable. Apprendre les 3 indicateurs qui comptent (LCP, INP, CLS), les outils pour les obtenir, et la différence entre **labo** (synthétique) et **terrain** (RUM).
+> **Objectif** : ne jamais optimiser sans mesure préalable. Apprendre les 3 indicateurs qui comptent (LCP, INP, CLS), les outils pour les obtenir, et la différence entre **labo** (synthétique) et **terrain** (RUM).
 
 <ObjectiveList items={[
   "Comprendre LCP, INP et CLS — les Core Web Vitals 2026",
@@ -210,10 +210,10 @@ onCLS(send);
 
 | Question | Labo | Terrain |
 |----------|------|---------|
-| « Cette PR a-t-elle régressé ? » | ✅ rapide, reproductible | ❌ trop lent à observer |
-| « Quels users souffrent le plus ? » | ❌ univers fictif | ✅ segmentation device/réseau |
-| « Quel est notre LCP p75 vrai ? » | ❌ approximation | ✅ valeur réelle |
-| « Trouver une régression rare (1 % users) » | ❌ jamais reproduite | ✅ visible en agrégé |
+| « Cette PR a-t-elle régressé ? » | Oui, rapide, reproductible | Non, trop lent à observer |
+| « Quels users souffrent le plus ? » | Non, univers fictif | Oui, segmentation device/réseau |
+| « Quel est notre LCP p75 vrai ? » | Non, approximation | Oui, valeur réelle |
+| « Trouver une régression rare (1 % users) » | Non, jamais reproduite | Oui, visible en agrégé |
 
 **Combinaison saine** : Lighthouse en CI (régressions PR) + RUM en prod (réalité terrain).
 

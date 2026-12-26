@@ -35,7 +35,7 @@ Léa interviewe 8 voisins de son quartier avant de coder CoupDeMain. Elle décou
 Yanis va voir le président de l'asso : « on a besoin d'un task manager ». Il pose les vraies questions : qui utilise ? quelle fréquence ? quoi remplacer ? La réponse révèle qu'ils veulent surtout **réduire les emails de coordination** — l'app doit donc avoir un email digest.
 </Scenario>
 
-> 🎯 **Objectif** : ne plus jamais coder sur un brief flou. Apprendre à transformer une demande vague (« je veux un site comme Airbnb mais pour les chiens ») en spécifications actionnables.
+> **Objectif** : ne plus jamais coder sur un brief flou. Apprendre à transformer une demande vague (« je veux un site comme Airbnb mais pour les chiens ») en spécifications actionnables.
 
 <ObjectiveList items={[
   "Mener un entretien utilisateur efficace en posant les bonnes questions",
@@ -68,7 +68,7 @@ Prépare une **trame de questions ouvertes** et un objectif clair :
 
 **Règle d'or** : pose des questions sur le **passé**, pas sur le **futur**.
 
-| ❌ Mauvaise question | ✅ Bonne question |
+| Non, Mauvaise question | Oui, Bonne question |
 |---------------------|-------------------|
 | « Utiliseriez-vous une app de courses ? » | « Comment avez-vous fait vos courses la semaine dernière ? » |
 | « Aimeriez-vous des notifications push ? » | « La dernière fois qu'on vous a rappelé un truc important, qu'est-ce qui s'est passé ? » |
@@ -124,19 +124,19 @@ Aussi appelé **user journey map**. Il visualise les étapes qu'un utilisateur t
   caption="User journey simplifié — réservation d'un voyage"
   code={`
     flowchart LR
-      A[Inspiration<br/>😊] --> B[Recherche<br/>🤔]
-      B --> C[Comparaison<br/>😩]
-      C --> D[Réservation<br/>😬]
-      D --> E[Attente<br/>😐]
-      E --> F[Voyage<br/>😄]
-      F --> G[Retour & avis<br/>🤗]
+      A[Inspiration<br/><i>enthousiaste</i>] --> B[Recherche<br/><i>curieux</i>]
+      B --> C[Comparaison<br/><i>épuisé</i>]
+      C --> D[Réservation<br/><i>inquiet</i>]
+      D --> E[Attente<br/><i>neutre</i>]
+      E --> F[Voyage<br/><i>ravi</i>]
+      F --> G[Retour & avis<br/><i>reconnaissant</i>]
   `}
 />
 
 Pour chaque étape, note :
 - **Action** : ce que fait l'utilisateur
 - **Pensée** : ce qu'il se dit
-- **Émotion** : 😊 😐 😩
+- **Émotion** : ce qu'il ressent (enthousiaste, neutre, frustré…)
 - **Point de friction** : où il bloque, où il abandonne
 
 C'est **dans les frictions** que se cachent les opportunités produit.
@@ -176,10 +176,10 @@ Et je peux cliquer sur le numéro de tracking pour ouvrir le site du transporteu
 **Format checkliste** (plus libre) :
 
 ```
-✅ Le statut s'affiche en temps réel (rafraîchi auto toutes les 30 s)
-✅ La date estimée tient compte des jours fériés
-✅ Le bouton tracking ouvre dans un nouvel onglet
-✅ Si la commande est annulée, un bouton "remboursement" apparaît
+Le statut s'affiche en temps réel (rafraîchi auto toutes les 30 s)
+La date estimée tient compte des jours fériés
+Le bouton tracking ouvre dans un nouvel onglet
+Si la commande est annulée, un bouton "remboursement" apparaît
 ```
 
 ### INVEST — bonnes user stories

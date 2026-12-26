@@ -39,7 +39,7 @@ Léa code la création d'une demande sur CoupDeMain : photo + titre + descriptio
 Yanis ajoute la sync entre onglets de Tasky : si tu ouvres deux onglets, créer une tâche dans l'un doit la faire apparaître dans l'autre **sans recharger**. Il découvre `BroadcastChannel`, mais aussi qu'il doit **enregistrer en backend** d'abord (await), puis broadcaster localement. La séquence importe.
 </Scenario>
 
-> 🎯 **Objectif** : maîtriser Promises et `async/await` au point que tu lis du code asynchrone aussi facilement que du synchrone.
+> **Objectif** : maîtriser Promises et `async/await` au point que tu lis du code asynchrone aussi facilement que du synchrone.
 
 <ObjectiveList items={[
   "Décrire l'event loop, microtasks vs macrotasks",
@@ -174,12 +174,12 @@ Marche dans Node, dans Vite, dans Astro… Pas dans un module CommonJS classique
 ### Paralléliser — `Promise.all`
 
 ```js
-// ❌ Sériel : 3 secondes au total si chaque requête en prend 1
+// Sériel : 3 secondes au total si chaque requête en prend 1
 const a = await fetch('/a');
 const b = await fetch('/b');
 const c = await fetch('/c');
 
-// ✅ Parallèle : 1 seconde au total
+// Parallèle : 1 seconde au total
 const [a, b, c] = await Promise.all([
   fetch('/a'),
   fetch('/b'),
@@ -233,22 +233,22 @@ async function loadAllUsers(ids) {
 **Attention** : `forEach` n'attend pas. Pour itérer en async, utilise `for…of`.
 
 ```js
-// ❌ Ne fonctionne pas comme prévu
+// Ne fonctionne pas comme prévu
 ids.forEach(async (id) => {
   await fetchUser(id);   // démarre tout, on ne sait pas quand ça finit
 });
 
-// ✅ Séquentiel
+// Séquentiel
 for (const id of ids) {
   await fetchUser(id);
 }
 
-// ✅ Parallèle
+// Parallèle
 await Promise.all(ids.map(id => fetchUser(id)));
 ```
 
 <Pitfall title="`await` dans `forEach` ne fait rien" category="tests" axe="6.2">
-**🩹 Symptôme** :
+**Symptôme** :
 
 ```ts
 items.forEach(async (item) => {
@@ -257,21 +257,21 @@ items.forEach(async (item) => {
 console.log('done');  // s'affiche AVANT la fin des inserts
 ```
 
-**🔍 Cause** : `Array.prototype.forEach` **ignore** la valeur de retour du callback. Le `async` crée une Promise qui n'est pas attendue. Le code continue immédiatement.
+**Cause** : `Array.prototype.forEach` **ignore** la valeur de retour du callback. Le `async` crée une Promise qui n'est pas attendue. Le code continue immédiatement.
 
-**🩺 Fix** : utiliser `for...of` (séquentiel) ou `Promise.all(.map(...))` (parallèle).
+**Fix** : utiliser `for...of` (séquentiel) ou `Promise.all(.map(...))` (parallèle).
 
 ```ts
-// ✅ Séquentiel
+// Séquentiel
 for (const item of items) {
   await db.execute({ sql: 'INSERT ...', args: [item] });
 }
 
-// ✅ Parallèle
+// Parallèle
 await Promise.all(items.map(item => db.execute(...)));
 ```
 
-**🧠 Leçon** : `forEach` n'est jamais le bon choix avec `async`. Si tu vois `forEach(async ...)` dans une PR, c'est presque toujours un bug. Linter ESLint : règle `no-misleading-character-class` détecte certains cas.
+**Leçon** : `forEach` n'est jamais le bon choix avec `async`. Si tu vois `forEach(async ...)` dans une PR, c'est presque toujours un bug. Linter ESLint : règle `no-misleading-character-class` détecte certains cas.
 </Pitfall>
 
 ## Gestion d'erreur

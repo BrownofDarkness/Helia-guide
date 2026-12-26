@@ -35,9 +35,9 @@ Léa modélise CoupDeMain : users, demandes, messages, signalements. Pour les me
 Yanis reprend le schéma `taskly-api` : users, projects, tasks, comments. Il ajoute la table `roles` pour le RBAC (président / coach / bénévole). Une vue matérialisée pour le dashboard hebdo.
 </Scenario>
 
-> 🎯 **Objectif** : écrire du SQL idiomatique en 2026, indexer correctement, lire un plan d'exécution. PostgreSQL est le défaut industriel — c'est notre référence.
+> **Objectif** : écrire du SQL idiomatique en 2026, indexer correctement, lire un plan d'exécution. PostgreSQL est le défaut industriel — c'est notre référence.
 
-<Aside type="tip" title="⚡ Lis-moi avant l'axe 8 si tu n'as pas de bagage SQL">
+<Aside type="tip" title="Lis-moi avant l'axe 8 si tu n'as pas de bagage SQL">
 Ce sous-axe est conçu pour être lu **avant l'axe 8 (Backend)**. L'axe 8 utilise des ORM (Drizzle, SQLAlchemy, Eloquent) qui génèrent ce SQL pour toi — sans le bagage de cette page, tu manipuleras un ORM sans comprendre.
 
 Les autres sous-axes (9.2 NoSQL, 9.3 ORM, 9.4 Operations) bénéficient au contraire d'avoir d'abord codé un backend — lis-les **après** l'axe 8.
@@ -59,12 +59,12 @@ Les autres sous-axes (9.2 NoSQL, 9.3 ORM, 9.4 Operations) bénéficient au contr
 
 | Critère | PostgreSQL 17 | MySQL 8.4 | SQLite |
 |---------|---------------|-----------|--------|
-| Type-safety, contraintes | 🟢 Excellent | 🟡 Moyen | 🟡 Faible (typing par valeur) |
-| **JSONB** + indexes GIN | 🟢 Natif | 🟡 JSON limité | 🟡 |
-| **Full-text search** | 🟢 Natif (tsvector) | 🟡 OK | 🟡 FTS5 |
-| **CTEs récursives** | 🟢 | 🟢 (8.0+) | 🟢 |
-| **Window functions** | 🟢 Très complet | 🟢 | 🟢 |
-| **Réplication / scale** | 🟢 logical + physical | 🟢 | 🔴 |
+| Type-safety, contraintes | Excellent | Moyen | Faible (typing par valeur) |
+| **JSONB** + indexes GIN | Natif | JSON limité | Moyen |
+| **Full-text search** | Natif (tsvector) | OK | FTS5 |
+| **CTEs récursives** | Favorable | (8.0+) | Favorable |
+| **Window functions** | Très complet | Favorable | Favorable |
+| **Réplication / scale** | logical + physical | Favorable | Défavorable |
 | **Hébergement managé** | Supabase, Neon, Render, AWS RDS | RDS, PlanetScale | embarqué |
 
 **Verdict 2026** : **PostgreSQL est le défaut universel**. MySQL reste valable (notamment pour WordPress, vieux projets). SQLite excellent pour dev, test, edge, et apps single-user.
@@ -358,11 +358,11 @@ SELECT * FROM products WHERE metadata @> '{"color": "red"}';
 ```
 
 <Pitfall title="Foreign Key sans index → DELETE/UPDATE catastrophiques" category="perf" axe="9.1">
-**🩹 Symptôme** : `DELETE FROM orders WHERE id = 42` prend 8 secondes au lieu de 5 ms.
+**Symptôme** : `DELETE FROM orders WHERE id = 42` prend 8 secondes au lieu de 5 ms.
 
-**🔍 Cause** : Postgres n'indexe **pas** automatiquement les colonnes FK côté enfant. Pour vérifier qu'aucun enfant ne référence un parent à supprimer, il scanne toute la table enfant.
+**Cause** : Postgres n'indexe **pas** automatiquement les colonnes FK côté enfant. Pour vérifier qu'aucun enfant ne référence un parent à supprimer, il scanne toute la table enfant.
 
-**🩺 Fix** : toujours indexer les colonnes FK.
+**Fix** : toujours indexer les colonnes FK.
 
 ```sql
 CREATE INDEX order_lines_order_id_idx ON order_lines(order_id);
@@ -381,20 +381,20 @@ WHERE c.contype = 'f'
   );
 ```
 
-**🧠 Leçon** : Postgres indexe la **PK** automatiquement, mais **pas** les FK côté enfant. Toujours créer ces index. Sur une grosse table avec CASCADE, l'oubli peut transformer un DELETE en panne de 30 secondes en prod.
+**Leçon** : Postgres indexe la **PK** automatiquement, mais **pas** les FK côté enfant. Toujours créer ces index. Sur une grosse table avec CASCADE, l'oubli peut transformer un DELETE en panne de 30 secondes en prod.
 </Pitfall>
 
 <Pitfall title="JSONB sans index GIN → seq scan systématique" category="perf" axe="9.1">
-**🩹 Symptôme** :
+**Symptôme** :
 
 ```sql
 SELECT * FROM products WHERE metadata @> '{"color": "red"}';
 -- EXPLAIN : Seq Scan, 800 ms sur 100K rows
 ```
 
-**🔍 Cause** : sans index GIN, Postgres ne peut pas accéder rapidement aux clés/valeurs JSONB. Il fait un Seq Scan qui parse chaque `metadata` row par row.
+**Cause** : sans index GIN, Postgres ne peut pas accéder rapidement aux clés/valeurs JSONB. Il fait un Seq Scan qui parse chaque `metadata` row par row.
 
-**🩺 Fix** : créer un index GIN.
+**Fix** : créer un index GIN.
 
 ```sql
 CREATE INDEX products_metadata_idx ON products USING GIN (metadata);
@@ -406,7 +406,7 @@ Pour un filtre **sur une seule clé** souvent utilisée, un index expression est
 CREATE INDEX products_color_idx ON products ((metadata->>'color'));
 ```
 
-**🧠 Leçon** : si tu utilises JSONB en colonne, **toujours** un index GIN (ou expression) sur ce qui est filtré. Sinon tu as choisi JSONB pour la flexibilité mais tu paies le prix de la lenteur.
+**Leçon** : si tu utilises JSONB en colonne, **toujours** un index GIN (ou expression) sur ce qui est filtré. Sinon tu as choisi JSONB pour la flexibilité mais tu paies le prix de la lenteur.
 </Pitfall>
 
 ## EXPLAIN — comprendre ce que fait Postgres

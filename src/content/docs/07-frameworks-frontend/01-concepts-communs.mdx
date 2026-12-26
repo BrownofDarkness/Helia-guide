@@ -38,7 +38,7 @@ Léa a une app vanilla qui devient ingérable : feed live + chat + profils + fil
 Yanis le sait depuis le début : Tasky finira en React + Next.js, comme la plupart des apps internes en boîte. Mais avant de prendre des raccourcis, il veut comprendre les concepts généraux pour choisir avec discernement quand React est overkill (formulaire simple) ou pertinent (kanban temps quasi-réel).
 </Scenario>
 
-> 🎯 **Objectif** : avant de plonger dans React, comprendre les **idées partagées** par tous les frameworks UI modernes. Une fois ces concepts assimilés, apprendre Vue ou Svelte demande quelques heures, pas des semaines.
+> **Objectif** : avant de plonger dans React, comprendre les **idées partagées** par tous les frameworks UI modernes. Une fois ces concepts assimilés, apprendre Vue ou Svelte demande quelques heures, pas des semaines.
 
 <ObjectiveList items={[
   "Définir un composant et ses 3 dimensions : props, état, événements",
@@ -115,9 +115,9 @@ Quand l'état change, comment le framework met-il à jour le DOM ?
   `}
 />
 
-✅ Très flexible (n'importe quelle structure JSX/template).
-❌ Coût du diff à chaque changement.
-❌ Tout l'arbre du composant et de ses enfants se ré-exécute.
+- **Avantage** : très flexible (n'importe quelle structure JSX/template).
+- **Limite** : coût du diff à chaque changement.
+- **Limite** : tout l'arbre du composant et de ses enfants se ré-exécute.
 
 ### 2. Fine-grained reactivity (Solid, Svelte 5, Vue 3 refs)
 
@@ -134,9 +134,9 @@ createEffect(() => {
 // Ce composant ne re-rend pas — seul l'effet ciblé tourne
 ```
 
-✅ Performances brutales (pas de diff).
-✅ Updates ciblées au DOM.
-❌ Modèle mental plus subtil (dépendances implicites).
+- **Avantage** : performances brutales (pas de diff).
+- **Avantage** : updates ciblées au DOM.
+- **Limite** : modèle mental plus subtil (dépendances implicites).
 
 ### 3. Compilation (Svelte, Solid)
 
@@ -155,8 +155,8 @@ Le framework **compile** ton code en JavaScript optimisé qui modifie le DOM dir
 
 À la compilation, ça devient du JS direct qui sait que cliquer le bouton incrémente une variable et met à jour le `textContent` du bouton.
 
-✅ Bundles minuscules (Svelte ~5 Ko gzippé).
-✅ Performances excellentes.
+- **Avantage** : bundles minuscules (Svelte ~5 Ko gzippé).
+- **Avantage** : performances excellentes.
 
 ### Verdict 2026
 

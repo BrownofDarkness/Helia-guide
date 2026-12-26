@@ -36,7 +36,7 @@ CoupDeMain doit être **installable comme PWA**. Léa choisit Next.js 16 + manif
 Yanis migre Tasky en Next.js 16 + Server Actions. Pour créer une tâche : `'use server'` sur la fonction, plus besoin d'API REST séparée. Vraiment plus simple. Il déploie sur Fly.io en multi-région.
 </Scenario>
 
-> 🎯 **Objectif** : choisir lucidement entre rendu côté serveur, statique, hybride, edge — et utiliser Next.js (le plus répandu) en confiance.
+> **Objectif** : choisir lucidement entre rendu côté serveur, statique, hybride, edge — et utiliser Next.js (le plus répandu) en confiance.
 
 <ObjectiveList items={[
   "Distinguer CSR, SSR, SSG, ISR, edge rendering — et savoir quand chacun est pertinent",
@@ -89,9 +89,9 @@ C'est **le concept clé** à maîtriser.
 3. L'utilisateur voit quelque chose
 ```
 
-✅ Simple à mettre en place.
-❌ **Mauvais SEO** (Google voit du vide initial).
-❌ **Lent** au premier affichage (LCP).
+- **Avantage** : simple à mettre en place.
+- **Limite** : **Mauvais SEO** (Google voit du vide initial).
+- **Limite** : **Lent** au premier affichage (LCP).
 
 C'est ce que fait une SPA pure (Create React App, Vite + React).
 
@@ -103,10 +103,10 @@ C'est ce que fait une SPA pure (Create React App, Vite + React).
 3. JS s'hydrate ensuite pour rendre interactif
 ```
 
-✅ SEO parfait.
-✅ LCP rapide.
-❌ Charge serveur à chaque requête.
-❌ Latence de génération.
+- **Avantage** : SEO parfait.
+- **Avantage** : LCP rapide.
+- **Limite** : charge serveur à chaque requête.
+- **Limite** : latence de génération.
 
 ### SSG — Static Site Generation
 
@@ -115,9 +115,9 @@ C'est ce que fait une SPA pure (Create React App, Vite + React).
 2. À la requête : on sert le fichier statique depuis un CDN
 ```
 
-✅ **Plus rapide possible** (CDN).
-✅ Coût d'hébergement minimal.
-❌ Données figées au build → pas adapté à du contenu très dynamique.
+- **Avantage** : **Plus rapide possible** (CDN).
+- **Avantage** : coût d'hébergement minimal.
+- **Limite** : données figées au build → pas adapté à du contenu très dynamique.
 
 Idéal pour : blogs, marketing, docs (ce site est en SSG).
 
@@ -133,16 +133,16 @@ Idéal pour : blogs, marketing, docs (ce site est en SSG).
 export const revalidate = 60;   // regénère après 60 s
 ```
 
-✅ Compromis SSG + données fraîches.
-✅ Tient des milliers de pages.
+- **Avantage** : compromis SSG + données fraîches.
+- **Avantage** : tient des milliers de pages.
 
 ### Edge rendering
 
 SSR exécuté sur un **edge node** (Cloudflare Workers, Vercel Edge Functions) proche de l'utilisateur.
 
-✅ Latence très faible (~10 ms vs 100+ ms pour un serveur centralisé).
-✅ Auto-scale mondial.
-❌ Limites techniques (pas tous les modules Node, taille du bundle, durée d'exécution).
+- **Avantage** : latence très faible (~10 ms vs 100+ ms pour un serveur centralisé).
+- **Avantage** : auto-scale mondial.
+- **Limite** : limites techniques (pas tous les modules Node, taille du bundle, durée d'exécution).
 
 ### Choisir
 
@@ -332,9 +332,9 @@ export default function Page() {
 }
 ```
 
-✅ Pas d'endpoint à écrire, pas de client fetch.
-✅ Marche sans JS (le formulaire est natif).
-✅ Validation côté serveur native.
+- **Avantage** : pas d'endpoint à écrire, pas de client fetch.
+- **Avantage** : marche sans JS (le formulaire est natif).
+- **Avantage** : validation côté serveur native.
 
 **Attention sécurité** : une server action est appelable depuis n'importe où. Toujours **valider** et **autoriser** dedans (Zod + check de session).
 
