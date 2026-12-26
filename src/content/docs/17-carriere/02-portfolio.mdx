@@ -4,11 +4,27 @@ description: 3-5 projets soignés > 20 bâclés. README impeccable, démo en lig
 sidebar:
   order: 2
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="17.2" title="Un projet qui se raconte">
+Le dépôt de la boutique de Lina est le meilleur projet de Marie. Son README tient en deux lignes : « Boutique en ligne. `npm install` puis `npm run dev`. » Un recruteur qui l'ouvre ne saura ni pour qui elle l'a construite, ni quel problème elle a résolu, ni que de vraies clientes s'en servent chaque semaine.
+</Scenario>
+
+<Scenario parcours="B" episode="17.2" title="Studio Pulse en vitrine">
+Hugo a ce que peu de reconvertis ont : un vrai client, des réservations réelles, des paiements qui passent. Mais il ne peut pas montrer l'interface d'administration, pleine de noms et de numéros de téléphone d'élèves. Il doit transformer ce projet en vitrine sans trahir la confiance d'Inès.
+</Scenario>
+
+<Scenario parcours="D" episode="17.2" title="Un portfolio qui impressionne">
+Léa vise un stage de fin d'études dans une équipe produit. Les recruteurs voient défiler des dizaines de listes de tâches et de clones de météo. CoupDeMain est une PWA en production, avec du temps réel et de la modération par IA, mais encore faut-il que cela se voie en trois minutes.
+</Scenario>
 
 > **Objectif** : transformer 3-5 projets en preuve de ton niveau. Un recruteur passe **3 minutes** sur ton portfolio. Tu dois lui faire dire « celui-ci, je veux le rencontrer » dès cette fenêtre.
 
@@ -83,7 +99,7 @@ Privilégie :
 
 ### Structure recommandée
 
-```markdown
+````markdown
 # Nom du projet
 
 > Tagline en 1 ligne — qu'est-ce que ça fait, pour qui
@@ -147,7 +163,7 @@ npm run dev
 
 ## Licence
 MIT
-```
+````
 
 ### Ce qui fait la différence
 
@@ -172,6 +188,37 @@ MIT
 | « En cours de développement » | Mort à l'arrivée |
 
 ---
+
+<Scenario parcours="A" episode="17.2" moment="checkpoint" title="Le README de la boutique de Lina">
+Marie réécrit le haut de son README en suivant l'anatomie du chapitre. Elle commence par le problème, pas par la technique :
+
+```md
+# La boutique de Lina
+
+Le site de commande d'une boulangerie de quartier du 11ᵉ arrondissement de Paris, utilisé
+chaque semaine depuis mars.
+
+## Pourquoi
+Lina prenait les commandes de gâteaux par téléphone, en plein service.
+Une commande sur dix était mal notée. Elle voulait que ses clientes
+commandent seules, et retirent en boutique.
+
+## Décisions techniques notables
+- Astro et quelques îlots interactifs : la page se charge en moins
+  d'une seconde sur le téléphone d'une cliente, en 4G.
+- Paiement Stripe à la commande, retrait en boutique : plus aucune
+  commande oubliée. Le code promo VOISIN10 est vérifié côté serveur.
+- Une page d'administration pensée pour Lina, qui n'est pas technicienne,
+  testée avec elle en trois séances.
+
+## Ce que ça a changé
+- Jusqu'à 45 commandes par jour le samedi, trois mois après l'ouverture.
+- Plus aucune commande mal notée.
+- Lina met à jour ses prix seule.
+```
+
+Les chiffres sont modestes, et ils sont vrais : c'est ce qui les rend crédibles. Elle ajoute une capture d'écran du parcours de commande sur mobile, et un lien vers le site en ligne.
+</Scenario>
 
 ## Les captures et démos
 
@@ -199,6 +246,23 @@ Outils 2026 :
 > Un GIF de 5 secondes au-dessus du fold du README **multiplie** par 3 le temps que les visiteurs passent.
 
 ---
+
+<Scenario parcours="B" episode="17.2" moment="checkpoint" title="Une étude de cas avec l’accord de la cliente">
+Hugo demande d'abord à Inès son accord écrit, pour citer le studio et publier un témoignage. Puis il remplace les vraies données par des élèves fictives dans un environnement de démonstration, et fait ses captures depuis celui-ci.
+
+Son étude de cas suit le fil d'une proposition commerciale, l'exercice qu'il connaît le mieux :
+
+| Section | Contenu |
+|---|---|
+| Le client | Un studio de yoga et de Pilates à Lyon, quarante cours par semaine, deux cents élèves |
+| Le problème | Réservations par SMS, deux surréservations par mois, des soirées entières à tenir le planning |
+| Les contraintes | Budget serré, une cliente non technicienne, paiement par carnets de séances |
+| La solution | Planning en ligne, réservation et paiement Stripe, rappels automatiques |
+| Les résultats | Plus aucune surréservation depuis le lancement, 70 % des réservations en ligne en trois mois |
+| Le témoignage | « Je ne passe plus mes dimanches soir sur mon téléphone. » — Inès |
+
+Sur son site, l'étude de cas est en première position, avant ses projets d'apprentissage. Un recruteur comprend en une minute qu'il a livré quelque chose de réel, à une vraie cliente, et que la cliente est contente.
+</Scenario>
 
 ## Le site personnel
 
@@ -288,6 +352,23 @@ Pas besoin du green graph plein chaque jour. Mais :
 - **PRs avec descriptions soignées** (cf [15.3 Communication](/15-methodes-soft-skills/03-communication/)).
 
 ---
+
+<Scenario parcours="D" episode="17.2" moment="checkpoint" title="Une démo à deux téléphones">
+Léa réorganise son profil GitHub autour de CoupDeMain. Elle épingle trois dépôts, du plus impressionnant au plus simple, et écrit un README de profil de quatre lignes :
+
+```md
+Étudiante en licence d'informatique, je construis CoupDeMain,
+l'application d'entraide de mon quartier, à Bagnolet, utilisée par 300 voisins.
+
+- Temps réel (Yjs, Hocuspocus), PWA hors ligne, modération par IA avec revue humaine
+- Je publie ce que j'apprends : lea.dev/til
+- Je cherche un stage de fin d'études, en équipe produit, à partir de février
+```
+
+Le temps réel ne se voit pas sur une capture. Elle filme donc une vidéo de 90 secondes : deux téléphones posés côte à côte, une voisine publie une demande sur l'un, elle apparaît instantanément sur l'autre ; puis le mode avion, et le feed qui reste lisible. La vidéo est la première chose du README de CoupDeMain, avant toute explication.
+
+Elle ne cache pas les limites : une section « Ce que je ferais autrement » parle de la panne du chat et de sa correction. Les recruteurs techniques y voient une développeuse qui sait tirer les leçons d'un incident.
+</Scenario>
 
 ## LinkedIn — le minimum syndical
 

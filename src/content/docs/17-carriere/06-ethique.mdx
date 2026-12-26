@@ -4,11 +4,23 @@ description: Accessibilité comme exigence (pas bonus), sobriété numérique, R
 sidebar:
   order: 6
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="C" episode="17.6" title="Un produit vraiment durable">
+La page d'accueil de GreenBox promet « zéro déchet », au-dessus d'une vidéo de 4 Mo qui se lance seule. Une cliente le relève dans un commentaire, avec ironie. Sami réalise que la cohérence de sa marque passe aussi par le poids de ses pages, et pas seulement par les bocaux consignés.
+</Scenario>
+
+<Scenario parcours="D" episode="17.6" title="Modérer avec éthique">
+La modération par IA de CoupDeMain signale trop souvent les messages de certains voisins : ceux qui écrivent en verlan, ou dans un français mêlé d'arabe ou de wolof. Rien de malveillant, mais un biais réel, qui retombe toujours sur les mêmes personnes. Léa doit décider de la place qu'elle laisse à la machine.
+</Scenario>
 
 > **Objectif** : développer en 2026 sans laisser à d'autres le soin des conséquences. Accessibilité, vie privée, sobriété, IA responsable — non pas comme « bonus du senior gentil » mais comme **partie intégrante** du métier.
 
@@ -144,6 +156,20 @@ Côté privé : pas obligation directe pour la majorité, mais **CSRD** (Corpora
 
 ---
 
+<Scenario parcours="C" episode="17.6" moment="checkpoint" title="La vidéo d’accueil supprimée">
+Sami mesure la page d'accueil, puis la réduit élément par élément :
+
+| Élément | Avant | Après |
+|---|---|---|
+| Vidéo d'accueil en lecture automatique | 4,1 Mo | Remplacée par une photo AVIF de 90 Ko |
+| Polices personnalisées (4 graisses) | 280 Ko | 1 police variable, 2 graisses utilisées : 45 Ko |
+| Widget de chat d'un prestataire | 410 Ko | Lien « Nous écrire », qui ouvre un formulaire |
+| Script de suivi publicitaire | 95 Ko | Supprimé ; mesure d'audience sans cookie |
+| **Total transféré** | **5,2 Mo** | **620 Ko** |
+
+Le chiffre d'affaires ne baisse pas : le taux de conversion monte même légèrement, la page s'affichant deux fois plus vite sur mobile. Sami ajoute un budget à la CI de l'épisode 7.5 (pas plus de 800 Ko par page) et publie la démarche sur sa page « Notre engagement », chiffres à l'appui. La cliente ironique la partage.
+</Scenario>
+
 ## RGPD & vie privée — privacy by design
 
 ### Le minimum à savoir en 2026
@@ -268,6 +294,26 @@ Un appel LLM consomme **10 à 100×** plus qu'une recherche Google classique. À
 - Pour batch : préférer les modèles moins gros + filter humain en aval.
 
 ---
+
+<Scenario parcours="D" episode="17.6" moment="checkpoint" title="L’IA signale, un humain décide">
+Léa réécrit les règles de modération de CoupDeMain, et les publie dans l'application, en langage clair :
+
+```md
+## Comment nous modérons
+
+1. Un outil d'intelligence artificielle relit les messages signalés,
+   et seulement ceux-là. Il ne lit pas vos conversations privées.
+2. L'IA ne supprime jamais rien. Elle peut seulement mettre un message
+   de côté, en attente d'une personne.
+3. Une bénévole de l'équipe de modération décide, dans les 24 heures.
+4. Si votre message est retiré, vous savez pourquoi, et vous pouvez
+   contester en un clic. Une autre bénévole relit alors la décision.
+```
+
+Côté code, elle mesure le biais au lieu de le supposer. Chaque mois, elle compte les messages mis de côté par l'IA puis rétablis par un humain, par type de message, et elle enrichit son golden set (épisode 11.2) de vingt messages en verlan et en français mélangé, jugés acceptables par l'équipe.
+
+Le taux de faux signalements sur ces messages passe de 31 % à 9 % en deux mois, en ajoutant des exemples à la consigne donnée au modèle. Il n'est pas nul, et c'est pour cela que la règle numéro 2 ne changera pas.
+</Scenario>
 
 ## Choisir tes batailles
 

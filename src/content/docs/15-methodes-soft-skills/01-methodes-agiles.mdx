@@ -4,11 +4,27 @@ description: Scrum, Kanban, ShapeUp, XP — cérémonies, rôles, métriques, et
 sidebar:
   order: 1
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="15.1" title="Un kanban pour la boulangerie">
+Lina envoie ses idées à Marie au fil de la journée, par message : une page « Nos viennoiseries », une carte de fidélité, des photos plus grandes, un bandeau pour les fêtes. Quatorze demandes en trois semaines. Marie en a commencé cinq et n'en a terminé aucune. Elle n'a pas besoin de Scrum, elle est seule : elle a besoin de voir ce qui est en cours, et de s'interdire d'en commencer davantage.
+</Scenario>
+
+<Scenario parcours="B" episode="15.1" title="Des itérations courtes">
+Hugo avait prévu de tout livrer d'un coup, au bout de trois mois. Au premier aperçu, Inès a découvert le planning et voulait autre chose : les cours par prof, pas par jour. Trois semaines de travail à reprendre. La prochaine fois, Inès verra le site toutes les deux semaines, inachevé, mais à temps pour changer d'avis.
+</Scenario>
+
+<Scenario parcours="E" episode="15.1" title="Le Scrum de sa scale-up">
+Au travail, Yanis vit en sprints de deux semaines : réunion quotidienne, planification, démo, rétrospective. Il est tenté de reproduire le tout pour Tasky. Mais ses trois bénévoles codent le soir, une heure par-ci par-là, et aucun ne viendra à une réunion de quinze minutes chaque matin. Il doit choisir ce qui a du sens pour une équipe qui n'a pas d'horaires.
+</Scenario>
 
 > **Objectif** : choisir et adapter une méthode plutôt que la subir. L'agile n'est ni une religion ni un cargo cult — c'est un ensemble de pratiques qu'on combine selon le contexte.
 
@@ -89,6 +105,18 @@ J1 ────────────── J5 ──────────�
 
 ---
 
+<Scenario parcours="B" episode="15.1" moment="checkpoint" title="Une démo toutes les deux semaines">
+Hugo découpe la suite du projet en itérations de deux semaines. Chacune commence par un objectif d'une phrase, et finit par une démo de trente minutes avec Inès, sur l'URL de preview :
+
+| Itération | Objectif | Démo |
+|---|---|---|
+| 1 | Une élève voit les cours de la semaine, filtrés par prof | Inès parcourt le planning sur son téléphone |
+| 2 | Une élève réserve un cours et reçoit une confirmation | Inès réserve un vrai cours, avec sa carte |
+| 3 | Inès annule un cours et les élèves sont prévenues | Inès annule le cours de test de jeudi |
+
+À chaque démo, il pose les trois mêmes questions : « qu'est-ce qui te surprend ? », « qu'est-ce qui manque pour que tu l'utilises vraiment ? », « qu'est-ce qui peut attendre ? ». Les réponses deviennent l'objectif de l'itération suivante. Le changement d'avis d'Inès coûte maintenant deux semaines au maximum, et en général bien moins.
+</Scenario>
+
 ## Kanban — le flux continu
 
 Kanban remplace la **time-box** (sprint) par une **limite de WIP** (Work In Progress). Pas de planning fixe, le ticket entre dans le flux quand on a la capacité.
@@ -138,6 +166,21 @@ Beaucoup plus légères :
 - Produits matures qui livrent en continu.
 
 ---
+
+<Scenario parcours="A" episode="15.1" moment="checkpoint" title="Deux tâches en cours, pas plus">
+Marie ouvre un tableau à trois colonnes dans GitHub Projects, et y range les quatorze demandes de Lina :
+
+| À faire | En cours (2 au maximum) | Livré |
+|---|---|---|
+| Carte de fidélité | Page « Nos viennoiseries » | Horaires des fêtes |
+| Bandeau des fêtes | Photos plus grandes | Code promo VOISIN10 |
+| Commande de gâteaux sur mesure | | |
+| … dix autres | | |
+
+La règle tient en une ligne : tant que deux cartes sont dans « En cours », elle n'en commence pas une troisième. Si elle bloque sur l'une, elle demande de l'aide ou la remet dans « À faire », mais elle ne l'abandonne pas en silence.
+
+Chaque vendredi, elle envoie à Lina la colonne « Livré » de la semaine, et lui demande de choisir les deux prochaines cartes. Lina décide de l'ordre, Marie décide du rythme. Le mois suivant, Marie livre six demandes au lieu de zéro, sans travailler plus.
+</Scenario>
 
 ## ShapeUp — Basecamp / 37signals
 
@@ -217,6 +260,20 @@ XP n'est pas une « méthode » au sens organisationnel mais un ensemble de **di
 > Aucune équipe ne fait du Scrum « pur » très longtemps. Toutes adaptent : daily 3×/sem, sprint de 1 semaine, pas de SM, etc. **Inspecter, adapter** est l'esprit même de l'agile.
 
 ---
+
+<Scenario parcours="E" episode="15.1" moment="checkpoint" title="Ce qu’il garde, ce qu’il laisse">
+Yanis trie les rituels de sa scale-up selon ce qu'ils apportent à une équipe bénévole :
+
+| Rituel | Pour Tasky | Pourquoi |
+|---|---|---|
+| Réunion quotidienne | Remplacée | Un message écrit le lundi : « fait, prévu, bloqué » |
+| Sprint de deux semaines | Remplacé | Un flux continu, avec une limite de trois tâches en cours |
+| Estimation en points | Abandonnée | Personne ne compare la vitesse d'une équipe bénévole |
+| Démo | Gardée, mensuelle | Au président, en dix minutes, pendant la réunion du club |
+| Rétrospective | Gardée, mensuelle | Le rituel qui fait progresser, même à trois |
+
+La rétrospective tient dans un document partagé à trois colonnes : « continuer », « arrêter », « essayer ». Chaque bénévole y écrit pendant la semaine, et l'appel de vingt minutes ne sert qu'à choisir **une** chose à essayer le mois suivant. Yanis retient l'idée du Manifeste plutôt que le cérémonial : ajuster la méthode à l'équipe, et non l'inverse.
+</Scenario>
 
 ## Anti-patterns à reconnaître
 

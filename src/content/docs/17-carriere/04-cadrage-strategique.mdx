@@ -4,12 +4,20 @@ description: SWOT, PESTEL, Porter, Business Model Canvas, Lean Canvas, TAM/SAM/S
 sidebar:
   order: 4
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import Diagram from '../../../components/Diagram.astro';
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="C" episode="17.4" title="Cadrer GreenBox comme un projet">
+Un investisseur propose 150 000 € à Sami contre 20 % de GreenBox. Avant de répondre, Sami veut savoir où il va. Dans les télécoms, il pilotait des déploiements de réseau avec un registre des risques, des jalons et un budget. Il décide d'appliquer la même rigueur à sa propre entreprise.
+</Scenario>
 
 > **Objectif** : savoir cadrer un projet **avant** d'écrire la première ligne de code. Que ce soit ton SaaS, ton positionnement freelance, ou un projet pitché en interne, ces outils te disent **où mettre l'effort** et **ce qui doit attendre**.
 
@@ -389,6 +397,27 @@ Choisis-en **une seule** par projet et tiens-toi-y. Mélanger les notations rend
 </Aside>
 
 ---
+
+<Scenario parcours="C" episode="17.4" moment="checkpoint" title="Un trimestre, trois résultats clés">
+Sami fixe un seul objectif pour le trimestre, et trois résultats chiffrés qui diront s'il est atteint :
+
+| | |
+|---|---|
+| **Objectif** | Prouver que GreenBox peut être rentable dans l'est parisien |
+| **Résultat clé 1** | 300 commandes par mois en mars (180 aujourd'hui) |
+| **Résultat clé 2** | 40 % des clientes recommandent dans les 60 jours |
+| **Résultat clé 3** | Coût d'acquisition d'une cliente sous 15 € |
+
+Puis il reprend son vieux réflexe de chef de projet, le registre des risques :
+
+| Risque | Probabilité | Impact | Parade |
+|---|---|---|---|
+| Rupture chez le fournisseur de vrac | Moyenne | Fort | Un second fournisseur référencé avant février |
+| Le premier développeur part | Faible | Fort | Documentation et décisions écrites (épisode 15.2) |
+| Les frais de livraison mangent la marge | Forte | Fort | Pousser le point relais, gratuit et moins carboné |
+
+Le deuxième résultat clé est celui qui compte : sans réachat, chaque cliente coûte plus qu'elle ne rapporte. Sami répondra à l'investisseur après le trimestre, avec des chiffres plutôt qu'une intuition.
+</Scenario>
 
 ## Choisir le bon framework selon le moment
 

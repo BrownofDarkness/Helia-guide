@@ -4,11 +4,23 @@ description: Salarié, freelance, entrepreneur, indie hacker — choisir et comb
 sidebar:
   order: 5
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="B" episode="17.5" title="Choisir son mode d’exercice">
+Deux autres studios de Lyon ont vu le site d'Inès et veulent le même. Le même mois, une agence web propose à Hugo un CDI de développeur junior. Être freelance pour des studios de sport, ou salarié pour apprendre en équipe ? Commercial pendant dix ans, il sait que la réponse commence par un calcul.
+</Scenario>
+
+<Scenario parcours="E" episode="17.5" title="Rester, ou partir ?">
+Après deux ans dans sa scale-up, Yanis reçoit le message d'une recruteuse : un poste de développeur confirmé, 15 % de salaire en plus. Il est tenté de répondre oui tout de suite. Puis il se rappelle que ce qu'il aime dans son poste actuel, son mentor et sa stack, ne figure dans aucune offre.
+</Scenario>
 
 > **Objectif** : connaître les 4 modes d'exercice principaux (salarié, freelance, entrepreneur, indie hacker), comprendre leur économie réelle, choisir celui qui correspond à TA situation à un instant donné — et savoir transitioner.
 
@@ -262,6 +274,23 @@ Tu construis et vends ton propre produit, **seul ou en petite équipe (1-5)**, s
 
 ---
 
+<Scenario parcours="B" episode="17.5" moment="checkpoint" title="Le TJM qui paie vraiment">
+Hugo part de ce qu'il veut gagner, et remonte jusqu'au tarif journalier :
+
+| Étape | Montant |
+|---|---|
+| Revenu net visé | 2 500 € par mois, soit 30 000 € par an |
+| Cotisations sociales en micro-entreprise | environ un quart du chiffre d'affaires |
+| Impôt, assurance, matériel, logiciels, comptable | environ 4 000 € par an |
+| Chiffre d'affaires nécessaire | environ 45 000 € par an |
+| Jours facturables réalistes | 140 par an |
+| **Tarif journalier minimum** | **environ 320 €** |
+
+Les 140 jours le surprennent le plus. Il retire les congés, les jours fériés, la prospection, l'administratif, la formation et les creux entre deux missions. Les débutants comptent souvent 220 jours, et découvrent le trou à la fin de l'année.
+
+Le taux exact des cotisations change chaque année : il le vérifie sur le site de l'Urssaf avant d'envoyer ses devis. En face, le CDI de l'agence offre 36 000 € brut, une équipe et un mentor. Hugo choisit le CDI pour deux ans, et garde les deux studios comme missions du soir, avec l'accord écrit de son employeur.
+</Scenario>
+
 ## Combiner les modes
 
 ### Combos courants
@@ -293,6 +322,23 @@ Tu construis et vends ton propre produit, **seul ou en petite équipe (1-5)**, s
 - **Avantage** : réseau pour les missions de fallback.
 
 ---
+
+<Scenario parcours="E" episode="17.5" moment="checkpoint" title="Comparer deux postes, pas deux salaires">
+Avant de répondre à la recruteuse, Yanis note les deux postes sur ce qui compte pour lui à ce stade, de 1 à 5 :
+
+| Critère | Poste actuel | Nouvelle offre |
+|---|---|---|
+| Salaire | 3 | 4 |
+| Apprendre auprès de plus expérimentés | 5 | ? |
+| Stack et qualité du code | 4 | ? |
+| Télétravail | 4 | 2 |
+| Stabilité de l'entreprise | 4 | ? |
+| Perspective de passer confirmé ici | 3 | 4 |
+
+Les points d'interrogation deviennent ses questions pour l'entretien : « qui relira mon code les six premiers mois ? », « combien de développeurs sont partis l'an dernier ? », « à quand remonte votre dernier incident en production, et comment l'avez-vous géré ? ».
+
+Il en garde une dernière pour son manager actuel, au moment de l'entretien annuel de l'épisode 17.3 : « qu'est-ce qui me manque pour passer confirmé ici, et dans quel délai ? ». Une offre extérieure n'est pas une menace à brandir : c'est une information, qui lui dit ce que le marché paie pour ce qu'il sait faire.
+</Scenario>
 
 ## Fiscalité — l'essentiel à comprendre
 

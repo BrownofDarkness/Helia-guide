@@ -4,11 +4,23 @@ description: Sourcing d'offres, candidature ciblée, entretiens (algo raisonnabl
 sidebar:
   order: 3
 ---
+import ScenarioTabs from '../../../components/ScenarioTabs.astro';
+import Scenario from '../../../components/Scenario.astro';
 
 import ObjectiveList from '../../../components/ObjectiveList.astro';
 import Quiz from '../../../components/Quiz.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Level from '../../../components/Level.astro';
+
+<ScenarioTabs />
+
+<Scenario parcours="A" episode="17.3" title="Ex-prof, développeuse junior">
+Dans ses premières candidatures, Marie efface ses dix ans d'enseignement : une ligne en bas du CV, comme une période à cacher. Les réponses ne viennent pas. Une recruteuse lui dit pourtant ce qui manque le plus chez les juniors : savoir expliquer, documenter, et garder son calme devant trente personnes. Elle a tout ça. Il lui reste à le raconter.
+</Scenario>
+
+<Scenario parcours="E" episode="17.3" title="Préparer l’entretien annuel">
+Dans trois semaines, Yanis a son entretien annuel. Son manager lui demande une auto-évaluation. En relisant ses tickets de l'année, Yanis trouve une liste qui ressemble à celle de n'importe quel junior. Ce qui le distingue est ailleurs : dans Tasky, il a choisi une architecture, mis en place une CI, accompagné un bénévole débutant. Rien de tout cela n'apparaît dans un ticket.
+</Scenario>
 
 > **Objectif** : passer de « j'envoie 80 CV/sem sans réponse » à « 3-5 entretiens / mois sur des postes ciblés ». Et savoir négocier sans laisser 5-15 % de salaire sur la table.
 
@@ -277,6 +289,17 @@ Chaque story tient en **2-3 minutes** racontée. Tu pioches selon la question.
 
 ---
 
+<Scenario parcours="A" episode="17.3" moment="checkpoint" title="Une réponse STAR">
+À la question « Racontez une fois où vous avez dû expliquer quelque chose de technique à quelqu'un qui ne l'est pas », Marie prépare une réponse au format STAR, chronométrée à deux minutes :
+
+- **Situation.** Ma sœur tient une boulangerie. Je lui ai construit un site de commande, mais elle m'appelait pour chaque changement de prix.
+- **Tâche.** Elle devait devenir autonome, sans que je lui apprenne à coder.
+- **Action.** J'ai observé comment elle travaillait, puis écrit un guide de deux pages avec des captures, dans ses mots à elle : « changer un prix », pas « modifier un produit ». On a fait deux séances de trente minutes où c'est elle qui tenait la souris.
+- **Résultat.** Elle met à jour ses prix et ses horaires seule depuis trois mois ; je n'ai reçu aucun appel pour ça.
+
+Elle termine par une phrase qui relie les deux métiers : « C'est ce que je faisais en classe pendant dix ans : partir de ce que l'autre sait déjà. » Son passé d'enseignante n'est plus un trou dans le CV : c'est la preuve d'une compétence que l'équipe cherche.
+</Scenario>
+
 ## Le test technique — take-home vs live
 
 ### Take-home (devoir à la maison)
@@ -350,6 +373,20 @@ Total Compensation = Base + Variable + Equity (PAS un salaire seul)
 Comparer 60 k€ d'une PME à 55 k€ d'une scale-up sans regarder l'équité, le bonus, le télétravail, le PTO, c'est comparer sans contexte. **Toujours raisonner en TC** (Total Comp) **+ qualité de vie**.
 
 ---
+
+<Scenario parcours="E" episode="17.3" moment="checkpoint" title="Un document de réalisations">
+Yanis ouvre un document qu'il aurait dû tenir toute l'année : la liste de ce qu'il a fait, avec son **impact**, rangée selon les critères de la grille de niveaux de son entreprise.
+
+| Critère de la grille | Preuve |
+|---|---|
+| Autonomie | Tasky, de zéro à la production : architecture, base, déploiement, sans encadrement |
+| Périmètre | Au travail, a repris seul le module d'export quand sa collègue est partie |
+| Qualité | A mis en place la CI de Tasky : tests, scan de sécurité, preview par pull request |
+| Influence | A proposé les tests d'accessibilité Playwright, adoptés par son équipe en juin |
+| Faire grandir les autres | Accompagne un bénévole débutant : quatre pull requests fusionnées en deux mois |
+
+Chaque ligne a une date et un lien : une pull request, une décision écrite, un message de remerciement. En entretien, il ne dit pas « je pense mériter le niveau confirmé ». Il montre le tableau, et demande : « qu'est-ce qui me manque encore pour y être ? ». La réponse devient son plan pour l'année suivante. Il tient désormais ce document chaque vendredi, en cinq minutes.
+</Scenario>
 
 ## Négocier — la phase qui paie le mieux
 
